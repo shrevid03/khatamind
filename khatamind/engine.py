@@ -493,6 +493,8 @@ class KhataMind:
         self.db.incr("revenue.orders", order["total"])
         if mode == "khata":
             self.db.add_entry(phone, "credit_sale", order["total"], items=order["items"], ref=f"ORD{order['id']}")
+            self.db.log(phone, "khatamind", "ledger:credit_sale", f"ORD{order['id']} {rupees(order['total'])} "
+                        f"new balance {rupees(self.db.balance(phone))}")
             self.db.x("UPDATE orders SET status='confirmed' WHERE id=?", (order["id"],))
             self.sync_contact(phone, stage="order_placed", summary=f"Order #{order['id']} {rupees(order['total'])} on khata")
             self._schedule_reorder(phone)
@@ -610,6 +612,7 @@ class KhataMind:
         owner = normalize_phone(self.s.owner_whatsapp)
         self.db.log(owner, "owner", "inbound", text)
         q = self.brain.owner_query(text)
+        self.db.log(owner, "ai", f"owner_query:{q.query}", q.model_dump_json())
         if q.query in {"approve", "reject"}:
             reply = self.resolve_escalation(q.ref_id, q.query == "approve")
         elif q.query == "modify":
@@ -650,7 +653,6 @@ class KhataMind:
                      "\"risk\", \"pending\", \"report\", ya \"approve 12\" / \"reject 12\".")
         if deliver:
             self._say(owner, reply, "reply")
-        self.db.log(owner, "ai", f"owner_query:{q.query}", q.model_dump_json())
         return {"phone": owner, "intent": f"owner:{q.query}", "engine": q.engine, "reply": reply}
 
     # ================================================================== khata digitisation

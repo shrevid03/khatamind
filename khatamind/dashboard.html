@@ -32,6 +32,10 @@
   .chips button { margin:3px 3px 0 0 } .mute { color:var(--mute) } pre { white-space:pre-wrap; margin:0; font-size:12px }
   .bar { height:10px; background:var(--accent); border-radius:6px } .feed { max-height:520px; overflow:auto }
   h3 { margin:0 0 10px; font-size:15px }
+  .trace { display:flex; flex-direction:column; gap:0 } .tstep { display:grid; grid-template-columns:64px 190px 1fr; gap:10px; padding:6px 0; border-left:3px solid var(--line); margin-left:6px; padding-left:12px; position:relative }
+  .tstep:before { content:""; position:absolute; left:-7px; top:11px; width:11px; height:11px; border-radius:50%; background:var(--c,#999) }
+  .tstep .ms { color:var(--mute); font-variant-numeric:tabular-nums; font-size:12px } .tstep .ag { font-weight:600; color:var(--c,#333) }
+  .tstep pre { color:#374151 } .tlist div { padding:7px 8px; border-radius:8px; cursor:pointer } .tlist div.on, .tlist div:hover { background:var(--bg) }
 </style>
 </head>
 <body>
@@ -39,7 +43,7 @@
 <nav id="tabs"></nav>
 <main id="view"></main>
 <script>
-const TABS = ["Overview","WhatsApp","Customers","Approvals","Khata photo","Digital twin","Activity"];
+const TABS = ["Overview","WhatsApp","Agent trace","Customers","Approvals","Khata photo","Digital twin","Activity"];
 let tab = decodeURIComponent(location.hash.slice(1)) || "Overview", S = null, chatPhone = null;
 const $ = (h) => { const d=document.createElement('div'); d.innerHTML=h; return d.firstElementChild };
 const rs = (x) => "₹" + Math.round(x||0).toLocaleString("en-IN");
@@ -58,6 +62,19 @@ async function load() { S = await api("/api/state");
   document.getElementById("mode").textContent = S.mock_kipps ? "Kipps: mock" : "Kipps: live";
   document.getElementById("ai").textContent = "AI: " + S.ai_engine; }
 
+const AGENT_COLOURS = {"Inbound":"#2563eb","Context agent":"#7c3aed","Language & intent agent":"#db2777","Orchestrator":"#0f766e",
+  "Basket planner":"#ea580c","Guardian":"#b91c1c","Kipps Contacts":"#0891b2","Follow-up scheduler":"#65a30d","Inventory":"#a16207",
+  "Khata ledger":"#4338ca","WhatsApp agent (Kipps)":"#16a34a","KhataMind":"#475569","Owner":"#9333ea"};
+function pretty(d) { try { const j = JSON.parse(d); return Object.entries(j).filter(([k,v])=>v!==null && v!=="" && !(Array.isArray(v)&&!v.length))
+  .map(([k,v])=>k+": "+(typeof v==="object"?JSON.stringify(v):v)).join("\n") } catch { return d } }
+function traceHTML(t) {
+  if (!t) return `<p class="mute">No agent run yet. Send a message to see every step.</p>`;
+  return `<div style="margin-bottom:8px"><span class="tag">${esc(t.channel)}</span> <b>${esc(t.intent||"-")}</b> <span class="mute">· ${esc(t.engine||"")} · ${t.total_ms} ms total · ${t.steps.length} steps · ${esc(t.phone)} · ${ago(t.ts)} ago</span></div>
+    <div class="mute" style="margin-bottom:8px">“${esc(t.input).slice(0,160)}”</div>
+    <div class="trace">${t.steps.map(s=>`<div class="tstep" style="--c:${AGENT_COLOURS[s.agent]||"#64748b"}"><span class="ms">+${s.t_ms} ms</span>
+      <span><span class="ag">${esc(s.agent)}</span><br><span class="mute">${esc(s.step)}</span></span><pre>${esc(pretty(s.detail)).slice(0,600)}</pre></div>`).join("")}</div>`;
+}
+let traceSel = null;
 const views = {
   async Overview() {
     const e = S.evaluation, m = S.metrics, owed = S.customers.reduce((a,c)=>a+Math.max(c.balance,0),0);
@@ -84,7 +101,8 @@ const views = {
       <div class="row"><button class="ghost" id="mc">📞 Missed call from this number</button><button class="ghost" id="shot">📸 Send payment screenshot</button></div></div>
       <div class="card"><h3>Owner's WhatsApp</h3><div class="chat" id="ochat"></div>
       <div class="row"><input id="omsg" class="grow" placeholder="aaj kitna becha? / approve 3"><button class="act" id="osend">Send</button></div>
-      <div class="chips">${["aaj kitna becha?","sabse zyada udhaar kiska hai?","stock","kaun reorder karega?","risk","pending","report"].map(x=>`<button class="ghost" data-o="${esc(x)}">${esc(x)}</button>`).join("")}</div></div></div>`);
+      <div class="chips">${["aaj kitna becha?","sabse zyada udhaar kiska hai?","stock","kaun reorder karega?","risk","pending","report"].map(x=>`<button class="ghost" data-o="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>
+      <div class="card" style="grid-column:1/-1"><h3>Live agent execution · latest message</h3><div id="ltrace"></div></div></div>`);
     const send = async (text, media) => { const p = v.querySelector("#newp").value.trim() || v.querySelector("#who").value; chatPhone = p;
       await post("/webhooks/whatsapp", {phone:p, text, media_type: media||null}); await refreshChats(v) };
     v.querySelector("#send").onclick = () => { const i=v.querySelector("#msg"); if(i.value){ send(i.value); i.value="" } };
@@ -98,6 +116,16 @@ const views = {
     v.querySelector("#omsg").onkeydown = (e) => { if(e.key==="Enter") v.querySelector("#osend").click() };
     v.querySelectorAll("[data-o]").forEach(b => b.onclick = () => osend(b.dataset.o));
     setTimeout(()=>refreshChats(v));
+    return v;
+  },
+  async "Agent trace"() {
+    const T = await api("/api/traces?limit=40");
+    traceSel = T.find(t=>t.id===traceSel)?.id || T[0]?.id;
+    const v = $(`<div class="two" style="grid-template-columns:340px 1fr"><div class="card"><h3>Recent agent runs</h3><div class="tlist feed">${T.map(t=>`<div data-t="${t.id}" class="${t.id===traceSel?"on":""}">
+      <b>${esc(t.intent||"-")}</b> <span class="mute">${esc(t.channel)} · ${t.total_ms} ms · ${ago(t.ts)}</span><br><span class="mute">${esc(t.input).slice(0,60)}</span></div>`).join("")}</div></div>
+      <div class="card"><h3>Live agent execution</h3><p class="mute" style="margin-top:-6px">Each row is one recorded step: which agent or tool ran, what it decided and when. Structured decisions only, no model chain-of-thought.</p><div id="td"></div></div></div>`);
+    const show = (id) => { traceSel = id; v.querySelectorAll("[data-t]").forEach(d=>d.className = d.dataset.t===id?"on":""); v.querySelector("#td").innerHTML = traceHTML(T.find(t=>t.id===id)) };
+    v.querySelectorAll("[data-t]").forEach(d => d.onclick = () => show(d.dataset.t)); show(traceSel);
     return v;
   },
   async Customers() {
@@ -151,10 +179,11 @@ async function refreshChats(v) {
   if (chatPhone) draw(v.querySelector("#chat"), await api("/api/chat/" + encodeURIComponent(chatPhone)));
   const owner = await api("/api/chat/" + encodeURIComponent("OWNER"));
   draw(v.querySelector("#ochat"), owner);
+  const lt = v.querySelector("#ltrace"); if (lt) { const T = await api("/api/traces?limit=1"); lt.innerHTML = traceHTML(T[0]) }
 }
 async function ff(h) { await post("/admin/fast-forward", {hours:h}); await load(); render() }
 async function render() { nav(); const view = document.getElementById("view"); view.innerHTML = ""; view.appendChild(await views[tab]()) }
-(async () => { await load(); render(); setInterval(async () => { if (!["WhatsApp","Khata photo"].includes(tab)) { await load(); render() } }, 5000) })();
+(async () => { await load(); render(); setInterval(async () => { if (!["WhatsApp","Khata photo","Agent trace"].includes(tab)) { await load(); render() } }, 5000) })();
 </script>
 </body>
 </html>

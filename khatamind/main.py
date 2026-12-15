@@ -277,6 +277,47 @@ def chat(phone: str):
              "kind": r["step"]} for r in rows]
 
 
+AGENTS = {"customer": "Inbound", "memory": "Context agent", "ai": "Language & intent agent", "orchestrator": "Orchestrator",
+          "guardian": "Guardian", "kipps": "Kipps Contacts", "scheduler": "Follow-up scheduler", "inventory": "Inventory",
+          "khatamind": "KhataMind", "owner": "Owner"}
+
+
+def _agent(actor: str, step: str) -> str:
+    if actor in ("guardian", "memory", "customer", "kipps", "scheduler", "inventory", "owner"):
+        return AGENTS[actor]
+    if step.startswith("outbound:"):
+        return "WhatsApp agent (Kipps)"
+    if step.startswith("basket:"):
+        return "Basket planner"
+    if step.startswith("order:") or step.startswith("ledger"):
+        return "Khata ledger"
+    return AGENTS.get(actor, actor)
+
+
+def _mask(phone: str | None) -> str:
+    return (phone[:3] + "•••••" + phone[-4:]) if phone and len(phone) > 8 else (phone or "")
+
+
+@app.get("/api/traces")
+def traces(limit: int = 20, phone: str | None = None):
+    """Structured execution traces: which agent/tool ran, in what order, how long it took and what it decided.
+    No model chain-of-thought is stored; phone numbers are masked."""
+    limit = max(1, min(limit, 100))
+    if phone:
+        phone = normalize_phone(settings.owner_whatsapp if phone.upper() == "OWNER" else phone)
+        rows = db.q("SELECT * FROM traces WHERE phone=? ORDER BY ts DESC LIMIT ?", (phone, limit))
+    else:
+        rows = db.q("SELECT * FROM traces ORDER BY ts DESC LIMIT ?", (limit,))
+    out = []
+    for r in rows:
+        steps = json.loads(r["steps"] or "[]")
+        for st in steps:
+            st["agent"] = _agent(st["actor"], st["step"])
+        out.append({**r, "phone": _mask(r["phone"]), "steps": steps,
+                    "agents": list(dict.fromkeys(st["agent"] for st in steps))})
+    return out
+
+
 @app.get("/api/sim")
 def sim(n: int = 200, days: int = 90, seed: int = 42):
     return compare(min(n, 2000), min(days, 365), seed)
