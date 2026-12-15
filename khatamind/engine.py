@@ -578,9 +578,11 @@ class KhataMind:
             raise ValueError(f"{strategy} cannot be applied by the app")
         owner = normalize_phone(self.s.owner_whatsapp)
         current = self.outreach_strategy()
+        def inr(x: float) -> str:
+            return f"{'−' if x < 0 else ''}₹{abs(x):,.0f}"
         summary = (f"Change reorder reminders: {current} → {strategy}. Twin Lab (SIMULATION) net profit vs no "
-                   f"reminders: ₹{evidence.get('net_vs_none', 0):,.0f} (90% interval ₹{evidence.get('p5', 0):,.0f} to "
-                   f"₹{evidence.get('p95', 0):,.0f})")
+                   f"reminders: {inr(evidence.get('net_vs_none', 0))} (90% interval {inr(evidence.get('p5', 0))} to "
+                   f"{inr(evidence.get('p95', 0))})")
         payload = {"strategy": strategy, "previous": current, "conditions": conditions, "evidence": evidence}
         eid = self.db.x("INSERT INTO escalations(phone, kind, summary, payload, created_at) VALUES (?,?,?,?,?)",
                         (owner, "strategy_change", summary, json.dumps(payload, default=str), time.time()))
