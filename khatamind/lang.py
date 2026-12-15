@@ -102,11 +102,25 @@ T: dict[str, dict[str, str]] = {
         "mr": "💳 {amount} साठी UPI लिंक: {link}\nपैसे मिळताच पावती पाठवतो.",
     },
     "receipt": {
-        "hi": "🧾 रसीद: {amount} मिल गए (Txn {txn})। बाकी बकाया: {balance}। धन्यवाद 🙏",
-        "hinglish": "🧾 Receipt: {amount} mil gaye (Txn {txn}). Baaki balance: {balance}. Dhanyavaad 🙏",
-        "en": "🧾 Receipt: received {amount} (Txn {txn}). Remaining balance: {balance}. Thank you 🙏",
-        "ta": "🧾 ரசீது: {amount} பெறப்பட்டது (Txn {txn}). மீதி: {balance}. நன்றி 🙏",
-        "mr": "🧾 पावती: {amount} मिळाले (Txn {txn}). उरलेली बाकी: {balance}. धन्यवाद 🙏",
+        "hi": "🧾 रसीद: {amount} मिल गए (Txn {txn})। बाकी बकाया: {balance}। धन्यवाद 🙏 🔊 सुनने के लिए 'सुनाओ' लिखें।",
+        "hinglish": "🧾 Receipt: {amount} mil gaye (Txn {txn}). Baaki balance: {balance}. Dhanyavaad 🙏 🔊 Sunne ke liye 'suno' likhiye.",
+        "en": "🧾 Receipt: received {amount} (Txn {txn}). Remaining balance: {balance}. Thank you 🙏 🔊 Reply 'hear it' for a voice note.",
+        "ta": "🧾 ரசீது: {amount} பெறப்பட்டது (Txn {txn}). மீதி: {balance}. நன்றி 🙏 🔊 கேட்க 'கேள்' என்று அனுப்புங்கள்.",
+        "mr": "🧾 पावती: {amount} मिळाले (Txn {txn}). उरलेली बाकी: {balance}. धन्यवाद 🙏 🔊 ऐकण्यासाठी 'ऐकवा' लिहा.",
+    },
+    "receipt_spoken": {
+        "hi": "{name} जी, {when} को आपके {amount} मिल गए थे। अब बाकी बकाया {balance} है। धन्यवाद।",
+        "hinglish": "{name} ji, {when} ko aapke {amount} mil gaye the. Ab baaki balance {balance} hai. Dhanyavaad.",
+        "en": "{name}, we received {amount} from you on {when}. Your remaining balance is {balance}. Thank you.",
+        "ta": "{name}, {when} அன்று உங்கள் {amount} பெறப்பட்டது. மீதி {balance}. நன்றி.",
+        "mr": "{name}, {when} रोजी तुमचे {amount} मिळाले. उरलेली बाकी {balance} आहे. धन्यवाद.",
+    },
+    "no_receipt": {
+        "hi": "अभी तक कोई भुगतान दर्ज नहीं है। आपका बकाया {balance} है।",
+        "hinglish": "Abhi tak koi payment record nahi hai. Aapka balance {balance} hai.",
+        "en": "There is no payment on record yet. Your balance is {balance}.",
+        "ta": "இதுவரை பணம் எதுவும் பதிவாகவில்லை. உங்கள் மீதி {balance}.",
+        "mr": "अजून कोणतेही पेमेंट नोंदलेले नाही. तुमची बाकी {balance} आहे.",
     },
     "screenshot": {
         "hi": "📸 स्क्रीनशॉट मिला, धन्यवाद! बैंक से पुष्टि होते ही खाता अपडेट होगा (स्क्रीनशॉट अकेले मान्य नहीं)।",
@@ -295,3 +309,22 @@ def t(key: str, lang: str, **kw) -> str:
     table = T[key]
     tpl = table.get(lang) or table["hinglish"]
     return tpl.format(**kw)
+
+
+RUPEE_WORD = {"hi": "रुपये", "hinglish": "rupaye", "en": "rupees", "ta": "ரூபாய்", "mr": "रुपये"}
+TTS_LOCALE = {"hi": "hi-IN", "hinglish": "hi-IN", "en": "en-IN", "ta": "ta-IN", "mr": "mr-IN"}
+
+
+def speakable(text: str, lang: str = "hinglish") -> str:
+    """Text for a TTS voice note: no emoji, links or transaction ids; ₹1,250 → "1250 rupaye"."""
+    import unicodedata
+    word = RUPEE_WORD.get(lang, "rupees")
+    s = re.sub(r"🔊[^\n]*", "", text)                        # the "reply suno to hear this" hint
+    s = re.sub(r"https?://\S+", "", s)
+    s = re.sub(r"\(?\bTxn\s+\S+?\)?(?=[\s.।]|$)", "", s)
+    s = re.sub(r"[−-]?₹\s?([\d,]+(?:\.\d+)?)", lambda m: m.group(1).replace(",", "") + " " + word, s)
+    s = "".join(ch for ch in s if unicodedata.category(ch) not in ("So", "Sk", "Cs") and ch not in "\ufe0f\u200d")
+    s = re.sub(r"[ \t]+", " ", s)
+    s = re.sub(r"\s*\n\s*", ". ", s).strip(" .")
+    s = re.sub(r"\s+([.,।:])", r"\1", s)
+    return re.sub(r":\s*\.", ".", s).strip()

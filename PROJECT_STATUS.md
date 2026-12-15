@@ -34,13 +34,14 @@ that `GET https://backend.kipps.ai/test/` exists and answers 401 without a key.
 | WhatsApp templates via `send-template` (6 `km_*` templates, variables in order, no line breaks) | IMPLEMENTED, UNVERIFIED | Needs approved templates; variable names are read from `template-fields`. |
 | Kipps agent → KhataMind API Functions (`/kipps/tools/chat`, `/kipps/tools/khata-rows`) | IMPLEMENTED, UNVERIFIED | **Open question:** whether the agent can pass the customer's phone. Endpoint answers with an explicit `missing phone` error instead of guessing. |
 | Voice-note input | IMPLEMENTED, UNVERIFIED | Kipps transcribes voice notes natively (AI tab), then calls `khatamind_chat` with text. |
-| Audio receipts / spoken replies | IMPLEMENTED, UNVERIFIED (config) | Kipps' native TTS voice replies speak KhataMind's reply in-session. Templates cannot carry audio (headers: text, image, video, document), so KhataMind-initiated messages stay text. |
+| Audio receipts / spoken replies | IMPLEMENTED, UNVERIFIED (config) | Templates cannot carry audio (headers: text, image, video, document), so the receipt template says "reply 'suno' to hear it". That reply opens a live chat; KhataMind returns `reply_as_voice` and a clean `voice_text` (no emoji, links or ids; ₹ spoken in the customer's language) for the agent's TTS voice reply. **Open question:** whether the agent can choose a voice reply per message or only mirrors voice notes. Dashboard has a browser-voice "listen" fallback. Tested offline. |
 | Voice / missed-call follow-up workflow (`/campaign/webhook/{uuid}/inbound/`) | IMPLEMENTED, UNVERIFIED | Needs a workflow campaign UUID. |
 | In-process fake Kipps server | MOCKED | `kipps_fake.py`. Dashboard header says "Kipps: mock" when it is in use. |
 | Claude for intent, khata photo reading, owner questions | IMPLEMENTED, UNVERIFIED | `claude-opus-5-5`, structured output, refusal fallback. Runs only with `ANTHROPIC_API_KEY`; otherwise the rule engine answers and the trace says `engine: rules`. |
 | Rule-based language/intent engine (hi, Hinglish, en, ta, mr) | REAL + VERIFIED | Unit tests; measured by the evaluation suite. |
 | UPI payment links + QR | REAL + VERIFIED (link format) | Standard `upi://pay` deep link and QR. No money moves in the demo. |
-| Payment confirmation webhook | SIMULATED | HMAC-signed webhook in KhataMind's own format, from the sandbox "Simulate payment" button. **Not Razorpay.** Real Razorpay test mode only if keys arrive. |
+| Payment confirmation, simulated | SIMULATED | "Simulate payment (no money moves)" button sends a webhook in Razorpay's `payment_link.paid` format, marked `simulated: true`, signed with the local secret, to `/webhooks/payment`. Ledger source `simulated`. It cannot confirm a Razorpay link. |
+| Razorpay test mode (Payment Links + webhook) | IMPLEMENTED, UNVERIFIED | `POST /v1/payment_links/` (paise, unique `reference_id`) and `/webhooks/razorpay` (`X-Razorpay-Signature`, dedupe by `x-razorpay-event-id`), checked against the documented contract with a fake. Test keys only; live keys refused. Needs your test keys and a public HTTPS URL (Razorpay blocks ngrok for webhooks, so Render). |
 | Payment screenshots | REAL + VERIFIED (policy) | Screenshots never mark anything paid; they open a merchant check. Tested. |
 | MCP server for merchant tools | NOT STARTED | |
 

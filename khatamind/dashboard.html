@@ -43,7 +43,7 @@
 </style>
 </head>
 <body>
-<header><h1>📒 KhataMind</h1><span class="pill" id="shop"></span><span class="pill" id="mode"></span><span class="pill" id="ai"></span></header>
+<header><h1>📒 KhataMind</h1><span class="pill" id="shop"></span><span class="pill" id="mode"></span><span class="pill" id="ai"></span><span class="pill" id="pay"></span></header>
 <nav id="tabs"></nav>
 <main id="view"></main>
 <script>
@@ -74,7 +74,9 @@ function nav() {
 async function load() { S = await api("/api/state");
   document.getElementById("shop").textContent = S.shop;
   document.getElementById("mode").textContent = S.mock_kipps ? "Kipps: mock" : "Kipps: live";
-  document.getElementById("ai").textContent = "AI: " + S.ai_engine; }
+  document.getElementById("ai").textContent = "AI: " + S.ai_engine;
+  const pm = (S.payments||{}).mode; const pe = document.getElementById("pay");
+  pe.textContent = pm === "razorpay_test" ? "Payments: Razorpay TEST" : "Payments: SIMULATED"; pe.title = (S.payments||{}).label || ""; }
 
 const AGENT_COLOURS = {"Inbound":"#2563eb","Context agent":"#7c3aed","Language & intent agent":"#db2777","Orchestrator":"#0f766e",
   "Basket planner":"#ea580c","Guardian":"#b91c1c","Kipps Contacts":"#0891b2","Follow-up scheduler":"#65a30d","Inventory":"#a16207",
@@ -256,7 +258,9 @@ Gita Ben | 15/12 | tel | 175 | udhaar [0.42]`], {type:"text/plain"}), "khata.txt
 };
 
 async function refreshChats(v) {
-  const draw = (el, rows) => { el.innerHTML = rows.map(r=>`<div class="msg ${r.from}">${esc(r.text)}<small>${r.kind.replace("outbound:","")} · ${ago(r.ts)}</small></div>`).join(""); el.scrollTop = el.scrollHeight };
+  const draw = (el, rows) => { el.innerHTML = rows.map((r,i)=>`<div class="msg ${r.from}">${esc(r.text)}<small>${r.kind.replace("outbound:","")} · ${ago(r.ts)}${r.from==="khatamind" && "speechSynthesis" in window ? ` · <a href="#" data-say="${i}" title="Browser voice (dashboard fallback). On WhatsApp the Kipps agent sends this as a TTS voice note.">🔊 listen</a>` : ""}</small></div>`).join(""); el.scrollTop = el.scrollHeight;
+    el.querySelectorAll("[data-say]").forEach(a => a.onclick = e => { e.preventDefault(); const r = rows[+a.dataset.say]; speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(r.voice); u.lang = r.locale; const v = speechSynthesis.getVoices().find(v => v.lang === r.locale); if (v) u.voice = v; speechSynthesis.speak(u) }) };
   if (chatPhone) draw(v.querySelector("#chat"), await api("/api/chat/" + encodeURIComponent(chatPhone)));
   const owner = await api("/api/chat/" + encodeURIComponent("OWNER"));
   draw(v.querySelector("#ochat"), owner);

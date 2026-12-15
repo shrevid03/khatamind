@@ -27,6 +27,8 @@ from .kipps import make_client, normalize_phone
 from .payments import SIGNATURE_HEADER
 from .ml import replenish
 from .seed import seed
+from .lang import TTS_LOCALE, speakable
+from .payments import RAZORPAY_EVENT_HEADER, RAZORPAY_SIGNATURE_HEADER
 from .twin import APPLICABLE, Conditions, run_lab
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -103,8 +105,22 @@ def missed_call(m: MissedCall):
 
 @app.post("/webhooks/payment")
 async def payment_webhook(request: Request):
+    """SIMULATED payments only: Razorpay-format body signed with PAYMENT_WEBHOOK_SECRET (Simulate button)."""
+    if not SANDBOX_PAYMENTS:
+        raise HTTPException(403, "simulated payments are disabled")
     body = await request.body()
-    res = km.payment_webhook(body, request.headers.get(SIGNATURE_HEADER))
+    res = km.payment_webhook(body, request.headers.get(SIGNATURE_HEADER), provider="simulated")
+    return JSONResponse(res, status_code=200 if res["status"] != "rejected" else 400)
+
+
+@app.post("/webhooks/razorpay")
+async def razorpay_webhook(request: Request):
+    """Real Razorpay (test mode) webhook: X-Razorpay-Signature over the raw body, deduped by x-razorpay-event-id."""
+    if not km.payments.describe()["razorpay_webhook_ready"]:
+        raise HTTPException(404, "Razorpay test mode is not configured")
+    body = await request.body()
+    res = km.payment_webhook(body, request.headers.get(RAZORPAY_SIGNATURE_HEADER), provider="razorpay_test",
+                             event_id=request.headers.get(RAZORPAY_EVENT_HEADER))
     return JSONResponse(res, status_code=200 if res["status"] != "rejected" else 400)
 
 
@@ -228,6 +244,11 @@ def fast_forward(ff: FastForward):
 
 
 # ---------------------------------------------------------------- sandbox UPI page
+def esc_attr(x: str) -> str:
+    import html
+    return html.escape(str(x or ""), quote=True)
+
+
 @app.get("/pay/{ref}", response_class=HTMLResponse)
 def pay_page(ref: str):
     p = db.one("SELECT * FROM payments WHERE ref=?", (ref,))
@@ -238,20 +259,28 @@ def pay_page(ref: str):
     buf = io.BytesIO()
     qrcode.make(p["link"], image_factory=qrcode.image.svg.SvgPathImage).save(buf)
     svg = buf.getvalue().decode()
-    sim = (f'<button onclick="fetch(\'/pay/{ref}/simulate\',{{method:\'POST\'}}).then(r=>r.json()).then(j=>'
-           f'document.getElementById(\'s\').innerText=JSON.stringify(j))">Simulate UPI success (sandbox)</button>'
-           if SANDBOX_PAYMENTS else "")
+    real = (p.get("provider") == "razorpay_test")
+    sim = (f'<p style="background:#fff7e6;border:1px solid #f3d19c;padding:8px;border-radius:8px"><b>SIMULATED PAYMENT</b>: '
+           f'no money moves. The button sends a Razorpay-format test webhook signed by this server.</p>'
+           f'<button onclick="fetch(\'/pay/{ref}/simulate\',{{method:\'POST\'}}).then(r=>r.json()).then(j=>'
+           f'document.getElementById(\'s\').innerText=JSON.stringify(j))">Simulate payment (no money moves)</button>'
+           if SANDBOX_PAYMENTS and not real else "")
+    rz = (f'<p><a href="{esc_attr(p["short_url"])}" style="font-size:1.2em">Pay on Razorpay (TEST MODE)</a></p>'
+          if real and p.get("short_url") else "")
     return f"""<!doctype html><meta name=viewport content="width=device-width"><title>Pay {settings.shop_name}</title>
 <body style="font-family:system-ui;max-width:420px;margin:2em auto;text-align:center">
 <h2>{settings.shop_name}</h2><p>Amount <b>₹{p['amount']:.2f}</b> · Ref {ref} · Status <b>{p['status']}</b></p>
 <div style="width:220px;margin:auto">{svg}</div>
-<p><a href="{p['link']}" style="font-size:1.2em">Open in UPI app</a></p>{sim}<pre id=s></pre></body>"""
+{rz}<p><a href="{esc_attr(p['link'])}" style="font-size:1.2em">Open in UPI app</a></p>{sim}<pre id=s></pre></body>"""
 
 
 @app.post("/pay/{ref}/simulate")
 def pay_simulate(ref: str):
     if not SANDBOX_PAYMENTS:
         raise HTTPException(403, "sandbox disabled")
+    p = db.one("SELECT provider FROM payments WHERE ref=?", (ref,))
+    if p and p["provider"] == "razorpay_test":
+        raise HTTPException(409, "this link is a Razorpay test-mode link: pay it on Razorpay")
     body, sig = km.payments.sandbox_webhook_body(ref)
     return km.payment_webhook(body, sig)
 
@@ -286,6 +315,7 @@ def state():
     }
     return {
         "shop": settings.shop_name, "mock_kipps": settings.mock_kipps or not settings.kipps_api_key,
+        "payments": km.payments.describe(),
         "ai_engine": "claude" if km.brain.ai else "rules", "metrics": m, "evaluation": eval_,
         "customers": customers,
         "escalations": db.q("SELECT * FROM escalations ORDER BY status='open' DESC, id DESC LIMIT 30"),
@@ -303,8 +333,9 @@ def chat(phone: str):
     phone = normalize_phone(settings.owner_whatsapp if phone.upper() == "OWNER" else phone)
     rows = db.q("SELECT ts, actor, step, detail FROM timeline WHERE phone=? AND (step='inbound' OR step LIKE 'outbound:%') "
                 "ORDER BY id", (phone,))
+    lang = (db.customer(phone) or {}).get("language") or "hinglish"
     return [{"ts": r["ts"], "from": "customer" if r["step"] == "inbound" else "khatamind", "text": r["detail"],
-             "kind": r["step"]} for r in rows]
+             "kind": r["step"], "voice": speakable(r["detail"], lang), "locale": TTS_LOCALE.get(lang, "hi-IN")} for r in rows]
 
 
 AGENTS = {"customer": "Inbound", "memory": "Context agent", "ai": "Language & intent agent", "orchestrator": "Orchestrator",

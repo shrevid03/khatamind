@@ -56,7 +56,11 @@ class Settings:
     public_base_url: str = _s("PUBLIC_BASE_URL", "http://localhost:8000")
 
     # --- Security -------------------------------------------------------------------------
-    payment_webhook_secret: str = _s("PAYMENT_WEBHOOK_SECRET", "dev-secret-change-me")
+    payment_webhook_secret: str = _s("PAYMENT_WEBHOOK_SECRET", "dev-secret-change-me")   # SIMULATED webhooks only
+    # Real Razorpay, TEST MODE ONLY (keys start with rzp_test_). Dashboard → Account & Settings → API Keys / Webhooks.
+    razorpay_key_id: str = _s("RAZORPAY_KEY_ID")
+    razorpay_key_secret: str = _s("RAZORPAY_KEY_SECRET")
+    razorpay_webhook_secret: str = _s("RAZORPAY_WEBHOOK_SECRET")
     tools_api_token: str = _s("TOOLS_API_TOKEN")  # bearer token Kipps API Functions / n8n must send
 
     # --- AI -----------------------------------------------------------------------------

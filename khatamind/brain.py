@@ -25,7 +25,7 @@ from .lang import detect_language
 log = logging.getLogger("khatamind.brain")
 
 Intent = Literal["balance", "statement", "order", "repeat_order", "pay_upi", "confirm_khata", "yes", "no", "cancel",
-                 "dispute", "human", "consent_on", "consent_off", "greeting", "rating", "unknown"]
+                 "dispute", "human", "consent_on", "consent_off", "greeting", "rating", "hear_receipt", "unknown"]
 
 
 class OrderItem(BaseModel):
@@ -101,6 +101,8 @@ KW = {
     "yes": [r"^\s*(haan|han|ha|yes|ok|okay|theek|thik|हाँ|हां|हो|ஆம்|சரி|ji|confirm|bhej do|send)\b"],
     "no": [r"^\s*(nahi|nahin|no|नहीं|नाही|இல்லை)\b"],
     "cancel": [r"cancel", r"रद्द", r"mat bhejo", r"ரத்து"],
+    "hear_receipt": [r"\bsuno\b", r"\bsunao\b", r"sunaiye", r"सुनाओ", r"सुनाइए", r"\bसुनो\b", r"ऐकवा", r"ऐकव",
+                     r"கேள்", r"\bhear (it|this|the receipt)\b", r"voice (note|receipt)", r"read (it )?(out|aloud)"],
     "greeting": [r"^\s*(hi|hello|namaste|नमस्ते|வணக்கம்|नमस्कार|hey)\s*!*\s*$"],
 }
 
@@ -193,6 +195,8 @@ def understand_rules(text: str, products: list[dict], ctx: dict) -> Understandin
             u.exclude, u.budget = rep["exclude"], rep["budget"] or 0
         elif items:
             u.intent, u.items = "order", items
+        elif _match("hear_receipt", text):
+            u.intent = "hear_receipt"
         elif _match("pay_upi", text):
             u.intent = "pay_upi"
         elif _match("statement", text):
@@ -322,7 +326,8 @@ class Brain:
             "statement (wants khata/hisaab entries), order (wants items), pay_upi (wants to pay online / UPI "
             "link), confirm_khata (agrees to add the pending order to credit), yes, no, cancel, dispute (says "
             "an entry or amount is wrong), human (wants the owner or a person), consent_on (wants restock "
-            "reminders), consent_off (STOP / no reminders), greeting, unknown. If there is a pending order and "
+            "reminders), consent_off (STOP / no reminders), greeting, hear_receipt (wants the last receipt or "
+            "balance read out as a voice note, e.g. 'suno', 'sunao'), unknown. If there is a pending order and "
             "they say udhaar/khata/likh do/haan, that is confirm_khata. language is one of hi, hinglish, en, "
             "ta, mr, bn, te, kn, gu. dispute_reason: short English paraphrase, else empty.")
         ctx_line = f"Pending order awaiting confirmation: {bool(ctx.get('pending_order'))}."

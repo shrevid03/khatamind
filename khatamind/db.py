@@ -33,7 +33,11 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 CREATE TABLE IF NOT EXISTS payments (
   ref TEXT PRIMARY KEY, phone TEXT, order_id INTEGER, amount REAL, status TEXT,
-  link TEXT, created_at REAL, paid_at REAL, provider_txn TEXT, reminded INTEGER DEFAULT 0
+  link TEXT, created_at REAL, paid_at REAL, provider_txn TEXT, reminded INTEGER DEFAULT 0,
+  provider TEXT DEFAULT 'simulated', provider_link_id TEXT, short_url TEXT
+);
+CREATE TABLE IF NOT EXISTS webhook_events (
+  id TEXT PRIMARY KEY, provider TEXT, ts REAL
 );
 CREATE TABLE IF NOT EXISTS escalations (
   id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT, kind TEXT, summary TEXT,
@@ -95,6 +99,10 @@ class DB:
         cols = {r[1] for r in self.conn.execute("PRAGMA table_info(timeline)")}
         if "trace" not in cols:
             self.conn.execute("ALTER TABLE timeline ADD COLUMN trace TEXT")
+        pcols = {r[1] for r in self.conn.execute("PRAGMA table_info(payments)")}
+        for col, ddl in (("provider", "TEXT DEFAULT 'simulated'"), ("provider_link_id", "TEXT"), ("short_url", "TEXT")):
+            if col not in pcols:
+                self.conn.execute(f"ALTER TABLE payments ADD COLUMN {col} {ddl}")
         self.conn.commit()
 
     # generic -----------------------------------------------------------------

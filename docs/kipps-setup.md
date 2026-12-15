@@ -94,8 +94,17 @@ their WhatsApp number, then reply with the returned `reply` text exactly. Never 
 discounts or credit decisions: only KhataMind's reply may state money amounts.
 For shop timings, delivery area or general questions, answer from the Knowledge Base.
 Reply in the customer's language (Hindi, Hinglish, English, Tamil or Marathi).
-If the customer sent a voice note, reply with a voice note.
+If the customer sent a voice note, or khatamind_chat returns reply_as_voice = true (for example the customer
+wrote "suno" after a receipt), reply with a voice note that says the returned `voice_text`.
 ```
+
+**Audio receipts, how they reach WhatsApp.** WhatsApp templates (the only way to message a customer outside a
+live chat) cannot carry audio; Kipps template headers allow text, image, video or document only. So the payment
+receipt goes out as the `km_payment_receipt` template with the line "🔊 reply 'suno' to hear it". When the
+customer replies, a live chat is open, KhataMind answers with `reply_as_voice: true` and a plain `voice_text`
+(no emoji, links or transaction ids; ₹ spoken as rupaye/rupees), and the agent's TTS voice replies speak it.
+**(verify)** whether the agent can choose a voice reply per message from the tool result, or only mirrors voice
+notes; if only mirroring, the receipt is still sent as text and the dashboard has a browser-voice fallback.
 
 ## Step 7. Make KhataMind reachable (pick one)
 
@@ -109,8 +118,14 @@ If the customer sent a voice note, reply with a voice note.
 | Service | Needed for | What to send me |
 |---|---|---|
 | Anthropic API key | Claude for intent and khata photos on the KhataMind side (rules engine works without it) | the key, privately |
-| Razorpay **test mode** | Real sandbox payment links + signed webhooks (otherwise payments stay SIMULATED) | Key ID, Key Secret, a webhook secret you choose |
+| Razorpay **test mode** | Real test-mode payment links + signed webhooks (otherwise payments stay SIMULATED) | Key ID (`rzp_test_...`), Key Secret, and the webhook secret (below) |
 | Workflow campaign (Kipps) | Missed-call follow-up: WhatsApp welcome, then a voice call if no reply | campaign UUID of a Workflow campaign that starts with an **API/Webhook trigger** node **(verify UI name)** |
+
+**Razorpay test mode, step by step (optional).** 1. Sign up at razorpay.com and stay in **Test Mode** (toggle at
+the top of the dashboard). 2. Account & Settings → API Keys → Generate Test Key; copy Key ID and Key Secret (the
+secret is shown once). 3. After KhataMind is on Render (Razorpay blocks ngrok URLs for webhooks): Account &
+Settings → Webhooks → Add New Webhook, URL `{BASE}/webhooks/razorpay`, type a secret, tick **payment_link.paid**,
+save (test mode asks for OTP `754081`). 4. Send me the three values privately. Live keys are refused by the code.
 
 ## Step 9. Verify
 

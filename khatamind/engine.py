@@ -24,8 +24,8 @@ from .guardian import IST, Guardian, order_fingerprint
 from .ml import replenish
 from .intelligence import all_profiles, digest, profile, recommend, sales_today, usual_order
 from .kipps import KippsClient, normalize_phone
-from .lang import detect_language, rupees, t
-from .payments import Payments, verify
+from .lang import TTS_LOCALE, detect_language, rupees, speakable, t
+from .payments import Payments, parse_payment_link_paid, verify
 
 log = logging.getLogger("khatamind.engine")
 
@@ -232,15 +232,21 @@ class KhataMind:
         handler = getattr(self, f"_on_{u.intent}", self._on_unknown)
         reply = handler(phone, lang, u, pend)
         self.db.incr(f"intent.{u.intent}")
-        return self._finish(phone, reply, u.intent, u.engine, deliver)
+        voice_in = bool(media_type and media_type.startswith("audio/"))
+        return self._finish(phone, reply, u.intent, u.engine, deliver, voice=voice_in or u.intent == "hear_receipt")
 
-    def _finish(self, phone, reply, intent, engine, deliver) -> dict:
+    def _finish(self, phone, reply, intent, engine, deliver, voice: bool = False) -> dict:
         if deliver:
             self._say(phone, reply)
         else:
             self.db.log(phone, "khatamind", "outbound:reply", reply)
-        return {"phone": phone, "intent": intent, "engine": engine, "reply": reply,
-                "balance": self.db.balance(phone)}
+        lang = self._lang(phone)
+        out = {"phone": phone, "intent": intent, "engine": engine, "reply": reply, "balance": self.db.balance(phone),
+               # for the Kipps agent's TTS voice replies: plain text without emoji, links or ids
+               "voice_text": speakable(reply, lang), "reply_as_voice": voice, "tts_locale": TTS_LOCALE.get(lang, "hi-IN")}
+        if voice:
+            self.db.log(phone, "khatamind", "voice:reply", f"{out['tts_locale']} · {out['voice_text'][:200]}")
+        return out
 
     # --- intents -------------------------------------------------------------------
     def _on_balance(self, phone, lang, u, pend):
@@ -252,6 +258,18 @@ class KhataMind:
         lastdesc = f"{when} {rupees(abs(last[0]['amount']))}" if last else "-"
         self.db.incr("tasks.completed")
         return t("balance", lang, name=self._name(phone), amount=rupees(bal), last=lastdesc)
+
+    def _on_hear_receipt(self, phone, lang, u, pend):
+        """Customer asked to hear the last receipt. In a live chat the Kipps agent speaks it with TTS
+        (templates cannot carry audio, so the receipt template invites this reply)."""
+        bal = rupees(max(self.db.balance(phone), 0))
+        last = self.db.one("SELECT * FROM ledger WHERE phone=? AND kind='payment' AND status='confirmed' "
+                           "ORDER BY ts DESC LIMIT 1", (phone,))
+        if not last:
+            return t("no_receipt", lang, balance=bal)
+        when = datetime.fromtimestamp(last["ts"], IST).strftime("%d %B")
+        self.db.incr("voice.receipts_requested")
+        return t("receipt_spoken", lang, name=self._name(phone), when=when, amount=rupees(-last["amount"]), balance=bal)
 
     def _on_statement(self, phone, lang, u, pend):
         rows = self.db.statement(phone, 6)
@@ -800,46 +818,56 @@ class KhataMind:
                 "held_for_owner": held, "new_customers": created, "owner_message": msg}
 
     # ================================================================== payments
-    def payment_webhook(self, body: bytes, signature: str | None) -> dict:
-        return self.traced("payment-webhook", "gateway", body.decode("utf-8", "replace")[:300],
-                           lambda: self._payment_webhook(body, signature))
+    def payment_webhook(self, body: bytes, signature: str | None, provider: str = "simulated",
+                        event_id: str | None = None) -> dict:
+        """provider='simulated' (Razorpay-format body from the Simulate button) or 'razorpay_test' (real Razorpay)."""
+        return self.traced(f"payment-webhook:{provider}", "gateway", body.decode("utf-8", "replace")[:300],
+                           lambda: self._payment_webhook(body, signature, provider, event_id))
 
-    def _payment_webhook(self, body: bytes, signature: str | None) -> dict:
-        ok = verify(body, signature, self.s.payment_webhook_secret)
-        try:
-            data = json.loads(body)
-        except ValueError:
-            data = {}
-        ref, amount, txn = data.get("ref", ""), float(data.get("amount", 0) or 0), data.get("txn_id", "")
+    def _payment_webhook(self, body: bytes, signature: str | None, provider: str, event_id: str | None) -> dict:
+        secret = self.s.razorpay_webhook_secret if provider == "razorpay_test" else self.s.payment_webhook_secret
+        ok = verify(body, signature, secret)
+        ev = parse_payment_link_paid(body) or {"event": None, "ref": "", "amount": 0.0, "txn": "", "simulated": False}
+        if ok and provider == "razorpay_test":
+            if ev.get("simulated"):
+                ok = False                                     # a simulated body can never confirm a real payment
+            elif not self.payments.first_time_event(event_id, provider):
+                return {"status": "duplicate", "event_id": event_id}
+        if ok and ev["event"] != "payment_link.paid":
+            return {"status": "ignored", "event": ev["event"]}
+        ref, amount, txn = ev["ref"], float(ev["amount"]), ev["txn"]
         d = self.guardian.check_payment(ref, amount, txn, ok)
         link = self.db.one("SELECT * FROM payments WHERE ref=?", (ref,)) or {}
+        if link and d.action != "block" and (link.get("provider") or "simulated") != provider:
+            d.add("block", f"link is {link.get('provider')}; a {provider} webhook cannot confirm it")
         phone = link.get("phone", "unknown")
-        self.db.log(phone, "guardian", f"payment:{d.action}", f"{ref} {amount} {txn}: {'; '.join(d.reasons)}")
+        self.db.log(phone, "guardian", f"payment:{d.action}", f"[{provider}] {ref} {amount} {txn}: {'; '.join(d.reasons)}")
         if d.action == "block":
             return {"status": "rejected", "reasons": d.reasons}
         if d.action == "escalate":
-            self._escalate(phone, "payment_mismatch", f"Payment {ref}: {'; '.join(d.reasons)} (txn {txn}). "
+            self._escalate(phone, "payment_mismatch", f"Payment {ref} [{provider}]: {'; '.join(d.reasons)} (txn {txn}). "
                            f"approve {{id}} to accept ₹{amount:.0f}.", {"ref": ref, "amount": amount, "txn": txn})
             return {"status": "held", "reasons": d.reasons}
         self._apply_payment(ref, amount, txn)
-        return {"status": "ok", "balance": self.db.balance(phone)}
+        return {"status": "ok", "provider": provider, "balance": self.db.balance(phone)}
 
     def _apply_payment(self, ref: str, amount: float, txn: str) -> None:
         link = self.db.one("SELECT * FROM payments WHERE ref=?", (ref,))
         phone, lang = link["phone"], self._lang(link["phone"])
+        source = link.get("provider") or "simulated"          # 'simulated' or 'razorpay_test', never just 'upi'
         self.db.x("UPDATE payments SET status='paid', paid_at=?, provider_txn=? WHERE ref=?", (time.time(), txn, ref))
         if link["order_id"]:
             order = self.db.one("SELECT * FROM orders WHERE id=?", (link["order_id"],))
-            self.db.add_entry(phone, "upi_sale", 0, items=json.loads(order["items"]), ref=txn, source="upi",
+            self.db.add_entry(phone, "upi_sale", 0, items=json.loads(order["items"]), ref=txn, source=source,
                               note=f"paid {rupees(amount)}")
             self.db.x("UPDATE orders SET status='paid' WHERE id=?", (order["id"],))
             self.db.schedule(phone, "feedback_request", self.s.secs(hours=24), {"order_id": order["id"]})
         else:
-            self.db.add_entry(phone, "payment", -amount, ref=txn, source="upi")
+            self.db.add_entry(phone, "payment", -amount, ref=txn, source=source)
         self.db.cancel_jobs(phone, ("pay_reminder",))
         self.db.incr("payments.verified")
         self.db.incr("revenue.collected", amount)
-        self.sync_contact(phone, tags=["upi-payer"], stage="paid", summary=f"Paid {rupees(amount)} via UPI ({txn})")
+        self.sync_contact(phone, tags=["upi-payer"], stage="paid", summary=f"Paid {rupees(amount)} via UPI ({txn}) [{source}]")
         self._say(phone, t("receipt", lang, amount=rupees(amount), txn=txn, balance=rupees(self.db.balance(phone))), "receipt")
 
     # ================================================================== FOLLOW-UPS (scheduler)

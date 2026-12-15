@@ -187,7 +187,8 @@ follow-ups pass in one second, and the dashboard has *Fast-forward 24h / 48h / 7
 | `POST /kipps/tools/{balance,statement,order,pay-link,handoff}` | Kipps agent | Fine-grained tools |
 | `POST /webhooks/whatsapp` `{phone, text, media_type}` | Kipps webhook / n8n | Inbound message; reply is pushed via template |
 | `POST /webhooks/missed-call` `{phone, call_id}` | Telephony / Kipps | Missed-call lead capture |
-| `POST /webhooks/payment` + `X-KhataMind-Signature` | Payment gateway | HMAC-verified payment confirmation |
+| `POST /webhooks/payment` + `X-KhataMind-Signature` | "Simulate payment" button | SIMULATED Razorpay-format confirmation (no money moves) |
+| `POST /webhooks/razorpay` + `X-Razorpay-Signature` | Razorpay (test mode only) | Real test-mode `payment_link.paid`, deduped by event id |
 | `POST /owner/khata` (multipart) | Owner / dashboard | Khata photo or `.txt` → ledger |
 | `POST /owner/message` `{text}` | Owner WhatsApp | Questions + `approve/reject <id>` |
 | `POST /campaigns/festival` | Owner | Consent-filtered festival offer |
@@ -218,8 +219,8 @@ n8n/               optional n8n flow
 
 - Only the shop's own customers are contacted. Proactive messages need opt-in consent and can be stopped with STOP.
 - Tool endpoints support a bearer token. Payment webhooks are HMAC-verified and idempotent.
-- The hackathon build uses **synthetic data** and a **sandbox payment flow**. A production deployment would
-  plug in a licensed gateway (Razorpay or Cashfree) using the same signed-webhook contract.
+- The hackathon build uses **synthetic data**. Payments are **simulated** (Razorpay-format webhook, no money moves)
+  unless Razorpay **test-mode** keys are set; live keys are refused. Each payment is labelled with its source.
 - Customer-initiated udhaar settlement through UPI should be confirmed against Kipps/WhatsApp commerce policies
   before going live.
 - Roadmap: audio bills (TTS), graph-based recommendations, an MCP server for the owner, and multi-shop support.

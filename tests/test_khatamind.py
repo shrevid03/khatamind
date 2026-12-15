@@ -110,11 +110,27 @@ def test_upi_order_and_signed_payment(km):
     assert "upi-payer" in km.kipps.find_contact(LAKSHMI)["tags"]
 
 
+def test_audio_receipt_on_request(km):
+    """Templates cannot carry audio, so the receipt invites 'suno'; the reply is then spoken by Kipps TTS."""
+    say(km, LAKSHMI, "2 பால், 1 அரிசி")
+    say(km, LAKSHMI, "UPI")
+    ref = km.db.one("SELECT ref FROM payments WHERE phone=?", (LAKSHMI,))["ref"]
+    km.payment_webhook(*km.payments.sandbox_webhook_body(ref))
+    assert "🔊" in km.kipps.sent[-1]["text"]
+    r = km.handle_customer_message(LAKSHMI, "கேள்", deliver=False)
+    assert r["intent"] == "hear_receipt" and r["reply_as_voice"] and r["tts_locale"] == "ta-IN"
+    assert "ரூபாய்" in r["voice_text"] and "₹" not in r["voice_text"] and "Txn" not in r["voice_text"]
+    r = km.handle_customer_message(RAMESH, "suno", deliver=False)
+    assert r["intent"] == "hear_receipt" and r["voice_text"]
+    assert not km.handle_customer_message(RAMESH, "balance", deliver=False)["reply_as_voice"]
+    assert km.handle_customer_message(RAMESH, "balance kitna hai", media_type="audio/ogg", deliver=False)["reply_as_voice"]
+
+
 def test_payment_amount_mismatch_escalates(km):
     say(km, RAMESH, "pay karna hai")
     ref = km.db.one("SELECT ref FROM payments WHERE phone=?", (RAMESH,))["ref"]
-    body = json.dumps({"ref": ref, "amount": 1, "txn_id": "UTR1"}).encode()
-    assert km.payment_webhook(body, sign(body, km.s.payment_webhook_secret))["status"] == "held"
+    body, sig = km.payments.sandbox_webhook_body(ref, txn="UTR1", amount=1)
+    assert km.payment_webhook(body, sig)["status"] == "held"
 
 
 def test_screenshot_is_not_proof(km):
