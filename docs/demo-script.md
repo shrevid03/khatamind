@@ -1,24 +1,23 @@
 # KhataMind: 5-minute demo video script
 
-**Setup before recording:**
-- Run `TIME_SCALE=3600 uvicorn khatamind.main:app` from a fresh database (`rm khatamind.db`).
-- Open the dashboard at `http://localhost:8000`.
-- Optional: open your real Kipps WhatsApp agent on a phone, next to the screen.
-- Have a real handwritten khata page ready to photograph. It looks more authentic than a typed sample.
+**Before recording**
+- Best: the deployed app with live Kipps (`Kipps: live` in the header) and a real phone running WhatsApp next to
+  the screen. Fallback: local `TIME_SCALE=3600 uvicorn khatamind.main:app` on a fresh database (`Kipps: mock`).
+  Say which one the video shows; never call a mock "live".
+- Have a real handwritten khata page ready to photograph.
+- Pre-warm: open **Models & evidence** once so the models are trained before you record.
 
 | Time | Screen | Say (voice-over) |
 |---|---|---|
-| 0:00–0:25 | Title slide → `docs/architecture.png` | "Quick-commerce apps know exactly when you'll run out of milk. India's neighbourhood kirana has a handwritten khata. KhataMind turns that khata into an autonomous WhatsApp sales agent, built on Kipps.AI Contacts and the Kipps WhatsApp agent." |
-| 0:25–1:00 | **Khata photo** tab → upload photo (or *Use sample page*) | "Step 1: Digitise. The owner just photographs the notebook. AI reads every row with a confidence score. Clear rows go straight into the ledger and onto the customer's Kipps contact. A smudged row is held, and the owner gets a WhatsApp asking to confirm it." Switch to **WhatsApp** → owner chat → `approve 1`. |
-| 1:00–1:40 | **WhatsApp** tab, customer Ramesh | Click *Mera balance kitna hai?* → *khata dikhao*. Switch to Lakshmi → *என் நிலுவை எவ்வளவு?* "Customers ask in their own language: Hinglish, Hindi, Tamil, Marathi. Voice notes work the same way through the Kipps agent." |
-| 1:40–2:30 | Ramesh: *2 doodh, ek atta aur 1 poha* → *aur 2 maggi* → *udhaar mein likh do* | "Step 2: Sell. It checks stock, says poha is out and suggests an alternative, builds the bill, and recommends his usual items. He puts it on the khata, and stock, ledger and his Kipps contact all update." Show **Customers** tab: balance, stage `order_placed`, segment. |
-| 2:30–3:10 | Lakshmi: *2 பால், 1 அரிசி* → *UPI* → open link → *Simulate UPI success* | "Step 3: Verify. KhataMind sends a UPI link. The ledger only changes when the payment gateway's signed webhook arrives. A screenshot is never treated as proof, and replays are blocked." Show the receipt in Tamil. |
-| 3:10–3:50 | Sunita: *5 ghee* → *उधार में लिख दो*; owner chat shows the alert → `approve 2` | "Step 4: Protect. The Guardian checks every money action. This order would cross Sunita's credit limit, so it goes to the owner with a structured summary. One WhatsApp reply approves it. Duplicates are blocked, and disputes freeze marketing to that customer." |
-| 3:50–4:25 | **Overview** → *Fast-forward 48h*; WhatsApp: missed call from a new number | "Step 5: Follow up, automatically. Reorder nudges go out when each customer's staples are predicted to run out, only with consent. There's a one-time reminder for UPI links customers asked for, a daily owner digest, and a missed call that gets no WhatsApp reply triggers a Kipps voice-bot callback." Owner chat: *report*. |
-| 4:25–4:50 | **Digital twin** tab | "Before using a strategy on real people, we test it on 200 digital-twin shoppers. The context-aware agent earns 24% more than broadcasts, with zero opt-outs." |
-| 4:50–5:00 | **Overview** KPIs | "Digitise, understand, sell, verify, follow up, protect, all on WhatsApp in the customer's language. That's KhataMind." |
+| 0:00–0:20 | `docs/architecture.png` | "A kirana runs on a handwritten khata. KhataMind turns it into a WhatsApp sales agent built on Kipps.AI Contacts and the Kipps WhatsApp agent, with a Guardian that checks every action involving money." |
+| 0:20–0:50 | **Customers & khata** → upload the photo | "The owner photographs the khata. Clear rows go into the ledger and onto each customer's Kipps contact. A smudged row is held, and the owner is asked on WhatsApp." Owner chat → `approve 1`. |
+| 0:50–1:40 | **WhatsApp** → Ramesh: *"Pichle mahine wala samaan repeat kar do, sugar hata dena aur budget 1500 ke andar rakhna"* then **Agent trace** | "One sentence: repeat last month, no sugar, under ₹1,500. The basket planner does exactly that, checks stock and substitutes. The trace shows every agent step and every Kipps call, with decisions, not hidden reasoning." Point at the ✨ suggestion: "One new product, with its reason: customers with baskets like his often buy it." |
+| 1:40–2:15 | Lakshmi: *"2 பால், 1 அரிசி"* → *"UPI"* → pay page → Simulate → *"கேள்"* | "Tamil in, Tamil out. The ledger changes only on a signed payment webhook. This one is **simulated**, in Razorpay's format, and labelled so; with Razorpay test keys it uses real test-mode links. A screenshot is never proof. The receipt invites 'suno', and the agent replies with a voice note." Play the 🔊 listen. |
+| 2:15–2:50 | Sunita: *"5 ghee"* → *"उधार में लिख दो"*; owner: `modify 2 ghee 2` | "This would cross her credit limit, so the Guardian asks the owner with a summary and options. The owner trims it to two, and Sunita is told in Hindi. Credit decisions always stay with the merchant." |
+| 2:50–3:20 | **Overview** → Fast-forward 48h; missed call from a new number; owner: *"report"* | "Follow-ups run themselves: reorder reminders timed by a trained forecaster, only with consent; the daily digest for the owner; and a missed call that gets no WhatsApp reply turns into a Kipps voice call." |
+| 3:20–4:20 | **Twin Lab** → move *Message fatigue* and *Forecast error* → **Ask to apply** on the winner → owner `approve` | "Before changing how we message real people, the owner tests strategies on simulated customers. Honest result: under default assumptions, reminding at each customer's usual cycle beats our own forecast reminders. The twin also caught our first rule spamming milk reminders, so we fixed it. Nothing changes until the owner approves on WhatsApp." |
+| 4:20–4:50 | **Models & evidence** | "What we can and can't claim: 107 of 107 dev scenarios, 16 of 26 held-out, zero safety violations; the transformer forecaster lost to gradient boosting; the graph recommender's gain isn't statistically established yet. All data is synthetic, and it's labelled everywhere." |
+| 4:50–5:00 | Overview | "Digitise, sell, verify, follow up, protect, and decide with evidence, on WhatsApp, in the customer's language. That's KhataMind." |
 
-**Recording tips:**
-- Record at 1440×900. Hide the browser bookmarks bar.
-- Zoom to 110% so the Hindi and Tamil text is readable.
-- Keep `python scripts/demo.py` running in a terminal as a backup if the browser hiccups.
+**Recording tips:** 1440×900, bookmarks bar hidden, zoom 110% so Hindi and Tamil are readable. Keep
+`python scripts/demo.py` ready as a backup.
