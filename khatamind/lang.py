@@ -183,6 +183,17 @@ T: dict[str, dict[str, str]] = {
         "ta": "🙏 {shop} க்கு வரவேற்கிறோம்! தேவையான பொருட்களை எழுதவும், எ.கா. \"2 பால், 1 ரொட்டி\". இன்றைய சலுகைகள்: {offers}",
         "mr": "🙏 {shop} मध्ये स्वागत! हवे ते सामान लिहा, उदा. \"2 दूध, 1 ब्रेड\". आजच्या ऑफर: {offers}",
     },
+    "discover": {
+        "hi": "✨ कुछ नया: {item}। आपके जैसे ग्राहक (जो {because} लेते हैं) अक्सर इसे भी लेते हैं।",
+        "hinglish": "✨ Kuch naya: {item}. Aap jaise grahak (jo {because} lete hain) aksar yeh bhi lete hain.",
+        "en": "✨ New for you: {item}. Customers with baskets like yours (with {because}) often buy it too.",
+        "ta": "✨ புதியது: {item}. உங்களைப் போன்ற வாடிக்கையாளர்கள் ({because} வாங்குபவர்கள்) இதையும் வாங்குகிறார்கள்.",
+        "mr": "✨ काहीतरी नवीन: {item}. तुमच्यासारखे ग्राहक ({because} घेणारे) हेही घेतात.",
+    },
+    "discover_plain": {
+        "hi": "✨ कुछ नया: {item}।", "hinglish": "✨ Kuch naya try karein: {item}.", "en": "✨ New for you: {item}.",
+        "ta": "✨ புதியது: {item}.", "mr": "✨ काहीतरी नवीन: {item}.",
+    },
     "recommend": {
         "hi": "💡 आप अक्सर {items} भी लेते हैं, साथ में जोड़ दूँ?",
         "hinglish": "💡 Aap aksar {items} bhi lete hain, saath mein jod doon?",

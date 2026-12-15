@@ -1,0 +1,421 @@
+{
+ "robustness_other_seeds": {
+  "per_seed": [
+   {
+    "seed": 11,
+    "popularity": 0.5049,
+    "personal_frequency": 0.5049,
+    "item_cf": 0.4908,
+    "lightgcn": 0.514
+   },
+   {
+    "seed": 22,
+    "popularity": 0.489,
+    "personal_frequency": 0.489,
+    "item_cf": 0.5333,
+    "lightgcn": 0.4985
+   },
+   {
+    "seed": 33,
+    "popularity": 0.4957,
+    "personal_frequency": 0.4957,
+    "item_cf": 0.5216,
+    "lightgcn": 0.5176
+   },
+   {
+    "seed": 44,
+    "popularity": 0.5232,
+    "personal_frequency": 0.5232,
+    "item_cf": 0.5461,
+    "lightgcn": 0.5591
+   },
+   {
+    "seed": 55,
+    "popularity": 0.5539,
+    "personal_frequency": 0.5539,
+    "item_cf": 0.5307,
+    "lightgcn": 0.5572
+   }
+  ],
+  "lightgcn_minus_popularity_mean": 0.0159,
+  "wins": 5,
+  "of": 5
+ },
+ "paired_vs_popularity_B": {
+  "item_cf": {
+   "mean_diff": 0.0098,
+   "ci95": [
+    -0.0402,
+    0.0586
+   ],
+   "users_better": 53,
+   "users_worse": 49
+  },
+  "lightgcn": {
+   "mean_diff": 0.0475,
+   "ci95": [
+    -0.0097,
+    0.1017
+   ],
+   "users_better": 73,
+   "users_worse": 56
+  }
+ },
+ "data": {
+  "households": 400,
+  "days": 240,
+  "transactions": 122974,
+  "items": 35,
+  "synthetic": true,
+  "seed": 2026
+ },
+ "k": 5,
+ "window_days": 30,
+ "lightgcn_validation_grid": [
+  {
+   "params": {
+    "dim": 32,
+    "epochs": 60,
+    "l2": 0.0001
+   },
+   "val_B_recall": 0.4569,
+   "val_A_recall": 0.2598,
+   "train_s": 0.72
+  },
+  {
+   "params": {
+    "dim": 32,
+    "epochs": 120,
+    "l2": 0.0001
+   },
+   "val_B_recall": 0.4516,
+   "val_A_recall": 0.2581,
+   "train_s": 1.36
+  },
+  {
+   "params": {
+    "dim": 32,
+    "epochs": 120,
+    "l2": 0.001
+   },
+   "val_B_recall": 0.4265,
+   "val_A_recall": 0.2538,
+   "train_s": 1.44
+  },
+  {
+   "params": {
+    "dim": 64,
+    "epochs": 120,
+    "l2": 0.0001
+   },
+   "val_B_recall": 0.452,
+   "val_A_recall": 0.2618,
+   "train_s": 1.72
+  }
+ ],
+ "lightgcn_params": {
+  "dim": 32,
+  "epochs": 60,
+  "l2": 0.0001
+ },
+ "validation": {
+  "popularity": {
+   "A_next_30_days": {
+    "recall": 0.2489,
+    "precision": 0.742,
+    "ndcg": 0.7487,
+    "recall_ci95": [
+     0.2424,
+     0.2552
+    ],
+    "coverage": 0.143,
+    "users": 376
+   },
+   "B_discovery": {
+    "recall": 0.3788,
+    "precision": 0.1591,
+    "ndcg": 0.2648,
+    "recall_ci95": [
+     0.3365,
+     0.4181
+    ],
+    "coverage": 0.971,
+    "users": 318
+   },
+   "B_discovery_cold_start": {
+    "recall": 0.2678,
+    "precision": 0.2,
+    "ndcg": 0.2008,
+    "recall_ci95": [
+     0.1544,
+     0.3967
+    ],
+    "coverage": 0.429,
+    "users": 15
+   },
+   "ms_per_user": 0.0001
+  },
+  "personal_frequency": {
+   "A_next_30_days": {
+    "recall": 0.3394,
+    "precision": 0.9931,
+    "ndcg": 0.9952,
+    "recall_ci95": [
+     0.3323,
+     0.3462
+    ],
+    "coverage": 1.0,
+    "users": 376
+   },
+   "B_discovery": {
+    "recall": 0.3788,
+    "precision": 0.1591,
+    "ndcg": 0.2648,
+    "recall_ci95": [
+     0.3365,
+     0.4181
+    ],
+    "coverage": 0.971,
+    "users": 318
+   },
+   "B_discovery_cold_start": {
+    "recall": 0.2678,
+    "precision": 0.2,
+    "ndcg": 0.2008,
+    "recall_ci95": [
+     0.1544,
+     0.3967
+    ],
+    "coverage": 0.429,
+    "users": 15
+   },
+   "ms_per_user": 0.0
+  },
+  "item_cf": {
+   "A_next_30_days": {
+    "recall": 0.2017,
+    "precision": 0.6059,
+    "ndcg": 0.5514,
+    "recall_ci95": [
+     0.1949,
+     0.2087
+    ],
+    "coverage": 0.286,
+    "users": 376
+   },
+   "B_discovery": {
+    "recall": 0.3797,
+    "precision": 0.1679,
+    "ndcg": 0.2791,
+    "recall_ci95": [
+     0.3402,
+     0.4206
+    ],
+    "coverage": 1.0,
+    "users": 318
+   },
+   "B_discovery_cold_start": {
+    "recall": 0.4111,
+    "precision": 0.3333,
+    "ndcg": 0.4006,
+    "recall_ci95": [
+     0.2689,
+     0.5578
+    ],
+    "coverage": 0.486,
+    "users": 15
+   },
+   "ms_per_user": 0.0001
+  },
+  "lightgcn": {
+   "A_next_30_days": {
+    "recall": 0.2598,
+    "precision": 0.7686,
+    "ndcg": 0.7737,
+    "recall_ci95": [
+     0.2523,
+     0.2672
+    ],
+    "coverage": 0.914,
+    "users": 376
+   },
+   "B_discovery": {
+    "recall": 0.4569,
+    "precision": 0.183,
+    "ndcg": 0.3195,
+    "recall_ci95": [
+     0.4122,
+     0.5016
+    ],
+    "coverage": 1.0,
+    "users": 318
+   },
+   "B_discovery_cold_start": {
+    "recall": 0.3844,
+    "precision": 0.3067,
+    "ndcg": 0.3326,
+    "recall_ci95": [
+     0.24,
+     0.5244
+    ],
+    "coverage": 0.743,
+    "users": 15
+   },
+   "ms_per_user": 0.0002
+  }
+ },
+ "chosen_on_validation": {
+  "A_next_30_days": "personal_frequency",
+  "B_discovery": "lightgcn"
+ },
+ "test": {
+  "popularity": {
+   "A_next_30_days": {
+    "recall": 0.2507,
+    "precision": 0.7282,
+    "ndcg": 0.743,
+    "recall_ci95": [
+     0.2436,
+     0.2577
+    ],
+    "coverage": 0.143,
+    "users": 393
+   },
+   "B_discovery": {
+    "recall": 0.5245,
+    "precision": 0.1766,
+    "ndcg": 0.3467,
+    "recall_ci95": [
+     0.4783,
+     0.5725
+    ],
+    "coverage": 1.0,
+    "users": 291
+   },
+   "B_discovery_cold_start": {
+    "recall": 0.2328,
+    "precision": 0.25,
+    "ndcg": 0.2844,
+    "recall_ci95": [
+     0.1171,
+     0.3605
+    ],
+    "coverage": 0.514,
+    "users": 16
+   },
+   "ms_per_user": 0.0001,
+   "fit_s": 0.0
+  },
+  "personal_frequency": {
+   "A_next_30_days": {
+    "recall": 0.3494,
+    "precision": 0.9954,
+    "ndcg": 0.9967,
+    "recall_ci95": [
+     0.3421,
+     0.3569
+    ],
+    "coverage": 1.0,
+    "users": 393
+   },
+   "B_discovery": {
+    "recall": 0.5245,
+    "precision": 0.1766,
+    "ndcg": 0.3467,
+    "recall_ci95": [
+     0.4783,
+     0.5725
+    ],
+    "coverage": 1.0,
+    "users": 291
+   },
+   "B_discovery_cold_start": {
+    "recall": 0.2328,
+    "precision": 0.25,
+    "ndcg": 0.2844,
+    "recall_ci95": [
+     0.1171,
+     0.3605
+    ],
+    "coverage": 0.514,
+    "users": 16
+   },
+   "ms_per_user": 0.0001,
+   "fit_s": 0.0
+  },
+  "item_cf": {
+   "A_next_30_days": {
+    "recall": 0.2201,
+    "precision": 0.6489,
+    "ndcg": 0.5908,
+    "recall_ci95": [
+     0.2123,
+     0.2277
+    ],
+    "coverage": 0.343,
+    "users": 393
+   },
+   "B_discovery": {
+    "recall": 0.5343,
+    "precision": 0.1801,
+    "ndcg": 0.3668,
+    "recall_ci95": [
+     0.4849,
+     0.5848
+    ],
+    "coverage": 1.0,
+    "users": 291
+   },
+   "B_discovery_cold_start": {
+    "recall": 0.333,
+    "precision": 0.325,
+    "ndcg": 0.4081,
+    "recall_ci95": [
+     0.2011,
+     0.4955
+    ],
+    "coverage": 0.514,
+    "users": 16
+   },
+   "ms_per_user": 0.0002,
+   "fit_s": 0.0
+  },
+  "lightgcn": {
+   "A_next_30_days": {
+    "recall": 0.2584,
+    "precision": 0.7537,
+    "ndcg": 0.7531,
+    "recall_ci95": [
+     0.2509,
+     0.2654
+    ],
+    "coverage": 0.971,
+    "users": 393
+   },
+   "B_discovery": {
+    "recall": 0.5721,
+    "precision": 0.1918,
+    "ndcg": 0.3762,
+    "recall_ci95": [
+     0.5239,
+     0.6194
+    ],
+    "coverage": 1.0,
+    "users": 291
+   },
+   "B_discovery_cold_start": {
+    "recall": 0.4252,
+    "precision": 0.375,
+    "ndcg": 0.4582,
+    "recall_ci95": [
+     0.2782,
+     0.5961
+    ],
+    "coverage": 0.714,
+    "users": 16
+   },
+   "ms_per_user": 0.0001,
+   "fit_s": 0.679
+  }
+ }
+}

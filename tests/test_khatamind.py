@@ -324,3 +324,20 @@ def test_every_message_produces_a_trace(km):
     steps = [s["step"] for s in json.loads(tr["steps"])]
     assert steps[0] == "inbound" and "context" in steps and any(s.startswith("understand:") for s in steps)
     assert "basket:plan" in steps and "save:contact" in steps or "order:draft" in steps
+
+
+# --------------------------------------------------------------------------- DISCOVERY RECOMMENDER
+def test_discovery_suggestion_is_new_in_stock_and_explained(km):
+    if not km.recs:
+        return
+    r = say(km, IRFAN, "2 doodh aur 1 bread")
+    row = km.db.one("SELECT detail FROM timeline WHERE phone=? AND step='rec:discover' ORDER BY id DESC", (IRFAN,))
+    assert row, "no discovery suggestion logged"
+    d = json.loads(row["detail"])
+    bought = {i["sku"] for p in km.db.q("SELECT items FROM ledger WHERE phone=? AND kind IN ('credit_sale','upi_sale')", (IRFAN,))
+              for i in json.loads(p["items"] or "[]")}
+    stock = {p["sku"]: p["stock"] for p in km.db.products()}
+    assert d["sku"] not in bought and stock[d["sku"]] > 0 and d["model"] in {"lightgcn", "item_cf", "popularity"}
+    assert "✨" in r["reply"]
+    say(km, IRFAN, f"aur 1 {km.db.one('SELECT aliases FROM products WHERE sku=?', (d['sku'],))['aliases'].split(chr(34))[1]}")
+    assert km.db.metrics().get("recommendations.discovery_accepted") == 1

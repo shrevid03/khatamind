@@ -60,11 +60,11 @@ that `GET https://backend.kipps.ai/test/` exists and answers 401 without a key.
 | Capability | Status | Evidence |
 |---|---|---|
 | Customer profile: reorder cycle, segment, reorder score | REAL + VERIFIED (heuristic) | `intelligence.py`; median purchase gap. Not a trained model. |
-| Recommendations | REAL + VERIFIED (heuristic) | Own staples, then co-purchase counts. A graph model will replace it only if it beats baselines. |
-| Graph recommender (LightGCN / GraphSAGE) vs popularity, frequency, item-CF | NOT STARTED | Chronological split, Recall/Precision/NDCG@K, coverage, cold start, latency. |
+| Staple suggestions ("you usually also buy…") | REAL + VERIFIED (heuristic) | Personal frequency, which won the repeat-purchase task in the experiment. |
+| Discovery suggestion (one never-bought, in-stock product + reason) | TRAINED MODEL (synthetic + shop data) | LightGCN in NumPy (`khatamind/ml/recsys.py`), chosen on a validation window over popularity, personal frequency and item-CF. Test: discovery Recall@5 0.572 vs 0.524 popularity; paired 95% CI includes zero; item-CF beat it on 2 of 5 other seeds. Full write-up: `evals/RECSYS.md`. |
 | Replenishment forecasting: global time-series transformer vs median, moving average, gradient boosting | NOT STARTED | Time-boxed research experiment; best model is deployed and losses are reported. |
 | Digital twin | SYNTHETIC EXPERIMENT | `twin.py`: 3 strategies, 200 synthetic customers, fixed seed. To become the Twin Lab: 5+ strategies, merchant conditions, fatigue, inventory, profit, uncertainty intervals and an approval step. |
-| Evaluation suite (100+ scenarios) | NOT STARTED | |
+| Evaluation suite: 133 scenarios (107 dev, 26 held-out) | REAL + VERIFIED (synthetic data) | `evals/REPORT.md`. Rule engine: dev 107/107 after fixes (91/107 on first run), **held-out 16/26 (62%)**, 0/25 safety violations, p50 2 ms locally. Safety scenarios are a pytest gate. Claude path not yet measured (no key). |
 
 ## Data
 

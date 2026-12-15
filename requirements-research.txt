@@ -1,0 +1,5 @@
+# Research experiments only (not needed to run the app)
+-r requirements.txt
+scikit-learn>=1.5
+jax[cpu]>=0.4.35
+optax>=0.2.4

@@ -346,6 +346,12 @@ def traces(limit: int = 20, phone: str | None = None):
     return out
 
 
+@app.get("/api/recs/map")
+def recs_map():
+    """Product map from the discovery model's item embeddings (PCA) with nearest neighbours."""
+    return km.recs.item_map() if km.recs else {"model": None, "items": [], "edges": []}
+
+
 @app.get("/api/sim")
 def sim(n: int = 200, days: int = 90, seed: int = 42):
     return compare(min(n, 2000), min(days, 365), seed)

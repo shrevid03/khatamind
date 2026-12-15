@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import os
 import logging
 import re
 import time
@@ -35,6 +36,10 @@ class KhataMind:
         self.s, self.db, self.kipps, self.brain = s, db, kipps, brain
         self.guardian = Guardian(s, db)
         self.payments = Payments(s, db)
+        self.recs = None
+        if os.getenv("RECS_DISABLED", "false").lower() != "true":
+            from .ml.service import RecService
+            self.recs = RecService(db)
 
     # ================================================================== helpers
     def _say(self, phone: str, text: str, kind: str = "reply") -> str:
@@ -308,10 +313,30 @@ class KhataMind:
         if recs:
             parts.append(t("recommend", lang, items=", ".join(self._product_label(s, lang) for s in recs)))
             self.db.incr("recommendations.shown")
+        disc = self._discover(phone, {i["sku"] for i in ok} | set(recs)) if recommend_extra else None
+        if disc:
+            because = self._product_label(disc["reason_sku"], lang) if disc.get("reason_sku") else None
+            parts.append(t("discover" if because else "discover_plain", lang,
+                           item=self._product_label(disc["sku"], lang), because=because or ""))
         self.db.log(phone, "khatamind", "order:draft", f"#{oid} {rupees(total)} recs={recs}")
         self.db.cancel_jobs(phone, ("cart_reminder",))
         self.db.schedule(phone, "cart_reminder", self.s.secs(hours=2), {"order_id": oid})
         return "\n".join(parts)
+
+    def _discover(self, phone: str, exclude: set[str]) -> dict | None:
+        """One never-bought, in-stock product from the validated discovery model (evals/RECSYS.md)."""
+        if not self.recs:
+            return None
+        try:
+            stock = {p["sku"] for p in self.db.products() if p["stock"] > 0}
+            d = self.recs.discover(phone, exclude, stock)
+        except Exception as e:  # a recommender problem must never block an order
+            log.warning("discovery recommendation failed: %s", e)
+            return None
+        if d:
+            self.db.log(phone, "ai", "rec:discover", json.dumps(d, ensure_ascii=False))
+            self.db.incr("recommendations.discovery_shown")
+        return d
 
     def _on_order(self, phone, lang, u, pend):
         items = [{"sku": i.sku, "qty": i.qty} for i in u.items]
@@ -321,6 +346,9 @@ class KhataMind:
                 merged[i["sku"]] = merged.get(i["sku"], 0) + i["qty"]
             if pend and any(i["sku"] in recommend(self.db, phone, {x["sku"] for x in pend["items"]}) for i in items):
                 self.db.incr("recommendations.accepted")
+            last = self.db.one("SELECT detail FROM timeline WHERE phone=? AND step='rec:discover' ORDER BY id DESC", (phone,))
+            if last and any(i["sku"] == json.loads(last["detail"]).get("sku") for i in items):
+                self.db.incr("recommendations.discovery_accepted")
             items = [{"sku": s, "qty": q} for s, q in merged.items()]
         return self._draft_order(phone, lang, items)
 
