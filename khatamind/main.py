@@ -1,0 +1,292 @@
+"""FastAPI app: webhooks for Kipps / n8n, tool endpoints for Kipps API Functions,
+owner endpoints, the sandbox UPI page and the live evaluation dashboard.
+
+Run:  uvicorn khatamind.main:app --reload
+"""
+from __future__ import annotations
+
+import io
+import json
+import logging
+import os
+import threading
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse
+from pydantic import BaseModel
+
+from .brain import Brain
+from .config import settings
+from .db import DB
+from .engine import KhataMind
+from .intelligence import all_profiles
+from .kipps import make_client, normalize_phone
+from .payments import SIGNATURE_HEADER
+from .seed import seed
+from .twin import compare
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+log = logging.getLogger("khatamind")
+
+db = DB(settings.db_path)
+if os.getenv("SEED_DEMO_DATA", "true").lower() == "true":
+    seed(db)
+kipps = make_client(settings)
+km = KhataMind(settings, db, kipps, Brain(settings))
+SANDBOX_PAYMENTS = os.getenv("SANDBOX_PAYMENTS", "true").lower() == "true"
+_stop = threading.Event()
+
+
+def _scheduler() -> None:
+    while not _stop.wait(float(os.getenv("SCHEDULER_INTERVAL_S", "5"))):
+        try:
+            for j in km.run_due_jobs():
+                log.info("job %s %s -> %s", j["kind"], j["phone"], j["outcome"])
+        except Exception:
+            log.exception("scheduler tick failed")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        kipps.ensure_schema()
+    except Exception as e:
+        log.warning("Could not create Kipps custom fields/tags: %s", e)
+    km.bootstrap_schedules()
+    th = threading.Thread(target=_scheduler, daemon=True)
+    th.start()
+    yield
+    _stop.set()
+
+
+app = FastAPI(title="KhataMind", version="1.0", lifespan=lifespan,
+              description="Voice-first WhatsApp commerce agent for kiranas, built on Kipps.AI")
+
+
+def require_token(authorization: str | None = Header(default=None)) -> None:
+    """Bearer token for machine endpoints (Kipps API Functions, n8n). Disabled when unset (local demo)."""
+    if settings.tools_api_token and authorization != f"Bearer {settings.tools_api_token}":
+        raise HTTPException(401, "invalid token")
+
+
+# ---------------------------------------------------------------- inbound channels
+class InboundMessage(BaseModel):
+    phone: str
+    text: str = ""
+    media_type: str | None = None
+    name: str | None = None
+    deliver: bool = True   # False when the Kipps agent will speak the reply itself
+
+
+@app.post("/webhooks/whatsapp", dependencies=[Depends(require_token)])
+def whatsapp_inbound(m: InboundMessage):
+    """Inbound WhatsApp message (from a Kipps webhook / n8n flow). Voice notes arrive transcribed."""
+    return km.handle_customer_message(m.phone, m.text, media_type=m.media_type, name=m.name, deliver=m.deliver)
+
+
+class MissedCall(BaseModel):
+    phone: str
+    call_id: str | None = None
+
+
+@app.post("/webhooks/missed-call", dependencies=[Depends(require_token)])
+def missed_call(m: MissedCall):
+    return km.missed_call(m.phone, m.call_id)
+
+
+@app.post("/webhooks/payment")
+async def payment_webhook(request: Request):
+    body = await request.body()
+    res = km.payment_webhook(body, request.headers.get(SIGNATURE_HEADER))
+    return JSONResponse(res, status_code=200 if res["status"] != "rejected" else 400)
+
+
+# ---------------------------------------------------------------- Kipps agent tools (API Functions)
+class ToolCall(BaseModel):
+    phone: str
+    message: str = ""
+
+
+@app.post("/kipps/tools/chat", dependencies=[Depends(require_token)])
+def tool_chat(c: ToolCall):
+    """One function the Kipps WhatsApp agent calls for every customer turn; returns the reply to speak."""
+    return km.handle_customer_message(c.phone, c.message, deliver=False)
+
+
+@app.post("/kipps/tools/balance", dependencies=[Depends(require_token)])
+def tool_balance(c: ToolCall):
+    return km.handle_customer_message(c.phone, "balance", deliver=False)
+
+
+@app.post("/kipps/tools/statement", dependencies=[Depends(require_token)])
+def tool_statement(c: ToolCall):
+    return km.handle_customer_message(c.phone, "khata statement", deliver=False)
+
+
+@app.post("/kipps/tools/order", dependencies=[Depends(require_token)])
+def tool_order(c: ToolCall):
+    return km.handle_customer_message(c.phone, c.message, deliver=False)
+
+
+@app.post("/kipps/tools/pay-link", dependencies=[Depends(require_token)])
+def tool_pay(c: ToolCall):
+    return km.handle_customer_message(c.phone, "UPI pay", deliver=False)
+
+
+@app.post("/kipps/tools/handoff", dependencies=[Depends(require_token)])
+def tool_handoff(c: ToolCall):
+    return km.handle_customer_message(c.phone, "owner se baat karni hai " + c.message, deliver=False)
+
+
+# ---------------------------------------------------------------- owner
+class OwnerText(BaseModel):
+    text: str
+
+
+@app.post("/owner/message", dependencies=[Depends(require_token)])
+def owner_message(o: OwnerText):
+    return km.handle_owner_message(o.text)
+
+
+@app.post("/owner/khata", dependencies=[Depends(require_token)])
+async def owner_khata(file: UploadFile = File(...)):
+    data = await file.read()
+    mt = file.content_type or "image/jpeg"
+    if (file.filename or "").endswith(".txt"):
+        mt = "text/plain"
+    try:
+        return km.ingest_khata(data, mt)
+    except RuntimeError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/owner/escalations/{eid}/{decision}", dependencies=[Depends(require_token)])
+def owner_decide(eid: int, decision: str):
+    if decision not in {"approve", "reject"}:
+        raise HTTPException(400, "approve|reject")
+    return {"result": km.resolve_escalation(eid, decision == "approve", by="owner-dashboard")}
+
+
+class Festival(BaseModel):
+    title: str = "Diwali Dhamaka"
+    offer: str = "Ghee aur dry-fruits par 10% off, sirf is hafte!"
+
+
+@app.post("/campaigns/festival", dependencies=[Depends(require_token)])
+def festival(f: Festival):
+    return km.festival_campaign(f.title, f.offer)
+
+
+# ---------------------------------------------------------------- scheduler controls (demo)
+@app.post("/admin/tick", dependencies=[Depends(require_token)])
+def tick():
+    return km.run_due_jobs()
+
+
+class FastForward(BaseModel):
+    hours: float = 24
+
+
+@app.post("/admin/fast-forward", dependencies=[Depends(require_token)])
+def fast_forward(ff: FastForward):
+    """Demo time travel: pull pending jobs forward by N business hours, then run what is due."""
+    db.x("UPDATE jobs SET due_at = due_at - ? WHERE status='pending'", (settings.secs(hours=ff.hours),))
+    return km.run_due_jobs()
+
+
+# ---------------------------------------------------------------- sandbox UPI page
+@app.get("/pay/{ref}", response_class=HTMLResponse)
+def pay_page(ref: str):
+    p = db.one("SELECT * FROM payments WHERE ref=?", (ref,))
+    if not p:
+        raise HTTPException(404)
+    import qrcode
+    import qrcode.image.svg
+    buf = io.BytesIO()
+    qrcode.make(p["link"], image_factory=qrcode.image.svg.SvgPathImage).save(buf)
+    svg = buf.getvalue().decode()
+    sim = (f'<button onclick="fetch(\'/pay/{ref}/simulate\',{{method:\'POST\'}}).then(r=>r.json()).then(j=>'
+           f'document.getElementById(\'s\').innerText=JSON.stringify(j))">Simulate UPI success (sandbox)</button>'
+           if SANDBOX_PAYMENTS else "")
+    return f"""<!doctype html><meta name=viewport content="width=device-width"><title>Pay {settings.shop_name}</title>
+<body style="font-family:system-ui;max-width:420px;margin:2em auto;text-align:center">
+<h2>{settings.shop_name}</h2><p>Amount <b>₹{p['amount']:.2f}</b> · Ref {ref} · Status <b>{p['status']}</b></p>
+<div style="width:220px;margin:auto">{svg}</div>
+<p><a href="{p['link']}" style="font-size:1.2em">Open in UPI app</a></p>{sim}<pre id=s></pre></body>"""
+
+
+@app.post("/pay/{ref}/simulate")
+def pay_simulate(ref: str):
+    if not SANDBOX_PAYMENTS:
+        raise HTTPException(403, "sandbox disabled")
+    body, sig = km.payments.sandbox_webhook_body(ref)
+    return km.payment_webhook(body, sig)
+
+
+# ---------------------------------------------------------------- dashboard + API
+@app.get("/api/state")
+def state():
+    m = db.metrics()
+    profs = {p.phone: p for p in all_profiles(db)}
+    customers = []
+    for c in db.customers():
+        p = profs.get(c["phone"])
+        customers.append({**c, "balance": p.balance if p else 0, "segment": p.segment if p else c["segment"],
+                          "cycle_days": round(p.cycle_days, 1) if p and p.cycle_days else None,
+                          "reorder_score": p.reorder_score if p else 0,
+                          "favourites": p.favourites if p else []})
+    uploads = db.q("SELECT * FROM khata_uploads ORDER BY id DESC LIMIT 5")
+    esc_total = m.get("escalations.opened", 0)
+    eval_ = {
+        "autonomous_task_completion": m.get("tasks.completed", 0),
+        "orders_completed": m.get("orders.completed", 0),
+        "payments_verified": m.get("payments.verified", 0),
+        "guardian_blocks": sum(v for k, v in m.items() if k.startswith("guardian.") and k.endswith(".block")),
+        "escalations_opened": esc_total,
+        "escalations_approved_by_owner": m.get("escalations.approved", 0),
+        "unnecessary_escalation_rate": round(m.get("escalations.approved", 0) / esc_total, 2) if esc_total else 0,
+        "sla_breaches": m.get("escalations.sla_breached", 0),
+        "khata_rows_digitised": m.get("khata.rows", 0),
+        "recommendation_acceptance": round(m.get("recommendations.accepted", 0) / m["recommendations.shown"], 2)
+        if m.get("recommendations.shown") else 0,
+        "intent_fallback_rate": round(m.get("intent.fallback", 0) / m["messages.inbound"], 2) if m.get("messages.inbound") else 0,
+    }
+    return {
+        "shop": settings.shop_name, "mock_kipps": settings.mock_kipps or not settings.kipps_api_key,
+        "ai_engine": "claude" if km.brain.ai else "rules", "metrics": m, "evaluation": eval_,
+        "customers": customers,
+        "escalations": db.q("SELECT * FROM escalations ORDER BY status='open' DESC, id DESC LIMIT 30"),
+        "orders": db.q("SELECT * FROM orders ORDER BY id DESC LIMIT 20"),
+        "jobs": db.q("SELECT * FROM jobs WHERE status='pending' ORDER BY due_at LIMIT 30"),
+        "timeline": db.timeline(limit=80),
+        "kipps_calls": kipps.events[-40:][::-1],
+        "khata_uploads": uploads,
+        "products": db.products(),
+    }
+
+
+@app.get("/api/chat/{phone}")
+def chat(phone: str):
+    phone = normalize_phone(settings.owner_whatsapp if phone.upper() == "OWNER" else phone)
+    rows = db.q("SELECT ts, actor, step, detail FROM timeline WHERE phone=? AND (step='inbound' OR step LIKE 'outbound:%') "
+                "ORDER BY id", (phone,))
+    return [{"ts": r["ts"], "from": "customer" if r["step"] == "inbound" else "khatamind", "text": r["detail"],
+             "kind": r["step"]} for r in rows]
+
+
+@app.get("/api/sim")
+def sim(n: int = 200, days: int = 90, seed: int = 42):
+    return compare(min(n, 2000), min(days, 365), seed)
+
+
+@app.get("/", response_class=HTMLResponse)
+def dashboard():
+    return (Path(__file__).parent / "dashboard.html").read_text(encoding="utf-8")
+
+
+@app.get("/health")
+def health():
+    return {"ok": True, "time": time.time()}

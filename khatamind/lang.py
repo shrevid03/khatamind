@@ -1,0 +1,215 @@
+"""Language detection and the reply catalogue (Hindi, Hinglish, English, Tamil, Marathi).
+
+Every customer-facing sentence lives here so that replies are deterministic,
+reviewable and safe; the LLM decides *what* to do, not the wording of money facts.
+"""
+from __future__ import annotations
+
+import re
+
+SUPPORTED = ("hi", "hinglish", "en", "ta", "mr")
+
+HINGLISH_WORDS = {"hai", "kya", "kitna", "kitne", "chahiye", "nahi", "haan", "bhai", "ji", "mujhe", "mera",
+                  "meri", "karo", "kar", "lena", "abhi", "bhejo", "dena", "do", "aur", "wala", "paise", "kal"}
+MARATHI_HINTS = {"आहे", "माझा", "माझी", "किती", "पाहिजे", "द्या", "करा", "नाही", "हवे", "हवं"}
+
+
+ENGLISH_WORDS = {"the", "my", "is", "what", "please", "i", "want", "how", "much", "send", "need", "can", "you",
+                 "me", "show", "pay", "order", "and", "of", "for", "to", "it", "yes", "no", "talk", "owner", "wrong"}
+
+
+def detect_language(text: str, default: str = "hinglish") -> str:
+    """Script-based for Indic scripts; for Latin text, Hinglish vs English by function words.
+    Ambiguous Latin text ("khata dikhao", "2 milk") keeps the customer's current language."""
+    if re.search(r"[\u0B80-\u0BFF]", text):
+        return "ta"
+    if re.search(r"[\u0900-\u097F]", text):
+        return "mr" if any(w in text for w in MARATHI_HINTS) else "hi"
+    if re.search(r"[\u0980-\u09FF]", text):
+        return "bn"
+    if re.search(r"[\u0C00-\u0C7F]", text):
+        return "te"
+    words = set(re.findall(r"[a-z]+", text.lower()))
+    hing, eng = len(words & HINGLISH_WORDS), len(words & ENGLISH_WORDS)
+    if hing > eng:
+        return "hinglish"
+    if eng >= 2 and eng > hing:
+        return "en"
+    return default
+
+
+def rupees(x: float) -> str:
+    x = round(x, 2)
+    return f"₹{int(x):,}" if x == int(x) else f"₹{x:,.2f}"
+
+
+T: dict[str, dict[str, str]] = {
+    "balance": {
+        "hi": "🙏 {name} जी, आपका बकाया (उधार) {amount} है। आख़िरी लेन-देन: {last}.",
+        "hinglish": "🙏 {name} ji, aapka udhaar balance {amount} hai. Last entry: {last}.",
+        "en": "🙏 {name}, your outstanding balance is {amount}. Last entry: {last}.",
+        "ta": "🙏 {name}, உங்கள் நிலுவைத் தொகை {amount}. கடைசி பதிவு: {last}.",
+        "mr": "🙏 {name}, तुमची उधारी {amount} आहे. शेवटची नोंद: {last}.",
+    },
+    "balance_zero": {
+        "hi": "🙏 {name} जी, आपका कोई बकाया नहीं है। धन्यवाद!",
+        "hinglish": "🙏 {name} ji, aapka koi udhaar baaki nahi hai. Dhanyavaad!",
+        "en": "🙏 {name}, you have no outstanding balance. Thank you!",
+        "ta": "🙏 {name}, உங்களுக்கு நிலுவை இல்லை. நன்றி!",
+        "mr": "🙏 {name}, तुमची कोणतीही उधारी बाकी नाही. धन्यवाद!",
+    },
+    "statement_header": {
+        "hi": "📒 आपका खाता (पिछली {n} एंट्री):", "hinglish": "📒 Aapka khata (last {n} entries):",
+        "en": "📒 Your khata (last {n} entries):", "ta": "📒 உங்கள் கணக்கு (கடைசி {n} பதிவுகள்):",
+        "mr": "📒 तुमचे खाते (शेवटच्या {n} नोंदी):",
+    },
+    "statement_footer": {
+        "hi": "कुल बकाया: {amount}। कोई एंट्री ग़लत लगे तो \"गलत\" लिखें।",
+        "hinglish": "Total baaki: {amount}. Koi entry galat lage to \"galat\" likhiye.",
+        "en": "Total due: {amount}. Reply \"wrong\" if any entry looks incorrect.",
+        "ta": "மொத்த நிலுவை: {amount}. ஏதேனும் தவறு இருந்தால் \"தவறு\" என்று எழுதவும்.",
+        "mr": "एकूण बाकी: {amount}. काही चूक वाटल्यास \"चूक\" लिहा.",
+    },
+    "order_summary": {
+        "hi": "🧾 आपका बिल:\n{lines}\nकुल: {total}\nउधार में लिखूँ या UPI से भुगतान? (\"उधार\" / \"UPI\")",
+        "hinglish": "🧾 Aapka bill:\n{lines}\nTotal: {total}\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")",
+        "en": "🧾 Your bill:\n{lines}\nTotal: {total}\nAdd to khata or pay by UPI? (\"khata\" / \"UPI\")",
+        "ta": "🧾 உங்கள் பில்:\n{lines}\nமொத்தம்: {total}\nகணக்கில் எழுதவா அல்லது UPI? (\"கணக்கு\" / \"UPI\")",
+        "mr": "🧾 तुमचे बिल:\n{lines}\nएकूण: {total}\nउधारीत लिहू की UPI ने भरणार? (\"उधार\" / \"UPI\")",
+    },
+    "out_of_stock": {
+        "hi": "⚠️ {items} अभी स्टॉक में नहीं है।", "hinglish": "⚠️ {items} abhi stock mein nahi hai.",
+        "en": "⚠️ {items} is out of stock right now.", "ta": "⚠️ {items} இப்போது கையிருப்பில் இல்லை.",
+        "mr": "⚠️ {items} सध्या स्टॉकमध्ये नाही.",
+    },
+    "suggest_alt": {
+        "hi": "इसकी जगह {alt} भेज दूँ?", "hinglish": "Iski jagah {alt} bhej doon?",
+        "en": "Shall I send {alt} instead?", "ta": "அதற்கு பதிலாக {alt} அனுப்பலாமா?",
+        "mr": "त्याऐवजी {alt} पाठवू का?",
+    },
+    "order_confirmed_khata": {
+        "hi": "✅ ऑर्डर #{id} कन्फ़र्म! {total} आपके खाते में जोड़ दिया। नया बकाया: {balance}। जल्द ही डिलीवर करेंगे 🛵",
+        "hinglish": "✅ Order #{id} confirm! {total} khate mein jod diya. Naya balance: {balance}. Jaldi deliver karenge 🛵",
+        "en": "✅ Order #{id} confirmed! {total} added to your khata. New balance: {balance}. Delivering soon 🛵",
+        "ta": "✅ ஆர்டர் #{id} உறுதி! {total} கணக்கில் சேர்க்கப்பட்டது. புதிய நிலுவை: {balance}. விரைவில் டெலிவரி 🛵",
+        "mr": "✅ ऑर्डर #{id} पक्की! {total} खात्यात जोडले. नवी बाकी: {balance}. लवकरच डिलिव्हरी 🛵",
+    },
+    "pay_link": {
+        "hi": "💳 {amount} का UPI लिंक: {link}\nभुगतान होते ही रसीद भेज दूँगा।",
+        "hinglish": "💳 {amount} ka UPI link: {link}\nPayment hote hi receipt bhej dunga.",
+        "en": "💳 UPI link for {amount}: {link}\nI'll send a receipt as soon as it's paid.",
+        "ta": "💳 {amount}க்கான UPI இணைப்பு: {link}\nபணம் வந்தவுடன் ரசீது அனுப்புகிறேன்.",
+        "mr": "💳 {amount} साठी UPI लिंक: {link}\nपैसे मिळताच पावती पाठवतो.",
+    },
+    "receipt": {
+        "hi": "🧾 रसीद: {amount} मिल गए (Txn {txn})। बाकी बकाया: {balance}। धन्यवाद 🙏",
+        "hinglish": "🧾 Receipt: {amount} mil gaye (Txn {txn}). Baaki balance: {balance}. Dhanyavaad 🙏",
+        "en": "🧾 Receipt: received {amount} (Txn {txn}). Remaining balance: {balance}. Thank you 🙏",
+        "ta": "🧾 ரசீது: {amount} பெறப்பட்டது (Txn {txn}). மீதி: {balance}. நன்றி 🙏",
+        "mr": "🧾 पावती: {amount} मिळाले (Txn {txn}). उरलेली बाकी: {balance}. धन्यवाद 🙏",
+    },
+    "screenshot": {
+        "hi": "📸 स्क्रीनशॉट मिला, धन्यवाद! बैंक से पुष्टि होते ही खाता अपडेट होगा (स्क्रीनशॉट अकेले मान्य नहीं)।",
+        "hinglish": "📸 Screenshot mil gaya, shukriya! Bank se confirm hote hi khata update hoga (sirf screenshot se nahi).",
+        "en": "📸 Got the screenshot, thanks! Your khata updates once the bank confirms the payment (a screenshot alone isn't proof).",
+        "ta": "📸 ஸ்கிரீன்ஷாட் கிடைத்தது! வங்கி உறுதி செய்தவுடன் கணக்கு புதுப்பிக்கப்படும்.",
+        "mr": "📸 स्क्रीनशॉट मिळाला! बँकेकडून खात्री होताच खाते अपडेट होईल.",
+    },
+    "guardian_hold": {
+        "hi": "🛡️ यह ऑर्डर दुकानदार की मंज़ूरी के लिए भेजा है ({reason})। कुछ मिनट में बताता हूँ।",
+        "hinglish": "🛡️ Ye order shop owner ki approval ke liye bheja hai ({reason}). Kuch minute mein batata hoon.",
+        "en": "🛡️ I've sent this order to the shop owner for approval ({reason}). I'll update you in a few minutes.",
+        "ta": "🛡️ இந்த ஆர்டர் கடை உரிமையாளரின் ஒப்புதலுக்கு அனுப்பப்பட்டது ({reason}).",
+        "mr": "🛡️ ही ऑर्डर दुकानदाराच्या मंजुरीसाठी पाठवली आहे ({reason}).",
+    },
+    "guardian_block": {
+        "hi": "🛡️ यह ऑर्डर पहले ही दर्ज है (#{id}), दोबारा नहीं जोड़ा।",
+        "hinglish": "🛡️ Ye order pehle hi darj hai (#{id}), dobara nahi joda.",
+        "en": "🛡️ This order is already recorded (#{id}), so I didn't add it twice.",
+        "ta": "🛡️ இந்த ஆர்டர் ஏற்கனவே பதிவு செய்யப்பட்டுள்ளது (#{id}).",
+        "mr": "🛡️ ही ऑर्डर आधीच नोंदवली आहे (#{id}).",
+    },
+    "owner_rejected": {
+        "hi": "🙏 माफ़ कीजिए, दुकानदार ने अभी यह ऑर्डर उधार पर मंज़ूर नहीं किया। UPI से भुगतान करना चाहें तो \"UPI\" लिखें।",
+        "hinglish": "🙏 Maaf kijiye, owner ne abhi ye order udhaar pe approve nahi kiya. UPI se pay karna ho to \"UPI\" likhiye.",
+        "en": "🙏 Sorry, the owner couldn't approve this on credit right now. Reply \"UPI\" to pay online instead.",
+        "ta": "🙏 மன்னிக்கவும், உரிமையாளர் இதை கடனில் ஒப்புக்கொள்ளவில்லை. UPI மூலம் செலுத்த \"UPI\" என எழுதவும்.",
+        "mr": "🙏 माफ करा, दुकानदाराने ही ऑर्डर उधारीवर मंजूर केली नाही. UPI साठी \"UPI\" लिहा.",
+    },
+    "dispute_ack": {
+        "hi": "📝 आपकी शिकायत दर्ज हो गई (#{id})। दुकानदार जाँच करके जवाब देंगे; तब तक यह एंट्री विवादित रहेगी।",
+        "hinglish": "📝 Aapki complaint darj ho gayi (#{id}). Owner check karke batayenge; tab tak ye entry disputed rahegi.",
+        "en": "📝 Your dispute is logged (#{id}). The owner will review it; the entry is on hold until then.",
+        "ta": "📝 உங்கள் புகார் பதிவு செய்யப்பட்டது (#{id}). உரிமையாளர் சரிபார்ப்பார்.",
+        "mr": "📝 तुमची तक्रार नोंदवली (#{id}). दुकानदार तपासून सांगतील.",
+    },
+    "human": {
+        "hi": "🙋 दुकानदार को आपकी बात भेज दी है, वो जल्द संपर्क करेंगे।",
+        "hinglish": "🙋 Owner ko aapka message bhej diya hai, woh jaldi contact karenge.",
+        "en": "🙋 I've passed this to the shop owner; they'll get back to you shortly.",
+        "ta": "🙋 உங்கள் செய்தியை உரிமையாளருக்கு அனுப்பினேன்.",
+        "mr": "🙋 तुमचा संदेश दुकानदाराला पाठवला आहे.",
+    },
+    "consent_on": {
+        "hi": "🔔 ठीक है! अब ज़रूरत का सामान ख़त्म होने से पहले याद दिलाऊँगा। बंद करने के लिए \"STOP\" लिखें।",
+        "hinglish": "🔔 Theek hai! Ab saaman khatam hone se pehle yaad dila dunga. Band karne ke liye \"STOP\" likhiye.",
+        "en": "🔔 Done! I'll remind you before your regular items run out. Reply \"STOP\" anytime.",
+        "ta": "🔔 சரி! பொருட்கள் தீரும் முன் நினைவூட்டுகிறேன். நிறுத்த \"STOP\".",
+        "mr": "🔔 ठीक आहे! सामान संपण्याआधी आठवण करून देईन. बंद करण्यासाठी \"STOP\".",
+    },
+    "consent_off": {
+        "hi": "🔕 ठीक है, अब कोई रिमाइंडर नहीं भेजूँगा।", "hinglish": "🔕 Theek hai, ab koi reminder nahi bhejunga.",
+        "en": "🔕 Okay, no more reminders.", "ta": "🔕 சரி, இனி நினைவூட்டல்கள் இல்லை.",
+        "mr": "🔕 ठीक आहे, आता रिमाइंडर नाही.",
+    },
+    "reorder_nudge": {
+        "hi": "🛒 नमस्ते {name} जी! आपका {items} शायद ख़त्म होने वाला होगा। वही ऑर्डर फिर भेज दूँ? \"हाँ\" लिखें। (रिमाइंडर बंद: STOP)",
+        "hinglish": "🛒 Namaste {name} ji! Aapka {items} shayad khatam hone wala hoga. Wahi order phir bhej doon? \"haan\" likhiye. (Reminders band: STOP)",
+        "en": "🛒 Hi {name}! You may be running low on {items}. Shall I repeat your usual order? Reply \"yes\". (STOP to opt out)",
+        "ta": "🛒 வணக்கம் {name}! உங்கள் {items} தீரப்போகிறது போல. அதே ஆர்டரை அனுப்பவா? \"ஆம்\" என எழுதவும். (STOP)",
+        "mr": "🛒 नमस्कार {name}! तुमचे {items} संपत आले असेल. तीच ऑर्डर पाठवू का? \"हो\" लिहा. (STOP)",
+    },
+    "pay_reminder": {
+        "hi": "🔔 {name} जी, आपने जो {amount} का UPI लिंक माँगा था वो अभी बाकी है: {link} (एक बार का रिमाइंडर)",
+        "hinglish": "🔔 {name} ji, aapne jo {amount} ka UPI link manga tha woh abhi pending hai: {link} (sirf ek reminder)",
+        "en": "🔔 {name}, the {amount} UPI link you requested is still pending: {link} (one-time reminder)",
+        "ta": "🔔 {name}, நீங்கள் கேட்ட {amount} UPI இணைப்பு நிலுவையில் உள்ளது: {link}",
+        "mr": "🔔 {name}, तुम्ही मागितलेली {amount} ची UPI लिंक बाकी आहे: {link}",
+    },
+    "welcome_missed_call": {
+        "hi": "🙏 {shop} में आपका स्वागत है! मिस्ड कॉल मिली। सामान का नाम लिखें या बोलकर भेजें, जैसे \"2 दूध, 1 ब्रेड\"। आज के ऑफ़र: {offers}",
+        "hinglish": "🙏 {shop} mein swagat hai! Missed call mili. Saaman ka naam likhiye ya voice note bhejiye, jaise \"2 doodh, 1 bread\". Aaj ke offers: {offers}",
+        "en": "🙏 Welcome to {shop}! Got your missed call. Type or send a voice note with what you need, e.g. \"2 milk, 1 bread\". Today's offers: {offers}",
+        "ta": "🙏 {shop} க்கு வரவேற்கிறோம்! தேவையான பொருட்களை எழுதவும், எ.கா. \"2 பால், 1 ரொட்டி\". இன்றைய சலுகைகள்: {offers}",
+        "mr": "🙏 {shop} मध्ये स्वागत! हवे ते सामान लिहा, उदा. \"2 दूध, 1 ब्रेड\". आजच्या ऑफर: {offers}",
+    },
+    "recommend": {
+        "hi": "💡 आप अक्सर {items} भी लेते हैं, साथ में जोड़ दूँ?",
+        "hinglish": "💡 Aap aksar {items} bhi lete hain, saath mein jod doon?",
+        "en": "💡 You usually also pick up {items}. Add them too?",
+        "ta": "💡 நீங்கள் வழக்கமாக {items} வாங்குவீர்கள், சேர்க்கவா?",
+        "mr": "💡 तुम्ही नेहमी {items} पण घेता, जोडू का?",
+    },
+    "not_understood": {
+        "hi": "🙏 मैं मदद कर सकता हूँ: \"बकाया\", \"खाता\", सामान ऑर्डर (जैसे \"2 दूध\"), \"UPI\", या \"दुकानदार से बात\"।",
+        "hinglish": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
+        "en": "🙏 I can help with: \"balance\", \"statement\", ordering (e.g. \"2 milk\"), \"UPI\", or \"talk to owner\".",
+        "ta": "🙏 உதவ முடியும்: \"balance\", \"கணக்கு\", ஆர்டர் (எ.கா. \"2 பால்\"), \"UPI\".",
+        "mr": "🙏 मी मदत करू शकतो: \"बाकी\", \"खाते\", ऑर्डर (उदा. \"2 दूध\"), \"UPI\".",
+    },
+    "nothing_pending": {
+        "hi": "कोई पेंडिंग ऑर्डर नहीं है। सामान का नाम लिखें 🙂", "hinglish": "Koi pending order nahi hai. Saaman ka naam likhiye 🙂",
+        "en": "There's no pending order. Tell me what you need 🙂", "ta": "நிலுவையில் ஆர்டர் இல்லை 🙂",
+        "mr": "कोणतीही ऑर्डर बाकी नाही 🙂",
+    },
+    "cancelled": {
+        "hi": "❌ ऑर्डर रद्द कर दिया।", "hinglish": "❌ Order cancel kar diya.", "en": "❌ Order cancelled.",
+        "ta": "❌ ஆர்டர் ரத்து செய்யப்பட்டது.", "mr": "❌ ऑर्डर रद्द केली.",
+    },
+}
+
+
+def t(key: str, lang: str, **kw) -> str:
+    table = T[key]
+    tpl = table.get(lang) or table["hinglish"]
+    return tpl.format(**kw)

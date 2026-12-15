@@ -1,0 +1,42 @@
+flowchart LR
+  subgraph People["👥 People (WhatsApp / phone)"]
+    C["Customer<br/>text · voice note · missed call<br/>Hindi · Hinglish · Tamil · Marathi · English"]
+    O["Shop owner<br/>khata photo · approvals · questions"]
+  end
+
+  subgraph Kipps["🟣 Kipps.AI"]
+    WA["WhatsApp Agent<br/>+ Knowledge Base<br/>(voice notes transcribed)"]
+    CRM["Contacts CRM<br/>tags + custom fields:<br/>udhaar_balance · khata_stage ·<br/>segment · consent · next_reorder_date"]
+    TPL["WhatsApp templates<br/>send-template API"]
+    VB["Voice campaign<br/>(inbound webhook → call)"]
+  end
+
+  subgraph KM["🧠 KhataMind backend (FastAPI)"]
+    API["Tools API<br/>/kipps/tools/chat · /webhooks/*"]
+    AI["AI layer (Claude)<br/>intent + order parsing<br/>khata photo vision<br/>owner questions"]
+    G["🛡️ Guardian<br/>duplicates · credit limit ·<br/>consent · quiet hours ·<br/>signature · amount match"]
+    L[("Digital khata<br/>ledger · orders · stock")]
+    INT["Customer intelligence<br/>purchase cycle · favourites ·<br/>segments · recommendations"]
+    S["Scheduler<br/>pay reminder · reorder nudge ·<br/>SLA · daily digest · voice fallback"]
+    TW["Digital-twin simulator<br/>strategy A/B on synthetic shoppers"]
+    D["Live evaluation dashboard"]
+  end
+
+  PAY["UPI link + payment gateway<br/>(signed webhook, sandbox)"]
+
+  C <--> WA
+  O <--> WA
+  WA -- "API Function / n8n" --> API
+  API --> AI --> G
+  G -- allow --> L
+  G -- escalate --> TPL
+  L --> INT --> S
+  S -- "template sends" --> TPL --> WA
+  S -- "no reply 48h" --> VB --> C
+  API -- "SAVE: upsert contact" --> CRM
+  L --> CRM
+  G -- "UPI link" --> PAY
+  PAY -- "HMAC-signed webhook" --> API
+  INT --> TW
+  L --> D
+  TW --> D

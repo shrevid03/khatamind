@@ -1,0 +1,327 @@
+"""The AI layer.
+
+* `understand()`  - intent + order items from a customer's WhatsApp message (any Indian language)
+* `read_khata()`  - handwritten khata photo -> structured ledger rows with confidence
+* `owner_query()` - natural-language business questions from the owner -> query plan
+
+Claude (structured outputs) is used when ANTHROPIC_API_KEY is set. Every function has a
+deterministic rule-based fallback so the workflow, tests and demo run offline.
+Money is never computed by the model: it only proposes intents/rows; Python does the maths
+and the Guardian validates before anything is written.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import logging
+import re
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from .config import Settings
+from .lang import detect_language
+
+log = logging.getLogger("khatamind.brain")
+
+Intent = Literal["balance", "statement", "order", "pay_upi", "confirm_khata", "yes", "no", "cancel",
+                 "dispute", "human", "consent_on", "consent_off", "greeting", "unknown"]
+
+
+class OrderItem(BaseModel):
+    sku: str
+    qty: float = 1
+
+
+class Understanding(BaseModel):
+    intent: Intent = "unknown"
+    items: list[OrderItem] = Field(default_factory=list)
+    language: str = "hinglish"
+    dispute_reason: str = ""
+    engine: str = "rules"
+
+
+class KhataRow(BaseModel):
+    customer_name: str
+    phone: str = ""
+    date: str = ""
+    description: str = ""
+    amount: float
+    entry_type: Literal["credit", "payment"] = "credit"
+    confidence: float = 0.9
+
+
+class KhataPage(BaseModel):
+    rows: list[KhataRow]
+    engine: str = "rules"
+
+
+OwnerQ = Literal["sales_today", "top_udhaar", "total_udhaar", "low_stock", "reorder_due", "at_risk",
+                 "pending_approvals", "digest", "approve", "reject", "unknown"]
+
+
+class OwnerQuery(BaseModel):
+    query: OwnerQ = "unknown"
+    ref_id: int = 0
+    engine: str = "rules"
+
+
+# ---------------------------------------------------------------------------- rules
+NUM_WORDS = {
+    "ek": 1, "one": 1, "एक": 1, "ஒன்று": 1, "ஒரு": 1,
+    "do": 2, "two": 2, "दो": 2, "இரண்டு": 2, "दोन": 2,
+    "teen": 3, "three": 3, "तीन": 3, "மூன்று": 3,
+    "char": 4, "chaar": 4, "four": 4, "चार": 4, "நான்கு": 4,
+    "paanch": 5, "panch": 5, "five": 5, "पांच": 5, "पाँच": 5, "ஐந்து": 5, "पाच": 5,
+    "aadha": 0.5, "half": 0.5, "आधा": 0.5,
+}
+DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+WORDCH = r"a-zऀ-ॿ஀-௿"
+
+KW = {
+    "consent_off": [r"^\s*stop\s*$", r"reminder band", r"no more reminders", r"unsubscribe", r"रिमाइंडर बंद"],
+    "consent_on": [r"remind", r"yaad dila", r"याद दिला", r"start reminders", r"நினைவூட்டு", r"आठवण"],
+    "dispute": [r"galat", r"\bwrong\b", r"गलत", r"ग़लत", r"चूक", r"தவறு", r"maine nahi liya", r"dispute",
+                r"not mine", r"zyada likha"],
+    "human": [r"owner se baat", r"baat karni", r"baat karao", r"call me", r"talk to (the )?owner", r"दुकानदार से",
+              r"\bhuman\b", r"insaan"],
+    "pay_upi": [r"\bupi\b", r"\bpay\b", r"payment", r"pay karna", r"भुगतान", r"link bhejo", r"gpay", r"phonepe", r"paytm"],
+    "statement": [r"khata", r"statement", r"hisaab", r"hisab", r"हिसाब", r"खाता", r"கணக்கு", r"खाते", r"passbook"],
+    "balance": [r"balance", r"baaki", r"\bbaki\b", r"kitna dena", r"udhaar kitna", r"बकाया", r"बाकी", r"நிலுவை",
+                r"उधारी", r"\bdue\b"],
+    "confirm_khata": [r"udhaa?r", r"उधार", r"khate (me|mein)", r"likh (do|lo|dijiye)", r"\bcredit\b", r"கணக்கில்",
+                      r"\bkhata\b", r"कणக்கு", r"கணக்கு"],
+    "yes": [r"^\s*(haan|han|ha|yes|ok|okay|theek|thik|हाँ|हां|हो|ஆம்|சரி|ji|confirm|bhej do|send)\b"],
+    "no": [r"^\s*(nahi|nahin|no|नहीं|नाही|இல்லை)\b"],
+    "cancel": [r"cancel", r"रद्द", r"mat bhejo", r"ரத்து"],
+    "greeting": [r"^\s*(hi|hello|namaste|नमस्ते|வணக்கம்|नमस्कार|hey)\s*!*\s*$"],
+}
+
+
+def _match(key: str, text: str) -> bool:
+    return any(re.search(p, text, re.I) for p in KW[key])
+
+
+def parse_items(text: str, products: list[dict]) -> list[OrderItem]:
+    t = text.lower().translate(DEVANAGARI_DIGITS)
+    alias_map = sorted(((a.lower(), p["sku"]) for p in products for a in [p["sku"], *p["aliases"]]),
+                       key=lambda x: -len(x[0]))
+    chunks = re.split(r",|\n|\band\b|\baur\b|और|மற்றும்|\+|;", t)
+    found: dict[str, float] = {}
+    for ch in chunks:
+        ch = ch.strip()
+        if not ch:
+            continue
+        for alias, sku in alias_map:
+            if re.search(rf"(?<![{WORDCH}]){re.escape(alias)}(?![a-z])", ch):
+                m = re.search(r"(\d+(?:\.\d+)?)", ch)
+                if m:
+                    qty = float(m.group(1))
+                else:
+                    qty = next((v for w, v in NUM_WORDS.items()
+                                if re.search(rf"(?<![{WORDCH}]){re.escape(w)}(?![{WORDCH}])", ch)), 1)
+                found[sku] = found.get(sku, 0) + qty
+                break
+    return [OrderItem(sku=s, qty=q) for s, q in found.items()]
+
+
+def understand_rules(text: str, products: list[dict], ctx: dict) -> Understanding:
+    lang = detect_language(text, ctx.get("language", "hinglish"))
+    u = Understanding(language=lang)
+    pending = ctx.get("pending_order")
+    if _match("consent_off", text):
+        u.intent = "consent_off"
+    elif _match("dispute", text):
+        u.intent, u.dispute_reason = "dispute", text[:200]
+    elif _match("human", text):
+        u.intent = "human"
+    elif _match("consent_on", text):
+        u.intent = "consent_on"
+    elif pending and _match("pay_upi", text):
+        u.intent = "pay_upi"
+    elif pending and _match("cancel", text):
+        u.intent = "cancel"
+    elif pending and (_match("confirm_khata", text) or _match("yes", text)):
+        u.intent = "confirm_khata"
+    elif pending and _match("no", text):
+        u.intent = "cancel"
+    else:
+        items = parse_items(text, products)
+        if items:
+            u.intent, u.items = "order", items
+        elif _match("pay_upi", text):
+            u.intent = "pay_upi"
+        elif _match("statement", text):
+            u.intent = "statement"
+        elif _match("balance", text) or re.search(r"udhaa?r|उधार", text, re.I):
+            u.intent = "balance"
+        elif _match("yes", text):
+            u.intent = "yes"
+        elif _match("no", text) or _match("cancel", text):
+            u.intent = "no"
+        elif _match("greeting", text):
+            u.intent = "greeting"
+    return u
+
+
+KHATA_LINE = re.compile(
+    r"^\s*(?P<name>[^|\d₹]+?)\s*\|\s*(?P<date>[^|]*)\|\s*(?P<desc>[^|]*)\|\s*₹?\s*(?P<amt>\d+(?:\.\d+)?)\s*"
+    r"(?:\|\s*(?P<type>[^|\[]+?))?\s*(?:\[(?P<conf>[\d.]+)\])?\s*$", re.I)
+PAYMENT_WORDS = {"jama", "paid", "payment", "जमा", "diya", "दिया", "வரவு"}
+
+
+def read_khata_text(text: str) -> KhataPage:
+    """Fallback for typed/transcribed khata lines: `Name | date | items | amount | udhaar/jama [conf]`."""
+    rows = []
+    for line in text.translate(DEVANAGARI_DIGITS).splitlines():
+        m = KHATA_LINE.match(line)
+        if not m:
+            continue
+        typ = (m.group("type") or "udhaar").strip().lower()
+        rows.append(KhataRow(
+            customer_name=m.group("name").strip(), date=m.group("date").strip(),
+            description=m.group("desc").strip(), amount=float(m.group("amt")),
+            entry_type="payment" if typ in PAYMENT_WORDS else "credit",
+            confidence=float(m.group("conf")) if m.group("conf") else 0.95))
+    return KhataPage(rows=rows, engine="text-parser")
+
+
+def owner_query_rules(text: str) -> OwnerQuery:
+    low = text.lower().translate(DEVANAGARI_DIGITS)
+    m = re.search(r"(approve|haan|ok|yes|reject|nahi|no|मंज़ूर|मना)\s*#?\s*(\d+)", low)
+    if m:
+        return OwnerQuery(query="reject" if m.group(1) in {"reject", "nahi", "no", "मना"} else "approve",
+                          ref_id=int(m.group(2)))
+    table = [
+        ("sales_today", [r"aaj kitna", r"today.*sale", r"sales today", r"aaj ki (sale|bikri)", r"आज कितना", r"बिक्री"]),
+        ("top_udhaar", [r"sabse zyada udhaar", r"top (udhaar|credit|debtors)", r"kiska udhaar", r"सबसे ज़्यादा उधार", r"who owes"]),
+        ("total_udhaar", [r"total udhaar", r"kul udhaar", r"कुल उधार", r"total (credit|outstanding)"]),
+        ("low_stock", [r"stock", r"khatam", r"स्टॉक", r"inventory"]),
+        ("reorder_due", [r"reorder", r"kaun (aayega|order karega)"]),
+        ("at_risk", [r"risk", r"nahi aa rahe", r"churn", r"gayab", r"dormant"]),
+        ("pending_approvals", [r"pending", r"approval", r"escalation", r"मंज़ूरी"]),
+        ("digest", [r"digest", r"report", r"summary", r"रिपोर्ट"]),
+    ]
+    for q, pats in table:
+        if any(re.search(p, low) for p in pats):
+            return OwnerQuery(query=q)
+    return OwnerQuery()
+
+
+# ---------------------------------------------------------------------------- Claude
+def strict_schema(model: type[BaseModel]) -> dict:
+    """JSON schema acceptable to structured outputs: no defaults, every field required, no extras."""
+    schema = model.model_json_schema()
+
+    def fix(node):
+        if isinstance(node, dict):
+            for k in ("default", "title"):
+                node.pop(k, None)
+            if node.get("type") == "object" and "properties" in node:
+                node["additionalProperties"] = False
+                node["required"] = list(node["properties"])
+            for v in node.values():
+                fix(v)
+        elif isinstance(node, list):
+            for v in node:
+                fix(v)
+    fix(schema)
+    return schema
+
+
+class Brain:
+    def __init__(self, s: Settings):
+        self.s = s
+        self.client = None
+        if s.anthropic_api_key:
+            import anthropic
+            self.client = anthropic.Anthropic(api_key=s.anthropic_api_key)
+
+    @property
+    def ai(self) -> bool:
+        return self.client is not None
+
+    def _json(self, system: str, content, model: type[BaseModel]) -> dict:
+        resp = self.client.beta.messages.create(
+            model=self.s.claude_model,
+            max_tokens=8000,
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": strict_schema(model)}},
+            system=system,
+            messages=[{"role": "user", "content": content}],
+        )
+        if resp.stop_reason == "refusal":
+            raise RuntimeError("model refused")
+        return json.loads("".join(b.text for b in resp.content if getattr(b, "type", "") == "text"))
+
+    # customer messages -------------------------------------------------------------
+    def understand(self, text: str, products: list[dict], ctx: dict) -> Understanding:
+        rules = understand_rules(text, products, ctx)
+        if not self.ai:
+            return rules
+        catalogue = "\n".join(f"{p['sku']}: {p['name']} / {p['name_hi']} (aliases: {', '.join(p['aliases'][:6])})"
+                              for p in products)
+        system = (
+            "You are the intent parser for KhataMind, a WhatsApp assistant for an Indian kirana store. "
+            "Customers write in Hindi, Hinglish, English, Tamil, Marathi or other Indian languages, sometimes "
+            "as transcribed voice notes. Classify the message into one intent and, for orders, map every "
+            "product to a SKU from the catalogue with a quantity. Intents: balance (asks what they owe), "
+            "statement (wants khata/hisaab entries), order (wants items), pay_upi (wants to pay online / UPI "
+            "link), confirm_khata (agrees to add the pending order to credit), yes, no, cancel, dispute (says "
+            "an entry or amount is wrong), human (wants the owner or a person), consent_on (wants restock "
+            "reminders), consent_off (STOP / no reminders), greeting, unknown. If there is a pending order and "
+            "they say udhaar/khata/likh do/haan, that is confirm_khata. language is one of hi, hinglish, en, "
+            "ta, mr, bn, te, kn, gu. dispute_reason: short English paraphrase, else empty.")
+        ctx_line = f"Pending order awaiting confirmation: {bool(ctx.get('pending_order'))}."
+        try:
+            data = self._json(system, f"{ctx_line}\nCatalogue:\n{catalogue}\n\nMessage: {text}", Understanding)
+            u = Understanding.model_validate(data)
+            valid = {p["sku"] for p in products}
+            u.items = [i for i in u.items if i.sku in valid and 0 < i.qty <= 100]
+            if u.intent == "order" and not u.items:
+                u.intent = "unknown"
+            u.engine = "claude"
+            return u
+        except Exception as e:  # never block a customer on the model
+            log.warning("Claude understand failed, using rules: %s", e)
+            return rules
+
+    # khata photos ------------------------------------------------------------------
+    def read_khata(self, data: bytes, media_type: str) -> KhataPage:
+        if media_type.startswith("text/"):
+            return read_khata_text(data.decode("utf-8", "replace"))
+        if not self.ai:
+            raise RuntimeError("Reading photos needs ANTHROPIC_API_KEY (or upload a .txt transcription)")
+        system = (
+            "You digitise handwritten Indian kirana khata (credit ledger) pages written in Hindi, English, "
+            "Hinglish, Marathi or Tamil. Return one row per entry: customer_name (as written, transliterated "
+            "to Latin script), phone if written else empty, date as written, description (items, in English), "
+            "amount in rupees, entry_type credit (udhaar given) or payment (jama / paid / crossed-off), and your "
+            "confidence 0-1 for that row. Use confidence below 0.8 for smudged or ambiguous digits or names. "
+            "Never invent rows; skip totals and headings. engine: \"claude-vision\".")
+        content = [
+            {"type": "image", "source": {"type": "base64", "media_type": media_type,
+                                         "data": base64.b64encode(data).decode()}},
+            {"type": "text", "text": "Extract every ledger entry on this khata page."},
+        ]
+        page = KhataPage.model_validate(self._json(system, content, KhataPage))
+        page.engine = "claude-vision"
+        return page
+
+    # owner questions ------------------------------------------------------------------
+    def owner_query(self, text: str) -> OwnerQuery:
+        rules = owner_query_rules(text)
+        if rules.query != "unknown" or not self.ai:
+            return rules
+        system = ("Map a kirana shop owner's WhatsApp question (Hindi/Hinglish/English/Tamil/Marathi) to one "
+                  "query: sales_today, top_udhaar, total_udhaar, low_stock, reorder_due, at_risk, "
+                  "pending_approvals, digest, approve (ref_id = escalation number), reject (ref_id), unknown. "
+                  "ref_id is 0 when not given.")
+        try:
+            q = OwnerQuery.model_validate(self._json(system, text, OwnerQuery))
+            q.engine = "claude"
+            return q
+        except Exception as e:
+            log.warning("Claude owner_query failed: %s", e)
+            return rules

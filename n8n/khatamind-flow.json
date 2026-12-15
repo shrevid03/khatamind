@@ -1,0 +1,60 @@
+{
+  "name": "KhataMind - Kipps WhatsApp bridge",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "khatamind-inbound", "responseMode": "responseNode", "options": {} },
+      "name": "Kipps inbound message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.KHATAMIND_URL}}/kipps/tools/chat",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "Authorization", "value": "=Bearer {{$env.KHATAMIND_TOKEN}}" } ] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"phone\": \"{{$json.body.phone}}\", \"message\": \"{{$json.body.message}}\" }",
+        "options": {}
+      },
+      "name": "KhataMind chat tool",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": { "respondWith": "json", "responseBody": "={ \"reply\": \"{{$json.reply}}\" }", "options": {} },
+      "name": "Reply to Kipps",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [720, 300]
+    },
+    {
+      "parameters": { "rule": { "interval": [ { "field": "minutes", "minutesInterval": 1 } ] } },
+      "name": "Every minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 520]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.KHATAMIND_URL}}/admin/tick",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [ { "name": "Authorization", "value": "=Bearer {{$env.KHATAMIND_TOKEN}}" } ] },
+        "options": {}
+      },
+      "name": "Run due follow-ups",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 520]
+    }
+  ],
+  "connections": {
+    "Kipps inbound message": { "main": [ [ { "node": "KhataMind chat tool", "type": "main", "index": 0 } ] ] },
+    "KhataMind chat tool": { "main": [ [ { "node": "Reply to Kipps", "type": "main", "index": 0 } ] ] },
+    "Every minute": { "main": [ [ { "node": "Run due follow-ups", "type": "main", "index": 0 } ] ] }
+  }
+}

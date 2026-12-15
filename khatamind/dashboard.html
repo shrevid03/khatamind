@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KhataMind · Live dashboard</title>
+<style>
+  :root { --bg:#f6f5f1; --card:#fff; --ink:#1d2433; --mute:#6b7280; --line:#e6e3da; --accent:#0f766e; --warn:#b45309; --bad:#b91c1c; --wa:#dcf8c6; }
+  * { box-sizing:border-box }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink) }
+  header { display:flex; align-items:center; gap:16px; padding:14px 24px; background:var(--ink); color:#fff }
+  header h1 { font-size:18px; margin:0 } header .pill { background:#ffffff22; padding:2px 10px; border-radius:99px; font-size:12px }
+  nav { display:flex; gap:4px; padding:8px 24px; border-bottom:1px solid var(--line); background:#fff; flex-wrap:wrap }
+  nav button { border:0; background:none; padding:8px 12px; border-radius:8px; cursor:pointer; font:inherit; color:var(--mute) }
+  nav button.on { background:var(--bg); color:var(--ink); font-weight:600 }
+  main { padding:20px 24px; max-width:1300px; margin:auto }
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)) }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px }
+  .kpi .v { font-size:26px; font-weight:700 } .kpi .l { color:var(--mute); font-size:12px; text-transform:uppercase; letter-spacing:.04em }
+  table { width:100%; border-collapse:collapse; font-size:13px } th,td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top }
+  th { color:var(--mute); font-weight:600; font-size:12px }
+  .tag { display:inline-block; padding:1px 8px; border-radius:99px; font-size:11px; background:var(--bg); border:1px solid var(--line) }
+  .t-at_risk,.t-dormant,.t-open { color:var(--warn); border-color:#f3d19c } .t-champion,.t-approved { color:var(--accent) } .t-rejected { color:var(--bad) }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:14px } @media (max-width:900px){ .two{grid-template-columns:1fr} }
+  .chat { height:460px; overflow:auto; background:#efeae2; border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:6px }
+  .msg { max-width:80%; padding:7px 10px; border-radius:9px; white-space:pre-wrap; box-shadow:0 1px 0 #0001 }
+  .msg.customer { align-self:flex-end; background:var(--wa) } .msg.khatamind { align-self:flex-start; background:#fff }
+  .msg small { display:block; color:var(--mute); font-size:10px; margin-top:2px }
+  .row { display:flex; gap:8px; margin-top:8px } input,select,textarea { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff }
+  input.grow { flex:1 } button.act { border:0; background:var(--accent); color:#fff; padding:8px 14px; border-radius:8px; cursor:pointer; font:inherit }
+  button.ghost { border:1px solid var(--line); background:#fff; padding:6px 10px; border-radius:8px; cursor:pointer; font:inherit }
+  .chips button { margin:3px 3px 0 0 } .mute { color:var(--mute) } pre { white-space:pre-wrap; margin:0; font-size:12px }
+  .bar { height:10px; background:var(--accent); border-radius:6px } .feed { max-height:520px; overflow:auto }
+  h3 { margin:0 0 10px; font-size:15px }
+</style>
+</head>
+<body>
+<header><h1>📒 KhataMind</h1><span class="pill" id="shop"></span><span class="pill" id="mode"></span><span class="pill" id="ai"></span></header>
+<nav id="tabs"></nav>
+<main id="view"></main>
+<script>
+const TABS = ["Overview","WhatsApp","Customers","Approvals","Khata photo","Digital twin","Activity"];
+let tab = decodeURIComponent(location.hash.slice(1)) || "Overview", S = null, chatPhone = null;
+const $ = (h) => { const d=document.createElement('div'); d.innerHTML=h; return d.firstElementChild };
+const rs = (x) => "₹" + Math.round(x||0).toLocaleString("en-IN");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ago = (ts) => { const s=(Date.now()/1000-ts); return s<60?Math.round(s)+"s":s<3600?Math.round(s/60)+"m":Math.round(s/3600)+"h" };
+async function api(path, opts) { const r = await fetch(path, opts); return r.json() }
+const post = (p, body) => api(p, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body||{})});
+
+function nav() {
+  const n = document.getElementById("tabs"); n.innerHTML = "";
+  TABS.forEach(t => { const b=document.createElement("button"); b.textContent=t; b.className=t===tab?"on":""; b.onclick=()=>{tab=t;location.hash=t;render()}; n.appendChild(b) });
+}
+
+async function load() { S = await api("/api/state");
+  document.getElementById("shop").textContent = S.shop;
+  document.getElementById("mode").textContent = S.mock_kipps ? "Kipps: mock" : "Kipps: live";
+  document.getElementById("ai").textContent = "AI: " + S.ai_engine; }
+
+const views = {
+  async Overview() {
+    const e = S.evaluation, m = S.metrics, owed = S.customers.reduce((a,c)=>a+Math.max(c.balance,0),0);
+    const k = [["Customers", S.customers.length],["Udhaar outstanding", rs(owed)],["Orders by agent", e.orders_completed],
+      ["Payments verified", e.payments_verified],["Autonomous tasks", e.autonomous_task_completion],["Guardian blocks", e.guardian_blocks],
+      ["Escalations", e.escalations_opened],["Owner-approved escalations", (e.unnecessary_escalation_rate*100).toFixed(0)+"%"],
+      ["Khata rows digitised", e.khata_rows_digitised],["Recommendation acceptance", (e.recommendation_acceptance*100).toFixed(0)+"%"],
+      ["Intent fallback rate", (e.intent_fallback_rate*100).toFixed(0)+"%"],["Kipps contact syncs", m["kipps.contact_sync"]||0]];
+    const v = $(`<div><div class="grid">${k.map(([l,x])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${x}</div></div>`).join("")}</div>
+      <div class="two" style="margin-top:14px"><div class="card"><h3>Scheduled follow-ups</h3><table><tr><th>Due</th><th>Job</th><th>Customer</th></tr>
+      ${S.jobs.map(j=>`<tr><td>${Math.max(0,Math.round((j.due_at-Date.now()/1000)/60))} min</td><td>${j.kind}</td><td>${esc(j.phone)}</td></tr>`).join("")}</table>
+      <div class="row"><button class="ghost" onclick="ff(24)">⏩ Fast-forward 24h</button><button class="ghost" onclick="ff(48)">⏩ 48h</button><button class="ghost" onclick="ff(24*7)">⏩ 7 days</button></div></div>
+      <div class="card"><h3>Latest activity</h3><div class="feed">${S.timeline.slice(0,14).map(t=>`<div><span class="tag">${t.actor}</span> <b>${esc(t.step)}</b> <span class="mute">${esc(t.phone)} · ${ago(t.ts)}</span><pre>${esc(t.detail).slice(0,220)}</pre></div>`).join("")}</div></div></div></div>`);
+    return v;
+  },
+  async WhatsApp() {
+    chatPhone = chatPhone || (S.timeline.find(t=>t.step==="inbound" && t.actor==="customer") || {}).phone || S.customers[0]?.phone;
+    const opts = S.customers.filter(c=>c.phone.startsWith("+")).map(c=>`<option value="${c.phone}" ${c.phone===chatPhone?"selected":""}>${esc(c.name)} · ${c.language} · ${c.phone}</option>`).join("");
+    const v = $(`<div class="two"><div class="card"><h3>Customer phone (simulated WhatsApp)</h3>
+      <div class="row"><select id="who" style="flex:1">${opts}</select><input id="newp" placeholder="+91 new number" style="width:150px"></div>
+      <div class="chat" id="chat" style="margin-top:8px"></div>
+      <div class="row"><input id="msg" class="grow" placeholder="Type like a customer… e.g. Mera balance kitna hai?"><button class="act" id="send">Send</button></div>
+      <div class="chips">${["Mera balance kitna hai?","khata dikhao","2 doodh, ek atta aur 1 poha","udhaar mein likh do","UPI","मेरा हिसाब गलत है","owner se baat karni hai","remind me","STOP","என் நிலுவை எவ்வளவு?","2 பால், 1 அரிசி","माझी उधारी किती आहे?","5 ghee"].map(x=>`<button class="ghost" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+      <div class="row"><button class="ghost" id="mc">📞 Missed call from this number</button><button class="ghost" id="shot">📸 Send payment screenshot</button></div></div>
+      <div class="card"><h3>Owner's WhatsApp</h3><div class="chat" id="ochat"></div>
+      <div class="row"><input id="omsg" class="grow" placeholder="aaj kitna becha? / approve 3"><button class="act" id="osend">Send</button></div>
+      <div class="chips">${["aaj kitna becha?","sabse zyada udhaar kiska hai?","stock","kaun reorder karega?","risk","pending","report"].map(x=>`<button class="ghost" data-o="${esc(x)}">${esc(x)}</button>`).join("")}</div></div></div>`);
+    const send = async (text, media) => { const p = v.querySelector("#newp").value.trim() || v.querySelector("#who").value; chatPhone = p;
+      await post("/webhooks/whatsapp", {phone:p, text, media_type: media||null}); await refreshChats(v) };
+    v.querySelector("#send").onclick = () => { const i=v.querySelector("#msg"); if(i.value){ send(i.value); i.value="" } };
+    v.querySelector("#msg").onkeydown = (e) => { if(e.key==="Enter") v.querySelector("#send").click() };
+    v.querySelectorAll("[data-q]").forEach(b => b.onclick = () => send(b.dataset.q));
+    v.querySelector("#who").onchange = (e) => { chatPhone = e.target.value; refreshChats(v) };
+    v.querySelector("#mc").onclick = async () => { const p = v.querySelector("#newp").value.trim() || v.querySelector("#who").value; chatPhone=p; await post("/webhooks/missed-call",{phone:p}); await load(); refreshChats(v) };
+    v.querySelector("#shot").onclick = () => send("", "image/jpeg");
+    const osend = async (text) => { await post("/owner/message", {text}); await refreshChats(v) };
+    v.querySelector("#osend").onclick = () => { const i=v.querySelector("#omsg"); if(i.value){ osend(i.value); i.value="" } };
+    v.querySelector("#omsg").onkeydown = (e) => { if(e.key==="Enter") v.querySelector("#osend").click() };
+    v.querySelectorAll("[data-o]").forEach(b => b.onclick = () => osend(b.dataset.o));
+    setTimeout(()=>refreshChats(v));
+    return v;
+  },
+  async Customers() {
+    return $(`<div class="card"><h3>Customers = Kipps Contacts (tags + custom fields kept in sync)</h3><table>
+      <tr><th>Name</th><th>Phone</th><th>Lang</th><th>Udhaar</th><th>Limit</th><th>Segment</th><th>Stage</th><th>Cycle</th><th>Reorder score</th><th>Consent</th><th>Favourites</th></tr>
+      ${S.customers.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${c.language}</td><td><b>${rs(c.balance)}</b></td><td>${rs(c.credit_limit)}</td>
+      <td><span class="tag t-${c.segment}">${c.segment}</span></td><td><span class="tag">${c.stage}</span></td><td>${c.cycle_days??"-"} d</td>
+      <td><div class="bar" style="width:${Math.round(c.reorder_score*100)}%"></div></td><td>${c.reminder_consent?"✅":"—"}</td><td class="mute">${c.favourites.join(", ")}</td></tr>`).join("")}</table></div>`);
+  },
+  async Approvals() {
+    const v = $(`<div class="card"><h3>Guardian escalations (owner can also reply "approve 3" on WhatsApp)</h3><table>
+      <tr><th>#</th><th>Kind</th><th>Summary</th><th>Status</th><th></th></tr>
+      ${S.escalations.map(e=>`<tr><td>${e.id}</td><td>${e.kind}</td><td>${esc(e.summary)}</td><td><span class="tag t-${e.status}">${e.status}</span></td>
+      <td>${e.status==="open"?`<button class="ghost" data-a="${e.id}/approve">Approve</button> <button class="ghost" data-a="${e.id}/reject">Reject</button>`:""}</td></tr>`).join("")}</table></div>`);
+    v.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { await post("/owner/escalations/"+b.dataset.a); await load(); render() });
+    return v;
+  },
+  async "Khata photo"() {
+    const v = $(`<div class="two"><div class="card"><h3>Upload a khata page</h3><p class="mute">Photo (JPG/PNG, read by Claude vision) or a .txt transcription:<br><code>Name | date | items | amount | udhaar/jama [confidence]</code></p>
+      <input type="file" id="f" accept="image/*,.txt"><div class="row"><button class="act" id="up">Digitise</button><button class="ghost" id="sample">Use sample page</button></div>
+      <pre id="out" style="margin-top:10px"></pre></div><div class="card"><h3>Recent uploads</h3><table><tr><th>When</th><th>Engine</th><th>Rows</th><th>Held for owner</th></tr>
+      ${S.khata_uploads.map(u=>`<tr><td>${ago(u.ts)} ago</td><td>${u.engine}</td><td>${u.rows}</td><td>${u.low_conf}</td></tr>`).join("")}</table></div></div>`);
+    const up = async (blob, name) => { const fd = new FormData(); fd.append("file", blob, name);
+      const r = await fetch("/owner/khata", {method:"POST", body: fd}); const j = await r.json();
+      v.querySelector("#out").textContent = j.owner_message || JSON.stringify(j, null, 2); await load() };
+    v.querySelector("#up").onclick = () => { const f = v.querySelector("#f").files[0]; if (f) up(f, f.name) };
+    v.querySelector("#sample").onclick = () => up(new Blob([`Ramesh Gupta | 14/12 | atta, doodh | 450 | udhaar
+Sunita Devi | 14/12 | chai patti | 145 | udhaar
+Pappu Yadav | 15/12 | biscuit, maggi | 120 | udhaar [0.55]
+Meena Joshi | 15/12 | - | 300 | jama
+Gita Ben | 15/12 | tel | 175 | udhaar [0.42]`], {type:"text/plain"}), "khata.txt");
+    return v;
+  },
+  async "Digital twin"() {
+    const rows = await api("/api/sim");
+    const max = Math.max(...rows.map(r=>r.revenue));
+    return $(`<div class="card"><h3>Strategy simulation on 200 synthetic customers × 90 days</h3>
+      <p class="mute">Same random seed for every strategy. The context-aware agent nudges only when staples are predicted due, with consent and a frequency cap.</p>
+      <table><tr><th>Strategy</th><th>Revenue</th><th></th><th>Lift vs generic</th><th>Orders</th><th>Messages</th><th>Opt-outs</th><th>Churned</th><th>Satisfaction</th></tr>
+      ${rows.map(r=>`<tr><td><b>${r.strategy}</b></td><td>${rs(r.revenue)}</td><td style="width:30%"><div class="bar" style="width:${(100*r.revenue/max).toFixed(0)}%"></div></td>
+      <td>${r.revenue_lift_vs_generic_pct}%</td><td>${r.orders}</td><td>${r.messages_sent}</td><td>${r.opt_outs}</td><td>${r.churned}</td><td>${r.avg_satisfaction}</td></tr>`).join("")}</table></div>`);
+  },
+  async Activity() {
+    return $(`<div class="two"><div class="card"><h3>Audit timeline</h3><div class="feed">${S.timeline.map(t=>`<div style="margin-bottom:6px"><span class="tag">${t.actor}</span> <b>${esc(t.step)}</b> <span class="mute">${esc(t.phone)} · ${ago(t.ts)} ago</span><pre>${esc(t.detail).slice(0,400)}</pre></div>`).join("")}</div></div>
+      <div class="card"><h3>Kipps API calls</h3><div class="feed">${S.kipps_calls.map(c=>`<div style="margin-bottom:6px"><b>${esc(c.call)}</b> <span class="tag">${c.status}</span><pre>${esc(JSON.stringify(c.body)).slice(0,300)}</pre></div>`).join("")}</div></div></div>`);
+  },
+};
+
+async function refreshChats(v) {
+  const draw = (el, rows) => { el.innerHTML = rows.map(r=>`<div class="msg ${r.from}">${esc(r.text)}<small>${r.kind.replace("outbound:","")} · ${ago(r.ts)}</small></div>`).join(""); el.scrollTop = el.scrollHeight };
+  if (chatPhone) draw(v.querySelector("#chat"), await api("/api/chat/" + encodeURIComponent(chatPhone)));
+  const owner = await api("/api/chat/" + encodeURIComponent("OWNER"));
+  draw(v.querySelector("#ochat"), owner);
+}
+async function ff(h) { await post("/admin/fast-forward", {hours:h}); await load(); render() }
+async function render() { nav(); const view = document.getElementById("view"); view.innerHTML = ""; view.appendChild(await views[tab]()) }
+(async () => { await load(); render(); setInterval(async () => { if (!["WhatsApp","Khata photo"].includes(tab)) { await load(); render() } }, 5000) })();
+</script>
+</body>
+</html>
