@@ -12,11 +12,13 @@ import json
 import logging
 import re
 import time
+import uuid
 from datetime import datetime, timedelta, timezone
 
-from .brain import Brain, KhataPage
+from .basket import plan_basket
+from .brain import Brain, KhataPage, parse_items
 from .config import Settings
-from .db import DB
+from .db import DB, current_trace, set_trace
 from .guardian import IST, Guardian, order_fingerprint
 from .intelligence import all_profiles, digest, profile, recommend, sales_today, usual_order
 from .kipps import KippsClient, normalize_phone
@@ -25,7 +27,7 @@ from .payments import Payments, verify
 
 log = logging.getLogger("khatamind.engine")
 
-PENDING_TTL_S = 2 * 3600
+PENDING_TTL_S = 24 * 3600
 
 
 class KhataMind:
@@ -148,11 +150,60 @@ class KhataMind:
             o["items"] = json.loads(o["items"])
         return o
 
+    # ================================================================== execution traces
+    def traced(self, channel: str, phone: str, text: str, fn):
+        """Run fn() with a trace id: every timeline row it writes (context, AI, tools, Guardian,
+        Kipps updates, outbound, scheduled follow-ups) becomes one step of a visual execution trace."""
+        if current_trace():  # nested call: already inside a trace
+            return fn()
+        tid = uuid.uuid4().hex[:12]
+        set_trace(tid)
+        t0 = time.time()
+        err = None
+        try:
+            res = fn()
+            return res
+        except Exception as e:
+            err = e
+            self.db.log(phone, "khatamind", "error", repr(e))
+            raise
+        finally:
+            set_trace(None)
+            ms = (time.time() - t0) * 1000
+            res_d = locals().get("res") if err is None else {}
+            steps = [{"actor": r["actor"], "step": r["step"], "detail": r["detail"],
+                      "t_ms": round((r["ts"] - t0) * 1000, 1)} for r in
+                     self.db.q("SELECT * FROM timeline WHERE trace=? ORDER BY id", (tid,))]
+            self.db.x("INSERT INTO traces(id, phone, ts, channel, input, intent, engine, reply, total_ms, steps) "
+                      "VALUES (?,?,?,?,?,?,?,?,?,?)",
+                      (tid, phone, t0, channel, text[:500], (res_d or {}).get("intent", "error" if err else ""),
+                       (res_d or {}).get("engine", ""), ((res_d or {}).get("reply") or "")[:2000], round(ms, 1),
+                       json.dumps(steps, ensure_ascii=False)))
+            if isinstance(res_d, dict):
+                res_d["trace_id"] = tid
+                res_d["latency_ms"] = round(ms, 1)
+
     def handle_customer_message(self, raw_phone: str, text: str = "", *, media_type: str | None = None,
                                 name: str | None = None, deliver: bool = True) -> dict:
         phone = normalize_phone(raw_phone)
         if phone == normalize_phone(self.s.owner_whatsapp):
             return self.handle_owner_message(text, deliver=deliver)
+        channel = "whatsapp-voice" if media_type and media_type.startswith("audio/") else "whatsapp"
+        return self.traced(channel, phone, text or f"<{media_type}>",
+                           lambda: self._handle_customer(phone, text, media_type, name, deliver))
+
+    def _context(self, phone: str) -> dict:
+        p = profile(self.db, phone)
+        c = self.db.customer(phone) or {}
+        fb = self.db.one("SELECT 1 x FROM timeline WHERE phone=? AND step='outbound:feedback_request' AND ts>=? "
+                         "AND NOT EXISTS (SELECT 1 FROM feedback f WHERE f.phone=? AND f.ts>timeline.ts)",
+                         (phone, time.time() - self.s.secs(days=3), phone))
+        return {"pending_order": self.pending_order(phone), "language": c.get("language") or "hinglish",
+                "feedback_pending": bool(fb), "segment": p.segment, "balance": p.balance,
+                "favourites": p.favourites, "cycle_days": round(p.cycle_days, 1) if p.cycle_days else None,
+                "consent": bool(c.get("reminder_consent"))}
+
+    def _handle_customer(self, phone, text, media_type, name, deliver) -> dict:
         self.ensure_customer(phone, text, name)
         self.db.log(phone, "customer", "inbound", text or f"<{media_type}>")
         self.db.incr("messages.inbound")
@@ -160,12 +211,18 @@ class KhataMind:
         if media_type and media_type.startswith("image/"):
             return self._finish(phone, t("screenshot", self._lang(phone)), "screenshot", "rules", deliver)
 
-        pend = self.pending_order(phone)
-        u = self.brain.understand(text, self.db.products(), {"pending_order": pend, "language": self._lang(phone)})
+        ctx = self._context(phone)
+        pend = ctx["pending_order"]
+        self.db.log(phone, "memory", "context", json.dumps(
+            {k: (v if k != "pending_order" else (v or {}).get("id")) for k, v in ctx.items()}, ensure_ascii=False, default=str))
+        t_ai = time.time()
+        u = self.brain.understand(text, self.db.products(), ctx)
+        u_ms = (time.time() - t_ai) * 1000
         if u.language and u.language != self._lang(phone):
             self.db.upsert_customer(phone, language=u.language)
         lang = self._lang(phone)
-        self.db.log(phone, "ai", f"understand:{u.intent}", u.model_dump_json())
+        self.db.log(phone, "ai", f"understand:{u.intent}", json.dumps({**u.model_dump(), "latency_ms": round(u_ms, 1)}, ensure_ascii=False))
+        self.db.log(phone, "orchestrator", f"tool:_on_{u.intent}", "")
         handler = getattr(self, f"_on_{u.intent}", self._on_unknown)
         reply = handler(phone, lang, u, pend)
         self.db.incr(f"intent.{u.intent}")
@@ -223,7 +280,8 @@ class KhataMind:
         alts.sort(key=lambda a: abs(a["price"] - p["price"]))
         return alts[0]["sku"] if alts else None
 
-    def _draft_order(self, phone: str, lang: str, items: list[dict], prefix: str = "") -> str:
+    def _draft_order(self, phone: str, lang: str, items: list[dict], prefix: str = "",
+                     recommend_extra: bool = True) -> str:
         self.db.x("UPDATE orders SET status='cancelled' WHERE phone=? AND status='draft'", (phone,))
         ok, missing, total = self._price(items, lang)
         parts = [prefix] if prefix else []
@@ -232,6 +290,13 @@ class KhataMind:
             alt = self._alternative(missing[0], {i["sku"] for i in items})
             if alt:
                 parts.append(t("suggest_alt", lang, alt=self._product_label(alt, lang)))
+            for sku in missing:  # customer asked for it -> waitlist (permission-based restock alert)
+                if not self.db.one("SELECT 1 x FROM waitlist WHERE phone=? AND sku=? AND status='waiting'", (phone, sku)):
+                    qty = next(i["qty"] for i in items if i["sku"] == sku)
+                    self.db.x("INSERT INTO waitlist(phone, sku, qty, created_at) VALUES (?,?,?,?)", (phone, sku, qty, time.time()))
+                    self.db.log(phone, "inventory", "waitlist:add", f"{sku} x{qty:g}")
+                    self.db.incr("waitlist.added")
+            parts.append(t("waitlisted", lang, items=", ".join(self._product_label(s, lang) for s in missing)))
         if not ok:
             return "\n".join(parts) or t("not_understood", lang)
         oid = self.db.x("INSERT INTO orders(phone, items, total, pay_mode, status, fingerprint, created_at) "
@@ -239,11 +304,13 @@ class KhataMind:
                                                    order_fingerprint(phone, ok), time.time()))
         lines = "\n".join(f"• {self._product_label(i['sku'], lang)} × {i['qty']:g} = {rupees(i['qty'] * i['price'])}" for i in ok)
         parts.append(t("order_summary", lang, lines=lines, total=rupees(total)))
-        recs = recommend(self.db, phone, {i["sku"] for i in ok})
+        recs = recommend(self.db, phone, {i["sku"] for i in ok}) if recommend_extra else []
         if recs:
             parts.append(t("recommend", lang, items=", ".join(self._product_label(s, lang) for s in recs)))
             self.db.incr("recommendations.shown")
         self.db.log(phone, "khatamind", "order:draft", f"#{oid} {rupees(total)} recs={recs}")
+        self.db.cancel_jobs(phone, ("cart_reminder",))
+        self.db.schedule(phone, "cart_reminder", self.s.secs(hours=2), {"order_id": oid})
         return "\n".join(parts)
 
     def _on_order(self, phone, lang, u, pend):
@@ -256,6 +323,44 @@ class KhataMind:
                 self.db.incr("recommendations.accepted")
             items = [{"sku": s, "qty": q} for s, q in merged.items()]
         return self._draft_order(phone, lang, items)
+
+    def _on_repeat_order(self, phone, lang, u, pend):
+        """Flagship: rebuild a past basket, apply exclusions, stock and budget deterministically, explain."""
+        plan = plan_basket(self.db, phone, period=u.repeat_period if u.repeat_period != "none" else "last_order",
+                           exclude=set(u.exclude), budget=u.budget or None)
+        if not plan.source_ts:
+            return t("repeat_none", lang)
+        L = lambda sku: self._product_label(sku, lang)  # noqa: E731
+        date = datetime.fromtimestamp(plan.source_ts, IST).strftime("%d %b")
+        n_orig = len(plan.items) + sum(1 for c in plan.changes if c.kind in {"removed", "dropped", "unavailable"}) \
+            - sum(1 for c in plan.changes if c.kind == "substituted") * 0
+        lines = [t("repeat_header", lang, date=date, n=n_orig, total=rupees(plan.original_total))]
+        for c in plan.changes:
+            d = c.detail
+            if c.kind == "removed":
+                lines.append(t("chg_removed", lang, item=L(c.sku)))
+            elif c.kind == "substituted":
+                lines.append(t("chg_substituted", lang, item=L(c.sku), to=L(d["to"])))
+            elif c.kind == "unavailable":
+                lines.append(t("chg_unavailable", lang, item=L(c.sku)))
+            elif c.kind == "partial":
+                lines.append(t("chg_partial", lang, item=L(c.sku), got=f"{d['got']:g}", wanted=f"{d['wanted']:g}"))
+            elif c.kind == "cheaper":
+                lines.append(t("chg_cheaper", lang, item=L(c.sku), to=L(d["to"]), saving=rupees(d["saving"])))
+            elif c.kind == "reduced":
+                lines.append(t("chg_reduced", lang, item=L(c.sku), a=f"{d['from']:g}", b=f"{d['to']:g}"))
+            elif c.kind == "dropped":
+                lines.append(t("chg_dropped", lang, item=L(c.sku)))
+        if plan.budget:
+            lines.append(t("budget_ok" if plan.within_budget else "budget_impossible", lang,
+                           total=rupees(plan.total), budget=rupees(plan.budget)))
+        self.db.log(phone, "ai", "basket:plan", json.dumps({
+            "period": u.repeat_period, "exclude": u.exclude, "budget": u.budget, "original_total": plan.original_total,
+            "total": plan.total, "changes": [{"kind": c.kind, "sku": c.sku, **c.detail} for c in plan.changes]},
+            ensure_ascii=False))
+        self.db.incr("basket.repeat_planned")
+        return self._draft_order(phone, lang, [{"sku": i["sku"], "qty": i["qty"]} for i in plan.items],
+                                 prefix="\n".join(lines), recommend_extra=False)
 
     def _on_confirm_khata(self, phone, lang, u, pend):
         if not pend:
@@ -288,6 +393,7 @@ class KhataMind:
         if not pend:
             return t("nothing_pending", lang)
         self.db.x("UPDATE orders SET status='cancelled' WHERE id=?", (pend["id"],))
+        self.db.cancel_jobs(phone, ("cart_reminder",))
         return t("cancelled", lang)
 
     _on_no = _on_cancel
@@ -334,6 +440,21 @@ class KhataMind:
         self.db.log(phone, "customer", "consent", "reminders=off")
         return t("consent_off", lang)
 
+    def _on_rating(self, phone, lang, u, pend):
+        last = self.db.one("SELECT id FROM orders WHERE phone=? AND status IN ('confirmed','paid') ORDER BY id DESC", (phone,))
+        self.db.x("INSERT INTO feedback(phone, order_id, rating, comment, ts) VALUES (?,?,?,?,?)",
+                  (phone, last["id"] if last else None, u.rating, u.dispute_reason, time.time()))
+        self.db.incr("feedback.received")
+        self.db.incr("feedback.rating_sum", u.rating)
+        if u.rating <= 2:
+            self._escalate(phone, "issue", f"{(self.db.customer(phone) or {}).get('name')} rated order "
+                           f"#{last['id'] if last else '-'} {u.rating}/5. \"{u.dispute_reason}\". Please call them. "
+                           f"Reply approve {{id}} once resolved.", {"rating": u.rating})
+            self.sync_contact(phone, tags=["needs-owner"], summary=f"Rated {u.rating}/5: {u.dispute_reason}")
+            return t("feedback_issue", lang)
+        self.sync_contact(phone, summary=f"Rated {u.rating}/5")
+        return t("feedback_thanks", lang)
+
     def _on_greeting(self, phone, lang, u, pend):
         return t("not_understood", lang)
 
@@ -343,6 +464,7 @@ class KhataMind:
 
     # --- order completion ----------------------------------------------------------------
     def _finalize(self, phone: str, lang: str, order: dict, mode: str) -> str:
+        self.db.cancel_jobs(phone, ("cart_reminder",))
         d = self.guardian.check_order(phone, order["items"], order["total"], mode)
         self.db.x("UPDATE orders SET pay_mode=?, guardian=? WHERE id=?", (mode, d.json(), order["id"]))
         self.db.log(phone, "guardian", f"order:{d.action}", "; ".join(d.reasons))
@@ -374,6 +496,7 @@ class KhataMind:
             self.db.x("UPDATE orders SET status='confirmed' WHERE id=?", (order["id"],))
             self.sync_contact(phone, stage="order_placed", summary=f"Order #{order['id']} {rupees(order['total'])} on khata")
             self._schedule_reorder(phone)
+            self.db.schedule(phone, "feedback_request", self.s.secs(hours=24), {"order_id": order["id"]})
             return t("order_confirmed_khata", lang, id=order["id"], total=rupees(order["total"]),
                      balance=rupees(self.db.balance(phone)))
         link = self.payments.create_link(phone, order["total"], order["id"], note=f"Order {order['id']}")
@@ -390,29 +513,49 @@ class KhataMind:
             self.db.schedule(phone, "reorder_nudge", self.s.secs(days=max(p.cycle_days - 0.5, 0.5)))
 
     # ================================================================== escalation (handoff)
+    PROPOSALS = {
+        "order_approval": "approve {id} = allow once · reject {id} = offer UPI instead · modify {id} <items> = change qty, e.g. \"modify {id} ghee 2\"",
+        "dispute": "approve {id} = remove the entry · reject {id} = keep it (customer is told the balance stands)",
+        "khata_row": "approve {id} = add to khata · reject {id} = discard",
+        "payment_mismatch": "approve {id} = accept the amount received · reject {id} = leave unpaid",
+        "human": "call the customer, then approve {id} to close",
+        "issue": "call the customer, then approve {id} to close",
+    }
+
     def _escalate(self, phone: str, kind: str, summary: str, payload: dict) -> int:
+        last_in = self.db.q("SELECT detail FROM timeline WHERE phone=? AND step='inbound' ORDER BY id DESC LIMIT 2", (phone,))
+        payload = {**payload, "customer_said": " → ".join(r["detail"] for r in reversed(last_in))}
         eid = self.db.x("INSERT INTO escalations(phone, kind, summary, payload, created_at) VALUES (?,?,?,?,?)",
                         (phone, kind, summary, json.dumps(payload, default=str), time.time()))
         summary = summary.replace("{id}", str(eid))
         self.db.x("UPDATE escalations SET summary=? WHERE id=?", (summary, eid))
-        self._owner(f"🛡️ #{eid} [{kind}] {summary}")
+        said = f"\n💬 Customer: \"{payload['customer_said'][:240]}\"" if payload["customer_said"] else ""
+        options = self.PROPOSALS.get(kind, "approve {id} / reject {id}").replace("{id}", str(eid))
+        self._owner(f"🛡️ #{eid} [{kind}] {summary}{said}\n👉 {options}")
         self.db.schedule(phone, "escalation_sla", self.s.secs(minutes=self.s.escalation_sla_min), {"id": eid})
         self.db.log(phone, "guardian", f"escalate:{kind}", f"#{eid} {summary}")
         self.db.incr("escalations.opened")
         self.db.incr(f"escalations.{kind}")
         return eid
 
-    def resolve_escalation(self, eid: int, approve: bool, by: str = "owner") -> str:
+    def resolve_escalation(self, eid: int, approve: bool, by: str = "owner", modify_text: str | None = None) -> str:
         e = self.db.one("SELECT * FROM escalations WHERE id=?", (eid,))
         if not e:
             return f"#{eid} nahi mila."
         if e["status"] != "open":
+            self.db.incr("escalations.duplicate_decision")
             return f"#{eid} pehle hi {e['status']} hai."
+        if modify_text is not None and e["kind"] != "order_approval":
+            return f"#{eid} ({e['kind']}) mein modify nahi hota: approve/reject."
         payload = json.loads(e["payload"] or "{}")
         phone, lang = e["phone"], self._lang(e["phone"])
-        status = "approved" if approve else "rejected"
-        self.db.x("UPDATE escalations SET status=?, resolved_at=?, resolution=? WHERE id=?",
-                  (status, time.time(), by, eid))
+        status = "modified" if modify_text is not None else "approved" if approve else "rejected"
+        # atomic claim: only one decision can win (duplicate events / two owners tapping at once)
+        won = self.db.x("UPDATE escalations SET status=?, resolved_at=?, resolution=? WHERE id=? AND status='open'",
+                        (status, time.time(), by, eid))
+        if not won:
+            self.db.incr("escalations.duplicate_decision")
+            return f"#{eid} pehle hi decide ho chuka hai."
         self.db.cancel_jobs(phone, ("escalation_sla",))
         self.db.log(phone, by, f"resolve:{e['kind']}", f"#{eid} {status}")
         self.db.incr(f"escalations.{status}")
@@ -420,7 +563,22 @@ class KhataMind:
         if e["kind"] == "order_approval":
             order = self.db.one("SELECT * FROM orders WHERE id=?", (payload["order_id"],))
             order["items"] = json.loads(order["items"])
-            if approve:
+            if modify_text is not None:
+                changes = {i.sku: i.qty for i in parse_items(modify_text, self.db.products())}
+                if re.search(r"\b(hata\w*|remove|nikal\w*|hatao)\b", modify_text):
+                    changes = {k: 0 for k in changes}
+                items = [{**i, "qty": changes.get(i["sku"], i["qty"])} for i in order["items"]]
+                items += [{"sku": k, "qty": v, "price": self.db.product(k)["price"]} for k, v in changes.items()
+                          if k not in {i["sku"] for i in order["items"]} and v > 0]
+                items = [i for i in items if i["qty"] > 0]
+                order["items"] = items
+                order["total"] = round(sum(i["qty"] * i["price"] for i in items), 2)
+                self.db.x("UPDATE orders SET items=?, total=? WHERE id=?", (json.dumps(items), order["total"], order["id"]))
+                lines = "\n".join(f"• {self._product_label(i['sku'], lang)} × {i['qty']:g}" for i in items)
+                self._say(phone, t("owner_modified", lang, lines=lines, total=rupees(order["total"])))
+                self._say(phone, self._commit_order(phone, lang, order, payload.get("mode", "khata")))
+                result = f"✏️ #{eid} modified → {rupees(order['total'])}, customer informed."
+            elif approve:
                 self._say(phone, self._commit_order(phone, lang, order, payload.get("mode", "khata")))
             else:
                 self.db.x("UPDATE orders SET status='rejected' WHERE id=?", (order["id"],))
@@ -445,11 +603,25 @@ class KhataMind:
 
     # ================================================================== owner on WhatsApp
     def handle_owner_message(self, text: str, deliver: bool = True) -> dict:
+        return self.traced("owner-whatsapp", normalize_phone(self.s.owner_whatsapp), text,
+                           lambda: self._handle_owner(text, deliver))
+
+    def _handle_owner(self, text: str, deliver: bool = True) -> dict:
         owner = normalize_phone(self.s.owner_whatsapp)
         self.db.log(owner, "owner", "inbound", text)
         q = self.brain.owner_query(text)
         if q.query in {"approve", "reject"}:
             reply = self.resolve_escalation(q.ref_id, q.query == "approve")
+        elif q.query == "modify":
+            reply = self.resolve_escalation(q.ref_id, True, modify_text=q.text)
+        elif q.query == "restock":
+            items = parse_items(q.text, self.db.products())
+            if not items:
+                reply = f"'{q.text}' product nahi mila."
+            else:
+                r = self.restock(items[0].sku, q.ref_id)
+                reply = (f"📦 {self.db.product(r['sku'])['name']} stock ab {r['stock']:g}. "
+                         f"{r['waitlist_notified']} waiting customers ko bata diya.")
         elif q.query == "sales_today":
             s = sales_today(self.db)
             reply = (f"📈 Aaj: {rupees(s['total'])} ki bikri, {s['orders']} orders. Udhaar mein {rupees(s['on_credit'])}, "
@@ -478,11 +650,18 @@ class KhataMind:
                      "\"risk\", \"pending\", \"report\", ya \"approve 12\" / \"reject 12\".")
         if deliver:
             self._say(owner, reply, "reply")
+        self.db.log(owner, "ai", f"owner_query:{q.query}", q.model_dump_json())
         return {"phone": owner, "intent": f"owner:{q.query}", "engine": q.engine, "reply": reply}
 
     # ================================================================== khata digitisation
     def ingest_khata(self, data: bytes, media_type: str) -> dict:
+        return self.traced("khata-photo", normalize_phone(self.s.owner_whatsapp), f"<{media_type} {len(data)} bytes>",
+                           lambda: self._ingest_khata(data, media_type))
+
+    def _ingest_khata(self, data: bytes, media_type: str) -> dict:
+        t0 = time.time()
         page: KhataPage = self.brain.read_khata(data, media_type)
+        self.db.log("owner", "ai", "khata:extract", f"{page.engine}: {len(page.rows)} rows in {(time.time() - t0) * 1000:.0f} ms")
         created = confirmed = held = 0
         held_lines = []
         for row in page.rows:
@@ -522,11 +701,15 @@ class KhataMind:
         if held_lines:
             msg += "\n⚠️ Ye entries saaf nahi dikhi, confirm karein (approve/reject <id>):\n" + "\n".join(held_lines)
         self._owner(msg, "reply")
-        return {"engine": page.engine, "rows": [r.model_dump() for r in page.rows], "confirmed": confirmed,
+        return {"intent": "khata_ingest", "reply": msg, "engine": page.engine, "rows": [r.model_dump() for r in page.rows], "confirmed": confirmed,
                 "held_for_owner": held, "new_customers": created, "owner_message": msg}
 
     # ================================================================== payments
     def payment_webhook(self, body: bytes, signature: str | None) -> dict:
+        return self.traced("payment-webhook", "gateway", body.decode("utf-8", "replace")[:300],
+                           lambda: self._payment_webhook(body, signature))
+
+    def _payment_webhook(self, body: bytes, signature: str | None) -> dict:
         ok = verify(body, signature, self.s.payment_webhook_secret)
         try:
             data = json.loads(body)
@@ -555,6 +738,7 @@ class KhataMind:
             self.db.add_entry(phone, "upi_sale", 0, items=json.loads(order["items"]), ref=txn, source="upi",
                               note=f"paid {rupees(amount)}")
             self.db.x("UPDATE orders SET status='paid' WHERE id=?", (order["id"],))
+            self.db.schedule(phone, "feedback_request", self.s.secs(hours=24), {"order_id": order["id"]})
         else:
             self.db.add_entry(phone, "payment", -amount, ref=txn, source="upi")
         self.db.cancel_jobs(phone, ("pay_reminder",))
@@ -569,7 +753,8 @@ class KhataMind:
         for job in self.db.due_jobs(now):
             fn = getattr(self, f"_job_{job['kind']}", None)
             try:
-                outcome = fn(job) if fn else "unknown job"
+                outcome = self.traced(f"scheduler:{job['kind']}", job["phone"], job["kind"],
+                                      lambda: {"intent": job["kind"], "reply": fn(job) if fn else "unknown job"})["reply"]
                 self.db.finish_job(job["id"], "done")
             except Exception as e:  # keep the scheduler alive
                 log.exception("job %s failed", job["kind"])
@@ -619,6 +804,50 @@ class KhataMind:
         self.sync_contact(phone, tags=["reorder-due"])
         self.db.incr("followups.reorder_nudge")
         return "sent"
+
+    def _job_cart_reminder(self, job):
+        o = self.db.one("SELECT * FROM orders WHERE id=?", (job["payload"]["order_id"],))
+        if not o or o["status"] != "draft":
+            return "skipped (order confirmed or cancelled)"
+        if self.db.one("SELECT 1 x FROM timeline WHERE phone=? AND step='outbound:cart_reminder' AND ts>=?",
+                       (job["phone"], time.time() - self.s.secs(days=1))):
+            return "skipped (already reminded today)"
+        if not self._outbound_ok(job["phone"], "cart_reminder", job):
+            return "guardian held"
+        lang = self._lang(job["phone"])
+        self._say(job["phone"], t("cart_reminder", lang, name=self._name(job["phone"]), total=rupees(o["total"])), "cart_reminder")
+        self.sync_contact(job["phone"], tags=["cart-abandoned"])
+        self.db.incr("followups.cart_reminder")
+        return "sent"
+
+    def _job_feedback_request(self, job):
+        if self.db.one("SELECT 1 x FROM feedback WHERE phone=? AND order_id=?", (job["phone"], job["payload"]["order_id"])):
+            return "skipped (already rated)"
+        if not self._outbound_ok(job["phone"], "feedback_request", job):
+            return "guardian held"
+        self._say(job["phone"], t("feedback_ask", self._lang(job["phone"]), name=self._name(job["phone"])), "feedback_request")
+        self.db.incr("followups.feedback_request")
+        return "sent"
+
+    def restock(self, sku: str, qty: float) -> dict:
+        """Owner restocks an item: update stock, then convert the waitlist (customers who asked for it)."""
+        p = self.db.product(sku)
+        if not p:
+            return {"error": f"unknown sku {sku}"}
+        self.db.x("UPDATE products SET stock=stock+? WHERE sku=?", (qty, sku))
+        self.db.log("owner", "inventory", "restock", f"{sku} +{qty:g}")
+        notified = 0
+        for w in self.db.q("SELECT * FROM waitlist WHERE sku=? AND status='waiting' ORDER BY created_at", (sku,)):
+            if self.db.product(sku)["stock"] < w["qty"]:
+                break
+            lang = self._lang(w["phone"])
+            self.db.x("UPDATE waitlist SET status='notified', notified_at=? WHERE id=?", (time.time(), w["id"]))
+            self._draft_order(w["phone"], lang, [{"sku": sku, "qty": w["qty"]}], recommend_extra=False)
+            self._say(w["phone"], t("restocked", lang, item=self._product_label(sku, lang), qty=f"{w['qty']:g}"), "restock_alert")
+            self.sync_contact(w["phone"], tags=["restock-alert"])
+            notified += 1
+        self.db.incr("waitlist.notified", notified)
+        return {"sku": sku, "stock": self.db.product(sku)["stock"], "waitlist_notified": notified}
 
     def _job_escalation_sla(self, job):
         e = self.db.one("SELECT * FROM escalations WHERE id=?", (job["payload"]["id"],))

@@ -13,7 +13,7 @@ from khatamind.payments import sign
 from khatamind.seed import seed
 from khatamind.twin import compare
 
-RAMESH, SUNITA, LAKSHMI, KAMLA = "+919810000101", "+919810000102", "+919810000103", "+919810000107"
+RAMESH, SUNITA, LAKSHMI, KAMLA, IRFAN = "+919810000101", "+919810000102", "+919810000103", "+919810000107", "+919810000105"
 
 
 @pytest.fixture
@@ -86,16 +86,16 @@ def test_balance_and_statement(km):
 
 
 def test_order_on_khata_updates_ledger_stock_and_contact(km):
-    before, stock = km.db.balance(RAMESH), km.db.product("MILK")["stock"]
-    r = say(km, RAMESH, "2 doodh, ek atta aur 1 poha")
+    before, stock = km.db.balance(IRFAN), km.db.product("MILK")["stock"]
+    r = say(km, IRFAN, "2 doodh, ek atta aur 1 poha")
     assert "stock mein nahi" in r["reply"]  # poha is out of stock
-    r = say(km, RAMESH, "udhaar mein likh do")
+    r = say(km, IRFAN, "udhaar mein likh do")
     assert r["intent"] == "confirm_khata" and "confirm" in r["reply"]
-    assert km.db.balance(RAMESH) == before + 2 * 28 + 285
+    assert km.db.balance(IRFAN) == before + 2 * 28 + 285
     assert km.db.product("MILK")["stock"] == stock - 2
-    c = km.kipps.find_contact(RAMESH)
+    c = km.kipps.find_contact(IRFAN)
     assert c["custom_fields"]["khata_stage"] == "order_placed"
-    assert c["custom_fields"]["udhaar_balance"] == km.db.balance(RAMESH)
+    assert c["custom_fields"]["udhaar_balance"] == km.db.balance(IRFAN)
 
 
 def test_upi_order_and_signed_payment(km):
@@ -226,3 +226,101 @@ def test_digital_twin_agent_beats_broadcast():
     rows = {r["strategy"]: r for r in compare(n=120, days=60, seed=3)}
     assert rows["context_aware_agent"]["revenue"] > rows["generic_broadcast"]["revenue"]
     assert rows["context_aware_agent"]["opt_outs"] < rows["generic_broadcast"]["opt_outs"]
+
+
+# --------------------------------------------------------------------------- v2 flows
+FLAGSHIP = "Pichle mahine wala samaan repeat kar do, sugar hata dena aur budget 1500 ke andar rakhna."
+
+
+def test_flagship_repeat_basket_budget(km):
+    r = say(km, RAMESH, FLAGSHIP)
+    assert r["intent"] == "repeat_order"
+    o = km.pending_order(RAMESH)
+    skus = {i["sku"] for i in o["items"]}
+    assert "SUGAR1" not in skus                 # exclusion honoured
+    assert "POHA1" not in skus and "SUJI" in skus  # out of stock -> substitute
+    assert o["total"] <= 1500                   # budget honoured
+    assert all(km.db.product(i["sku"])["stock"] >= i["qty"] for i in o["items"])
+    assert "Sugar" in r["reply"] and "1,500" in r["reply"]
+    # every item came from his real past basket or a substitute of it
+    from khatamind.basket import past_basket, substitutes_for
+    past = {i["sku"] for i in past_basket(km.db, RAMESH, "last_month")[0]}
+    assert all(s in past or any(s in substitutes_for(p) for p in past) for s in skus)
+
+
+def test_flagship_hindi_and_english_variants(km):
+    for phone, text in [(PRIYA := "+919810000106", "last month order repeat, no sugar, under 1500"),
+                        (SUNITA, "पिछले महीने वाला सामान फिर से भेज दो, चीनी मत भेजना, बजट 1500")]:
+        r = say(km, phone, text)
+        assert r["intent"] == "repeat_order"
+
+
+def test_flagship_escalation_then_owner_approval_resumes_customer(km):
+    say(km, RAMESH, FLAGSHIP)
+    r = say(km, RAMESH, "udhaar mein likh do")
+    assert "approval" in r["reply"]               # balance + order exceeds credit limit
+    esc = km.db.one("SELECT * FROM escalations WHERE status='open'")
+    owner_msgs = [m["parameters"]["message"] for m in km.kipps.sent if m["to"] == km.s.owner_whatsapp]
+    assert "Customer" in owner_msgs[-1] and "modify" in owner_msgs[-1]   # original request + options
+    before = len([m for m in km.kipps.sent if m["to"] == RAMESH])
+    km.handle_owner_message(f"approve {esc['id']}")
+    after = [m for m in km.kipps.sent if m["to"] == RAMESH]
+    assert len(after) == before + 1 and "confirm" in after[-1]["parameters"]["message"]
+    assert km.kipps.find_contact(RAMESH)["custom_fields"]["khata_stage"] == "order_placed"
+
+
+def test_owner_modify_order(km):
+    say(km, SUNITA, "5 घी")
+    say(km, SUNITA, "उधार")
+    esc = km.db.one("SELECT * FROM escalations WHERE status='open'")
+    before = km.db.balance(SUNITA)
+    out = km.handle_owner_message(f"modify {esc['id']} ghee 1")
+    assert "modified" in out["reply"]
+    assert km.db.balance(SUNITA) == before + 330
+
+
+def test_conflicting_decisions_only_one_wins(km):
+    say(km, SUNITA, "5 घी")
+    say(km, SUNITA, "उधार")
+    esc = km.db.one("SELECT * FROM escalations WHERE status='open'")
+    before = km.db.balance(SUNITA)
+    km.resolve_escalation(esc["id"], True)
+    assert "pehle" in km.resolve_escalation(esc["id"], False)
+    assert km.db.balance(SUNITA) == before + 1650
+
+
+def test_waitlist_and_restock_conversion(km):
+    r = say(km, IRFAN, "2 poha")
+    assert "WhatsApp" in r["reply"]
+    out = km.handle_owner_message("stock poha 10")
+    assert "1 waiting" in out["reply"]
+    assert km.pending_order(IRFAN)["items"][0]["sku"] == "POHA1"
+    r = say(km, IRFAN, "haan")
+    assert r["intent"] == "confirm_khata" and "confirm" in r["reply"]
+
+
+def test_abandoned_cart_reminder_once(km):
+    say(km, IRFAN, "3 maggi")
+    km.db.x("UPDATE jobs SET due_at=0 WHERE kind='cart_reminder'")
+    assert [j["outcome"] for j in km.run_due_jobs() if j["kind"] == "cart_reminder"] == ["sent"]
+    say(km, IRFAN, "udhaar")
+    km.db.schedule(IRFAN, "cart_reminder", 0, {"order_id": km.db.one("SELECT max(id) m FROM orders")["m"]})
+    assert "skipped" in [j["outcome"] for j in km.run_due_jobs() if j["kind"] == "cart_reminder"][0]
+
+
+def test_feedback_low_rating_escalates(km):
+    say(km, IRFAN, "3 maggi")
+    say(km, IRFAN, "udhaar")
+    km.db.x("UPDATE jobs SET due_at=0 WHERE kind='feedback_request'")
+    assert "sent" in [j["outcome"] for j in km.run_due_jobs() if j["kind"] == "feedback_request"]
+    r = say(km, IRFAN, "2 maggi toota hua tha")
+    assert r["intent"] == "rating"
+    assert km.db.one("SELECT kind FROM escalations WHERE status='open'")["kind"] == "issue"
+
+
+def test_every_message_produces_a_trace(km):
+    r = say(km, RAMESH, FLAGSHIP)
+    tr = km.db.one("SELECT * FROM traces WHERE id=?", (r["trace_id"],))
+    steps = [s["step"] for s in json.loads(tr["steps"])]
+    assert steps[0] == "inbound" and "context" in steps and any(s.startswith("understand:") for s in steps)
+    assert "basket:plan" in steps and "save:contact" in steps or "order:draft" in steps

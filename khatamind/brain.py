@@ -24,8 +24,8 @@ from .lang import detect_language
 
 log = logging.getLogger("khatamind.brain")
 
-Intent = Literal["balance", "statement", "order", "pay_upi", "confirm_khata", "yes", "no", "cancel",
-                 "dispute", "human", "consent_on", "consent_off", "greeting", "unknown"]
+Intent = Literal["balance", "statement", "order", "repeat_order", "pay_upi", "confirm_khata", "yes", "no", "cancel",
+                 "dispute", "human", "consent_on", "consent_off", "greeting", "rating", "unknown"]
 
 
 class OrderItem(BaseModel):
@@ -38,6 +38,10 @@ class Understanding(BaseModel):
     items: list[OrderItem] = Field(default_factory=list)
     language: str = "hinglish"
     dispute_reason: str = ""
+    repeat_period: Literal["last_month", "last_order", "none"] = "none"
+    exclude: list[str] = Field(default_factory=list)
+    budget: float = 0
+    rating: int = 0
     engine: str = "rules"
 
 
@@ -57,12 +61,13 @@ class KhataPage(BaseModel):
 
 
 OwnerQ = Literal["sales_today", "top_udhaar", "total_udhaar", "low_stock", "reorder_due", "at_risk",
-                 "pending_approvals", "digest", "approve", "reject", "unknown"]
+                 "pending_approvals", "digest", "approve", "reject", "modify", "restock", "unknown"]
 
 
 class OwnerQuery(BaseModel):
     query: OwnerQ = "unknown"
     ref_id: int = 0
+    text: str = ""
     engine: str = "rules"
 
 
@@ -129,6 +134,10 @@ def understand_rules(text: str, products: list[dict], ctx: dict) -> Understandin
     lang = detect_language(text, ctx.get("language", "hinglish"))
     u = Understanding(language=lang)
     pending = ctx.get("pending_order")
+    m = re.match(r"^\s*([1-5])\s*(?:/\s*5)?\s*(?:⭐|stars?)?\s*(.*)$", text.translate(DEVANAGARI_DIGITS), re.I | re.S)
+    if ctx.get("feedback_pending") and m:
+        u.intent, u.rating, u.dispute_reason = "rating", int(m.group(1)), m.group(2)[:200]
+        return u
     if _match("consent_off", text):
         u.intent = "consent_off"
     elif _match("dispute", text):
@@ -146,8 +155,13 @@ def understand_rules(text: str, products: list[dict], ctx: dict) -> Understandin
     elif pending and _match("no", text):
         u.intent = "cancel"
     else:
-        items = parse_items(text, products)
-        if items:
+        from .basket import parse_repeat_request
+        rep = parse_repeat_request(text, products)
+        items = parse_items(text, products) if not rep else []
+        if rep:
+            u.intent, u.repeat_period = "repeat_order", rep["period"]
+            u.exclude, u.budget = rep["exclude"], rep["budget"] or 0
+        elif items:
             u.intent, u.items = "order", items
         elif _match("pay_upi", text):
             u.intent = "pay_upi"
@@ -188,6 +202,14 @@ def read_khata_text(text: str) -> KhataPage:
 
 def owner_query_rules(text: str) -> OwnerQuery:
     low = text.lower().translate(DEVANAGARI_DIGITS)
+    m = re.search(r"(?:modify|change|badlo|badal)\s*#?\s*(\d+)\s+(.+)", low)
+    if m:
+        return OwnerQuery(query="modify", ref_id=int(m.group(1)), text=m.group(2))
+    m = re.search(r"(?:stock|restock|aaya|aa gaya|आया)\s+(.+?)\s+(\d+)\s*$", low) or re.search(r"^\s*(?:stock|restock)\s+(\d+)\s+(.+)$", low)
+    if m:
+        a, b = m.groups()
+        qty, item = (b, a) if b.isdigit() else (a, b)
+        return OwnerQuery(query="restock", ref_id=int(qty), text=item)
     m = re.search(r"(approve|haan|ok|yes|reject|nahi|no|मंज़ूर|मना)\s*#?\s*(\d+)", low)
     if m:
         return OwnerQuery(query="reject" if m.group(1) in {"reject", "nahi", "no", "मना"} else "approve",
@@ -279,6 +301,9 @@ class Brain:
             u = Understanding.model_validate(data)
             valid = {p["sku"] for p in products}
             u.items = [i for i in u.items if i.sku in valid and 0 < i.qty <= 100]
+            u.exclude = [x for x in u.exclude if x in valid]
+            if u.intent == "repeat_order" and u.repeat_period == "none":
+                u.repeat_period = "last_order"
             if u.intent == "order" and not u.items:
                 u.intent = "unknown"
             u.engine = "claude"

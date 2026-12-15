@@ -44,16 +44,38 @@ CREATE TABLE IF NOT EXISTS jobs (
   payload TEXT, status TEXT DEFAULT 'pending'
 );
 CREATE TABLE IF NOT EXISTS timeline (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT, ts REAL, actor TEXT, step TEXT, detail TEXT
+  id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT, ts REAL, actor TEXT, step TEXT, detail TEXT, trace TEXT
 );
 CREATE TABLE IF NOT EXISTS metrics (
   name TEXT PRIMARY KEY, value REAL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS waitlist (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT, sku TEXT, qty REAL, created_at REAL,
+  status TEXT DEFAULT 'waiting', notified_at REAL
+);
+CREATE TABLE IF NOT EXISTS feedback (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT, order_id INTEGER, rating INTEGER, comment TEXT, ts REAL
+);
+CREATE TABLE IF NOT EXISTS traces (
+  id TEXT PRIMARY KEY, phone TEXT, ts REAL, channel TEXT, input TEXT, intent TEXT, engine TEXT,
+  reply TEXT, total_ms REAL, steps TEXT
 );
 CREATE TABLE IF NOT EXISTS khata_uploads (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, engine TEXT, rows INTEGER, low_conf INTEGER,
   raw TEXT
 );
 """
+
+
+_ctx = threading.local()
+
+
+def current_trace() -> str | None:
+    return getattr(_ctx, "trace", None)
+
+
+def set_trace(trace_id: str | None) -> None:
+    _ctx.trace = trace_id
 
 
 class DB:
@@ -63,6 +85,14 @@ class DB:
         self.lock = threading.RLock()
         with self.lock:
             self.conn.executescript(SCHEMA)
+            self._migrate()
+
+    def _migrate(self) -> None:
+        """Tiny forward-only migrations for databases created by older versions."""
+        cols = {r[1] for r in self.conn.execute("PRAGMA table_info(timeline)")}
+        if "trace" not in cols:
+            self.conn.execute("ALTER TABLE timeline ADD COLUMN trace TEXT")
+        self.conn.commit()
 
     # generic -----------------------------------------------------------------
     def q(self, sql: str, args: tuple = ()) -> list[dict]:
@@ -138,6 +168,8 @@ class DB:
 
     # jobs ----------------------------------------------------------------------------
     def schedule(self, phone: str, kind: str, delay_s: float, payload: dict | None = None) -> int:
+        if current_trace():
+            self.log(phone, "scheduler", f"schedule:{kind}", f"in {delay_s:.0f}s {json.dumps(payload or {})}")
         return self.x("INSERT INTO jobs(phone, kind, due_at, payload) VALUES (?,?,?,?)",
                       (phone, kind, time.time() + delay_s, json.dumps(payload or {})))
 
@@ -157,8 +189,8 @@ class DB:
 
     # audit + metrics ---------------------------------------------------------------
     def log(self, phone: str, actor: str, step: str, detail: str = "") -> None:
-        self.x("INSERT INTO timeline(phone, ts, actor, step, detail) VALUES (?,?,?,?,?)",
-               (phone, time.time(), actor, step, detail[:1000]))
+        self.x("INSERT INTO timeline(phone, ts, actor, step, detail, trace) VALUES (?,?,?,?,?,?)",
+               (phone, time.time(), actor, step, detail[:1500], current_trace()))
 
     def timeline(self, phone: str | None = None, limit: int = 300) -> list[dict]:
         if phone:

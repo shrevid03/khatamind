@@ -37,9 +37,20 @@ CATALOGUE = [
     ("ONION1", "Onion 1kg", "प्याज", "kg", 40, 50, "vegetables", ["onion", "pyaz", "pyaaz", "प्याज", "vengayam", "வெங்காயம்", "kanda"]),
     ("POTATO1", "Potato 1kg", "आलू", "kg", 30, 50, "vegetables", ["potato", "aloo", "alu", "आलू", "urulai", "batata"]),
     ("TOMATO1", "Tomato 1kg", "टमाटर", "kg", 35, 30, "vegetables", ["tomato", "tamatar", "टमाटर", "thakkali", "தக்காளி"]),
+    ("SONA5", "Sona Masoori Rice 5kg", "सोना मसूरी चावल 5 किलो", "pack", 340, 14, "staples", ["sona masoori", "sona rice", "ponni"]),
+    ("ATTALOOSE", "Chakki Atta 5kg (loose)", "चक्की आटा 5 किलो", "pack", 230, 20, "staples", ["chakki atta", "loose atta", "khula atta"]),
+    ("OILSTORE", "Store-brand Sunflower Oil 1L", "सनफ्लावर तेल (स्टोर ब्रांड)", "bottle", 125, 25, "staples", ["store oil", "sasta tel"]),
+    ("TEAPREM", "Tata Tea Premium 250g", "टाटा टी प्रीमियम", "pack", 120, 15, "beverages", ["tata premium", "premium chai"]),
+    ("SUJI", "Suji / Rava 500g", "सूजी", "pack", 42, 18, "staples", ["suji", "sooji", "rava", "सूजी", "ravai", "ரவை"]),
     ("POHA1", "Poha 500g", "पोहा", "pack", 38, 0, "staples", ["poha", "पोहा", "aval"]),  # out of stock on purpose
     ("BESAN", "Besan 500g", "बेसन", "pack", 60, 12, "staples", ["besan", "बेसन", "kadalai maavu"]),
     ("GHEE", "Amul Ghee 500ml", "घी", "jar", 330, 8, "dairy", ["ghee", "घी", "nei", "நெய்", "tup"]),
+]
+
+# Products a customer would accept in place of each other (used for substitutions).
+SUBSTITUTES = [
+    {"RICE5", "SONA5"}, {"ATTA5", "ATTALOOSE"}, {"OIL1", "OILSTORE", "MUSTARD1"}, {"TEA250", "TEAPREM"},
+    {"POHA1", "SUJI"},
 ]
 
 CUSTOMERS = [
@@ -82,5 +93,11 @@ def seed(db: DB, *, history_days: int = 60, rng_seed: int = 7) -> None:
                     db.add_entry(phone, "payment", -round(total * rng.choice([0.5, 1, 1]), 0),
                                  source="seed", ref="CASH", ts=t + 3 * 86400)
             t += cycle * 86400 * rng.uniform(0.8, 1.25)
+    # Ramesh's monthly stock-up order ~24 days ago (flagship "repeat last month" demo)
+    monthly = [("ATTA5", 2), ("RICE5", 1), ("DAL1", 2), ("SUGAR1", 2), ("OIL1", 2), ("TEA250", 1),
+               ("POHA1", 2), ("GHEE", 1), ("SURF1", 1), ("SALT1", 1)]
+    items = [{"sku": s_, "qty": q, "price": prices[s_]} for s_, q in monthly]
+    db.add_entry("+919810000101", "credit_sale", sum(i["qty"] * i["price"] for i in items), items=items,
+                 source="seed", ref="MONTHLY", ts=now - 24 * 86400)
     # one customer who went quiet (churn risk demo)
     db.x("UPDATE ledger SET ts = ts - 40*86400 WHERE phone='+919810000107'")
