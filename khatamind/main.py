@@ -25,6 +25,7 @@ from .engine import KhataMind
 from .intelligence import all_profiles
 from .kipps import make_client, normalize_phone
 from .payments import SIGNATURE_HEADER
+from .ml import replenish
 from .seed import seed
 from .twin import compare
 
@@ -58,6 +59,7 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         log.warning("Could not set up Kipps custom fields/tags/contacts: %s", e)
     km.bootstrap_schedules()
+    replenish.start()   # trains the replenishment model in the background; median fallback until ready
     th = threading.Thread(target=_scheduler, daemon=True)
     th.start()
     yield
@@ -344,6 +346,12 @@ def traces(limit: int = 20, phone: str | None = None):
         out.append({**r, "phone": _mask(r["phone"]), "steps": steps,
                     "agents": list(dict.fromkeys(st["agent"] for st in steps))})
     return out
+
+
+@app.get("/api/forecast/{phone}")
+def forecast(phone: str):
+    """Per-product replenishment forecast for one customer (model name, due date, 80% interval)."""
+    return {**replenish.status(), "forecasts": replenish.forecasts(db, normalize_phone(phone))}
 
 
 @app.get("/api/recs/map")

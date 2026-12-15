@@ -341,3 +341,20 @@ def test_discovery_suggestion_is_new_in_stock_and_explained(km):
     assert "✨" in r["reply"]
     say(km, IRFAN, f"aur 1 {km.db.one('SELECT aliases FROM products WHERE sku=?', (d['sku'],))['aliases'].split(chr(34))[1]}")
     assert km.db.metrics().get("recommendations.discovery_accepted") == 1
+
+
+# --------------------------------------------------------------------------- REPLENISHMENT FORECAST
+def test_forecasts_time_reorder_reminders(km, monkeypatch):
+    from khatamind.ml import replenish
+    monkeypatch.setenv("FORECAST_MODEL", "gbm")
+    monkeypatch.setitem(replenish._state, "status", "not started")
+    monkeypatch.setitem(replenish._state, "model", None)
+    monkeypatch.setitem(replenish._state, "name", "median")
+    replenish.start(n=60, days=120, background=False)
+    assert replenish.status()["model"] == "gbm"
+    fc = replenish.forecasts(km.db, IRFAN)
+    assert fc and all(f["model"] == "gbm" and f["interval80_days"][0] <= f["predicted_gap_days"] <= f["interval80_days"][1] for f in fc)
+    km._schedule_reorder(IRFAN)
+    job = km.db.one("SELECT * FROM jobs WHERE phone=? AND kind='reorder_nudge' AND status='pending'", (IRFAN,))
+    assert job and json.loads(job["payload"])["items"]
+    assert "Kal tak" in km.handle_owner_message("kaun reorder karega?")["reply"]

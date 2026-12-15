@@ -21,6 +21,7 @@ from .brain import Brain, KhataPage, parse_items
 from .config import Settings
 from .db import DB, current_trace, set_trace
 from .guardian import IST, Guardian, order_fingerprint
+from .ml import replenish
 from .intelligence import all_profiles, digest, profile, recommend, sales_today, usual_order
 from .kipps import KippsClient, normalize_phone
 from .lang import detect_language, rupees, t
@@ -537,6 +538,16 @@ class KhataMind:
         return t("pay_link", lang, amount=rupees(order["total"]), link=link["page"])
 
     def _schedule_reorder(self, phone: str) -> None:
+        """Time the next reorder reminder from per-product replenishment forecasts (evals/FORECAST.md)."""
+        fc = [f for f in replenish.forecasts(self.db, phone) if f["due_in_days"] > -3]
+        if fc:
+            first = fc[0]["due_in_days"]
+            items = [f["sku"] for f in fc if f["due_in_days"] <= first + 1][:3]
+            self.db.cancel_jobs(phone, ("reorder_nudge",))
+            self.db.schedule(phone, "reorder_nudge", self.s.secs(days=max(first - 0.5, 0.5)),
+                             {"items": items, "model": fc[0]["model"]})
+            self.db.log(phone, "ai", "forecast:reorder", json.dumps(fc[:3], ensure_ascii=False))
+            return
         p = profile(self.db, phone)
         if p.cycle_days:
             self.db.cancel_jobs(phone, ("reorder_nudge",))
@@ -671,9 +682,13 @@ class KhataMind:
             low = [p for p in self.db.products() if p["stock"] <= 5]
             reply = "📦 " + (", ".join(f"{p['name']}: {p['stock']:g}" for p in low) or "Sab stock theek hai.")
         elif q.query == "reorder_due":
-            due = sorted([p for p in all_profiles(self.db) if p.next_due_in_days is not None and p.next_due_in_days <= 1
-                          and p.segment != "dormant"], key=lambda p: -p.reorder_score)
-            reply = "🛒 " + (", ".join(f"{p.name} ({int(p.reorder_score * 100)}%)" for p in due[:8]) or "Koi nahi.")
+            lines = []
+            for c in self.db.customers():
+                due = [f for f in replenish.forecasts(self.db, c["phone"]) if -2 <= f["due_in_days"] <= 1.5]
+                if due:
+                    lines.append(f"{c['name']}: " + ", ".join(self._product_label(f["sku"], "en") for f in due[:3]))
+            model = replenish.status()["model"]
+            reply = ("🛒 Kal tak inko zaroorat hogi (forecast: " + model + "):\n" + "\n".join(lines[:10])) if lines else "Koi nahi."
         elif q.query == "at_risk":
             risk = [p for p in all_profiles(self.db) if p.segment in {"at_risk", "dormant"}]
             reply = "⚠️ " + (", ".join(f"{p.name} ({int(p.days_since_last or 0)} din se nahi aaye)" for p in risk) or "Koi nahi.")
@@ -832,7 +847,8 @@ class KhataMind:
             return "skipped (already nudged this cycle)"
         if not self._outbound_ok(phone, "reorder_nudge", job):
             return "guardian blocked"
-        basket = usual_order(self.db, phone, 3)
+        due = (job.get("payload") or {}).get("items") or []
+        basket = [{"sku": s} for s in due] or usual_order(self.db, phone, 3)
         if not basket:
             return "no history"
         lang = self._lang(phone)
