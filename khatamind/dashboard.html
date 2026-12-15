@@ -47,8 +47,9 @@
 <nav id="tabs"></nav>
 <main id="view"></main>
 <script>
-const TABS = ["Overview","WhatsApp","Agent trace","Customers","Approvals","Khata photo","Twin Lab","Activity"];
+const TABS = ["Overview","WhatsApp","Agent trace","Customers & khata","Approvals","Models & evidence","Twin Lab"];
 let tab = decodeURIComponent(location.hash.slice(1)) || "Overview", S = null, chatPhone = null;
+if (!TABS.includes(tab)) tab = "Overview";
 const $ = (h) => { const d=document.createElement('div'); d.innerHTML=h; return d.firstElementChild };
 const rs = (x) => (Math.round(x||0) < 0 ? "−₹" : "₹") + Math.abs(Math.round(x||0)).toLocaleString("en-IN");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -99,7 +100,10 @@ const views = {
       ["Escalations", e.escalations_opened],["Owner-approved escalations", (e.unnecessary_escalation_rate*100).toFixed(0)+"%"],
       ["Khata rows digitised", e.khata_rows_digitised],["Recommendation acceptance", (e.recommendation_acceptance*100).toFixed(0)+"%"],
       ["Intent fallback rate", (e.intent_fallback_rate*100).toFixed(0)+"%"],["Kipps contact syncs", m["kipps.contact_sync"]||0]];
-    const v = $(`<div><div class="grid">${k.map(([l,x])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${x}</div></div>`).join("")}</div>
+    const v = $(`<div><div class="card" style="border-color:#f3d19c;background:#fffaf0;margin-bottom:14px"><b>Synthetic demo data.</b>
+      Customers, khata and history are generated. Kipps: <b>${S.mock_kipps ? "MOCKED (strict local fake)" : "live API"}</b> ·
+      Payments: <b>${esc((S.payments||{}).label || "")}</b> · Labels used everywhere: REAL, TRAINED MODEL, SYNTHETIC, SIMULATION, MOCKED (see PROJECT_STATUS.md).</div>
+      <div class="grid">${k.map(([l,x])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${x}</div></div>`).join("")}</div>
       <div class="two" style="margin-top:14px"><div class="card"><h3>Scheduled follow-ups</h3><table><tr><th>Due</th><th>Job</th><th>Customer</th></tr>
       ${S.jobs.map(j=>`<tr><td>${Math.max(0,Math.round((j.due_at-Date.now()/1000)/60))} min</td><td>${j.kind}</td><td>${esc(j.phone)}</td></tr>`).join("")}</table>
       <div class="row"><button class="ghost" onclick="ff(24)">⏩ Fast-forward 24h</button><button class="ghost" onclick="ff(48)">⏩ 48h</button><button class="ghost" onclick="ff(24*7)">⏩ 7 days</button></div></div>
@@ -255,6 +259,51 @@ Gita Ben | 15/12 | tel | 175 | udhaar [0.42]`], {type:"text/plain"}), "khata.txt
     return $(`<div class="two"><div class="card"><h3>Audit timeline</h3><div class="feed">${S.timeline.map(t=>`<div style="margin-bottom:6px"><span class="tag">${t.actor}</span> <b>${esc(t.step)}</b> <span class="mute">${esc(t.phone)} · ${ago(t.ts)} ago</span><pre>${esc(t.detail).slice(0,400)}</pre></div>`).join("")}</div></div>
       <div class="card"><h3>Kipps API calls</h3><div class="feed">${S.kipps_calls.map(c=>`<div style="margin-bottom:6px"><b>${esc(c.call)}</b> <span class="tag">${c.status}</span><pre>${esc(JSON.stringify(c.body)).slice(0,300)}</pre></div>`).join("")}</div></div></div>`);
   },
+  async "Customers & khata"() {
+    const v = $(`<div></div>`); v.appendChild(await views.Customers()); const k = await views["Khata photo"](); k.style.marginTop = "14px"; v.appendChild(k); return v;
+  },
+  async "Models & evidence"() {
+    const E = await api("/api/evidence");
+    const opts = S.customers.filter(c=>c.phone.startsWith("+")).map(c=>`<option value="${c.phone}">${esc(c.name)}</option>`).join("");
+    const v = $(`<div><div class="card"><h3>What we can and cannot claim</h3><p class="mute" style="margin-top:-6px">${esc(E.note)} Numbers come from the committed reports, not computed here.</p>
+      <table><tr><th>Area</th><th>Label</th><th>Result</th><th>Source</th></tr>${E.rows.map(r=>`<tr><td><b>${esc(r.area)}</b></td><td><span class="tag">${esc(r.label)}</span></td><td>${esc(r.claim)}</td><td class="mute">${esc(r.source)}</td></tr>`).join("")}</table></div>
+      <div class="two" style="margin-top:14px"><div class="card"><h3>When will this customer need each staple?</h3>
+        <div class="row" style="margin-top:0"><select id="fc" style="flex:1">${opts}</select></div><div id="fcv" style="margin-top:8px"></div></div>
+      <div class="card"><h3>Product map learned by the discovery model</h3><p class="mute" style="margin-top:-6px">Products close together are bought by similar households (item embeddings, 2-D projection). Lines join each product to its 2 nearest neighbours. Click a dot (hover for its name).</p><div id="map"></div></div></div>
+      <div class="card" style="margin-top:14px"><h3>Integrations and activity</h3><div class="two"><div><b>Audit timeline</b><div class="feed">${S.timeline.slice(0,60).map(t=>`<div style="margin-bottom:6px"><span class="tag">${t.actor}</span> <b>${esc(t.step)}</b> <span class="mute">${esc(t.phone)} · ${ago(t.ts)} ago</span><pre>${esc(t.detail).slice(0,300)}</pre></div>`).join("")}</div></div>
+        <div><b>Kipps API calls</b> <span class="mute">(${S.mock_kipps ? "MOCKED: strict local fake" : "live"})</span><div class="feed">${S.kipps_calls.map(c=>`<div style="margin-bottom:6px"><b>${esc(c.call)}</b> <span class="tag">${c.status}</span><pre>${esc(JSON.stringify(c.body)).slice(0,300)}</pre></div>`).join("")}</div></div></div></div></div>`);
+    const fc = async (phone) => {
+      const F = await api("/api/forecast/" + encodeURIComponent(phone)); const rows = F.forecasts || [];
+      if (!rows.length) { v.querySelector("#fcv").innerHTML = `<p class="mute">Not enough history yet (needs 3 purchases of a product).</p>`; return }
+      const lo = Math.min(-3, ...rows.map(r => r.due_in_days - (r.predicted_gap_days - r.interval80_days[0])));
+      const hi = Math.max(14, ...rows.map(r => r.due_in_days + (r.interval80_days[1] - r.predicted_gap_days)));
+      const W = 560, L = 150, H = 26, x = d => L + (W - L - 20) * (d - lo) / (hi - lo);
+      v.querySelector("#fcv").innerHTML = `<svg viewBox="0 0 ${W} ${rows.length*H+28}" width="100%" role="img" aria-label="Forecast due dates with 80% intervals">
+        <line x1="${x(0)}" x2="${x(0)}" y1="0" y2="${rows.length*H}" stroke="#9ca3af"/><text x="${x(0)}" y="${rows.length*H+16}" text-anchor="middle" font-size="11" fill="#6b7280">today</text>
+        <text x="${x(7)}" y="${rows.length*H+16}" text-anchor="middle" font-size="11" fill="#6b7280">+7 d</text>
+        ${rows.map((r,i) => { const y = i*H + 13, a = r.due_in_days - (r.predicted_gap_days - r.interval80_days[0]), b = r.due_in_days + (r.interval80_days[1] - r.predicted_gap_days);
+          return `<g><title>${esc(r.sku)}: due in ${r.due_in_days} d (80% interval ${a.toFixed(1)} to ${b.toFixed(1)} d), bought ${r.last_bought_days_ago} d ago, model ${r.model}</title>
+          <text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="#1d2433">${esc(r.sku)}</text>
+          <line x1="${x(a)}" x2="${x(b)}" y1="${y}" y2="${y}" stroke="#257de0" stroke-opacity=".35" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="${x(r.due_in_days)}" cy="${y}" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/></g>` }).join("")}</svg>
+        <p class="mute" style="margin:4px 0 0">Dot: forecast due date. Band: 80% interval. Model: ${esc(rows[0].model)}${F.status ? " · " + esc(F.status) : ""}. Hover a row for details.</p>`;
+    };
+    v.querySelector("#fc").onchange = e => fc(e.target.value); if (S.customers[0]) fc(v.querySelector("#fc").value);
+    const M = await api("/api/recs/map");
+    if (!M.items.length) v.querySelector("#map").innerHTML = `<p class="mute">Model still training or disabled.</p>`;
+    else {
+      const W = 560, Hh = 380, P = 30, pos = {}; M.items.forEach(it => pos[it.sku] = [P + it.x*(W-2*P), P + it.y*(Hh-2*P)]);
+      const draw = (sel) => { const nb = new Set(M.edges.filter(e => e[0]===sel).map(e => e[1]));
+        v.querySelector("#map").innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Product similarity map">
+          ${M.edges.map(e => `<line x1="${pos[e[0]][0]}" y1="${pos[e[0]][1]}" x2="${pos[e[1]][0]}" y2="${pos[e[1]][1]}" stroke="${e[0]===sel?"#257de0":"#d1d5db"}" stroke-width="${e[0]===sel?2:1}"/>`).join("")}
+          ${M.items.map(it => `<g data-sku="${it.sku}" style="cursor:pointer"><circle cx="${pos[it.sku][0]}" cy="${pos[it.sku][1]}" r="${it.sku===sel?7:5}" fill="${it.sku===sel||nb.has(it.sku)?"#257de0":"#9ca3af"}" stroke="#fff" stroke-width="2"/>
+            ${it.sku===sel||nb.has(it.sku) ? `<text x="${pos[it.sku][0]+9}" y="${pos[it.sku][1]+4}" font-size="11" font-weight="${it.sku===sel?700:400}" fill="#1d2433" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(it.sku)}</text>` : ""}<title>${esc(it.sku)}</title></g>`).join("")}</svg>
+          <p class="mute" style="margin:4px 0 0">Model: ${esc(M.model)} (SYNTHETIC market + this shop's customers). ${sel ? `Nearest to ${esc(sel)}: ${[...nb].map(esc).join(", ")}` : ""}</p>`;
+        v.querySelectorAll("[data-sku]").forEach(g => g.onclick = () => draw(g.dataset.sku)) };
+      draw(M.items[0].sku);
+    }
+    return v;
+  },
 };
 
 async function refreshChats(v) {
@@ -268,7 +317,7 @@ async function refreshChats(v) {
 }
 async function ff(h) { await post("/admin/fast-forward", {hours:h}); await load(); render() }
 async function render() { nav(); const view = document.getElementById("view"); view.innerHTML = ""; view.appendChild(await views[tab]()) }
-(async () => { await load(); render(); setInterval(async () => { if (!["WhatsApp","Khata photo","Agent trace","Twin Lab"].includes(tab)) { await load(); render() } }, 5000) })();
+(async () => { await load(); render(); setInterval(async () => { if (!["WhatsApp","Customers & khata","Agent trace","Twin Lab","Models & evidence"].includes(tab)) { await load(); render() } }, 5000) })();
 </script>
 </body>
 </html>

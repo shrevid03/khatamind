@@ -437,3 +437,12 @@ def test_twin_api_and_apply_flow():
         assert st["current"] != "none" and r["escalation_id"] in [p["id"] for p in st["pending"]]
         c.post(f"/owner/escalations/{r['escalation_id']}/approve")
         assert c.get("/api/twin/strategy").json()["current"] == "none"
+
+
+def test_evidence_endpoint_reads_committed_reports():
+    from fastapi.testclient import TestClient
+    from khatamind import main
+    rows = TestClient(main.app).get("/api/evidence").json()["rows"]
+    labels = {r["area"]: r["label"] for r in rows}
+    assert labels["Reminder strategy (Twin Lab)"] == "SIMULATION" and "TRAINED MODEL" in labels["Reorder timing"]
+    assert all(r["source"].startswith("evals/") for r in rows)

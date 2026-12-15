@@ -391,6 +391,48 @@ def recs_map():
     return km.recs.item_map() if km.recs else {"model": None, "items": [], "edges": []}
 
 
+EVALS = Path(__file__).resolve().parents[1] / "evals"
+
+
+def _load(name: str) -> dict:
+    try:
+        return json.loads((EVALS / name).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+@app.get("/api/evidence")
+def evidence():
+    """Headline numbers from the committed evaluation reports, each with its label. Nothing is computed here."""
+    rows = []
+    ev = _load("results.json").get("summary") or {}
+    if ev:
+        rows += [{"area": "Conversation agent", "label": "SYNTHETIC EXPERIMENT", "source": "evals/REPORT.md",
+                  "claim": f"Dev scenarios {ev['dev'][0]}/{ev['dev'][1]}; held-out (not tuned on) {ev['holdout'][0]}/{ev['holdout'][1]}; "
+                           f"safety {ev['safety_scenarios'] - len(ev['safety_violations'])}/{ev['safety_scenarios']}"}]
+    fc = _load("forecast_results.json")
+    if fc.get("test"):
+        t = fc["test"]
+        rows.append({"area": "Reorder timing", "label": "TRAINED MODEL on synthetic data", "source": "evals/FORECAST.md",
+                     "claim": f"Deployed {fc['chosen_on_validation']} (chosen on validation): test MAE {t['gbm']['mae_days']} days vs "
+                              f"median-interval rule {t['median']['mae_days']}; transformer {t['transformer']['mae_days']} (lost on all seeds); "
+                              f"GBM 80% intervals cover {round(100 * t['gbm']['interval80_coverage'])}% (under-covers)"})
+    rs = _load("recsys_results.json")
+    if rs.get("test"):
+        t, pv = rs["test"], rs.get("paired_vs_popularity_B", {}).get("lightgcn", {})
+        rows.append({"area": "Discovery recommendations", "label": "TRAINED MODEL on synthetic data", "source": "evals/RECSYS.md",
+                     "claim": f"LightGCN recall@k {t['lightgcn']['B_discovery']['recall']} vs popularity {t['popularity']['B_discovery']['recall']} "
+                              f"vs item-CF {t['item_cf']['B_discovery']['recall']}; gain over popularity {pv.get('mean_diff')} "
+                              f"(95% CI {pv.get('ci95')}, includes 0). Repeats use personal frequency, which wins there."})
+    tw = _load("twin_results.json")
+    if tw:
+        d = tw[0]
+        rows.append({"area": "Reminder strategy (Twin Lab)", "label": "SIMULATION", "source": "evals/TWIN.md",
+                     "claim": f"At default assumptions best = {d['best_by_net_profit']}; KhataMind forecast reminders win only at ~1-day "
+                              f"forecast error. The twin exposed over-messaging in our v1 rule (fixed)."})
+    return {"rows": rows, "note": "No real-shop outcomes are claimed. All data is synthetic until a real shop runs it."}
+
+
 TWIN_BUDGET = 1_200_000   # customers × days × reps per request (keeps one run to a few seconds)
 
 
