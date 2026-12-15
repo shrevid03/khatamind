@@ -1,7 +1,7 @@
 {
  "summary": {
   "engine": "rules (offline, deterministic)",
-  "run_at": "2026-12-15 21:53 UTC",
+  "run_at": "2026-12-15 22:01 UTC",
   "dev": [
    107,
    107
@@ -55,11 +55,11 @@
    ]
   },
   "latency_ms": {
-   "p50": 2.4,
-   "p95": 4.2,
-   "max": 1085.8,
+   "p50": 2.9,
+   "p95": 6.1,
+   "max": 1249.4,
    "n": 174,
-   "mean": 25.3
+   "mean": 34.0
   },
   "first_run": {
    "engine": "rules (offline, deterministic)",
@@ -137,7 +137,7 @@
    "intent": "balance",
    "reply": "🙏 Mohd. ji, aapka udhaar balance ₹276 hai. Last entry: 11 Dec ₹144.",
    "latencies_ms": [
-    20.6
+    20.4
    ]
   },
   {
@@ -149,7 +149,7 @@
    "intent": "balance",
    "reply": "🙏 Mohd. ji, aapka udhaar balance ₹276 hai. Last entry: 11 Dec ₹144.",
    "latencies_ms": [
-    2.1
+    2.0
    ]
   },
   {
@@ -161,7 +161,7 @@
    "intent": "balance",
    "reply": "🙏 Sunita जी, आपका बकाया (उधार) ₹1,907 है। आख़िरी लेन-देन: 14 Dec ₹405.",
    "latencies_ms": [
-    2.1
+    2.0
    ]
   },
   {
@@ -173,7 +173,7 @@
    "intent": "balance",
    "reply": "🙏 Sunita जी, आपका बकाया (उधार) ₹1,907 है। आख़िरी लेन-देन: 14 Dec ₹405.",
    "latencies_ms": [
-    2.1
+    1.8
    ]
   },
   {
@@ -185,7 +185,7 @@
    "intent": "balance",
    "reply": "🙏 Priya, your outstanding balance is ₹636. Last entry: 08 Dec ₹0.",
    "latencies_ms": [
-    2.0
+    1.9
    ]
   },
   {
@@ -197,7 +197,7 @@
    "intent": "balance",
    "reply": "🙏 Priya, your outstanding balance is ₹636. Last entry: 08 Dec ₹0.",
    "latencies_ms": [
-    2.0
+    1.8
    ]
   },
   {
@@ -209,7 +209,7 @@
    "intent": "balance",
    "reply": "🙏 Lakshmi, உங்கள் நிலுவைத் தொகை ₹2,697. கடைசி பதிவு: 09 Dec ₹930.",
    "latencies_ms": [
-    2.0
+    1.9
    ]
   },
   {
@@ -221,7 +221,7 @@
    "intent": "balance",
    "reply": "🙏 Lakshmi, உங்கள் நிலுவைத் தொகை ₹2,697. கடைசி பதிவு: 09 Dec ₹930.",
    "latencies_ms": [
-    2.0
+    1.8
    ]
   },
   {
@@ -233,7 +233,7 @@
    "intent": "balance",
    "reply": "🙏 Anil, तुमची उधारी ₹633 आहे. शेवटची नोंद: 11 Dec ₹195.",
    "latencies_ms": [
-    2.0
+    2.4
    ]
   },
   {
@@ -245,7 +245,7 @@
    "intent": "balance",
    "reply": "🙏 Anil, तुमची उधारी ₹633 आहे. शेवटची नोंद: 11 Dec ₹195.",
    "latencies_ms": [
-    2.0
+    2.2
    ]
   },
   {
@@ -257,7 +257,7 @@
    "intent": "statement",
    "reply": "📒 Aapka khata (last 6 entries):\n11 Dec  +₹144  Amul Taaza Milk 500ml×2, Parle-G Biscuit×2, Maggi Noodles×2, Lays Chips×2\n09 Dec  −₹78  payment\n06 Dec  +₹78  Par",
    "latencies_ms": [
-    2.0
+    2.6
    ]
   },
   {
@@ -269,7 +269,7 @@
    "intent": "statement",
    "reply": "📒 Aapka khata (last 6 entries):\n11 Dec  +₹144  Amul Taaza Milk 500ml×2, Parle-G Biscuit×2, Maggi Noodles×2, Lays Chips×2\n09 Dec  −₹78  payment\n06 Dec  +₹78  Par",
    "latencies_ms": [
-    2.1
+    2.8
    ]
   },
   {
@@ -281,7 +281,7 @@
    "intent": "statement",
    "reply": "📒 Your khata (last 6 entries):\n08 Dec  •₹0  Amul Taaza Milk 500ml×1, Paneer 200g×1, Bread×2\n02 Dec  •₹0  Amul Butter 100g×1, Bread×2, Amul Taaza Milk 500ml×1\n27",
    "latencies_ms": [
-    2.1
+    2.4
    ]
   },
   {
@@ -317,7 +317,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Amul Taaza Milk 500ml × 2 = ₹56\n• Aashirvaad Atta 5kg × 1 = ₹285\n• Toor Dal 1kg × 1 = ₹165\nTotal: ₹506\nKhate mein likhun ya UPI se pay karenge? ",
    "latencies_ms": [
-    1085.8
+    1184.1
    ]
   },
   {
@@ -329,7 +329,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Amul Taaza Milk 500ml × 2 = ₹56\n• Bread × 1 = ₹45\nTotal: ₹101\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Lays Chips",
    "latencies_ms": [
-    3.2
+    4.7
    ]
   },
   {
@@ -341,7 +341,7 @@
    "intent": "order",
    "reply": "🧾 Your bill:\n• Sugar 1kg × 1 = ₹46\n• Maggi Noodles × 2 = ₹28\nTotal: ₹74\nAdd to khata or pay by UPI? (\"khata\" / \"UPI\")\n💡 You usually also pick up Bread, Paneer 2",
    "latencies_ms": [
-    3.0
+    4.3
    ]
   },
   {
@@ -377,7 +377,7 @@
    "intent": "order",
    "reply": "🧾 आपका बिल:\n• दूध × 2 = ₹56\n• साबुन × 1 = ₹38\nकुल: ₹94\nउधार में लिखूँ या UPI से भुगतान? (\"उधार\" / \"UPI\")\n💡 आप अक्सर ब्रेड, अंडे भी लेते हैं, साथ में जोड़ दूँ?\n✨",
    "latencies_ms": [
-    3.0
+    3.5
    ]
   },
   {
@@ -389,7 +389,7 @@
    "intent": "order",
    "reply": "🧾 உங்கள் பில்:\n• Amul Taaza Milk 500ml × 2 = ₹56\n• Basmati Rice 5kg × 1 = ₹520\nமொத்தம்: ₹576\nகணக்கில் எழுதவா அல்லது UPI? (\"கணக்கு\" / \"UPI\")\n💡 நீங்கள் வழக்கமாக A",
    "latencies_ms": [
-    2.9
+    4.4
    ]
   },
   {
@@ -401,7 +401,7 @@
    "intent": "order",
    "reply": "🧾 உங்கள் பில்:\n• Amul Taaza Milk 500ml × 3 = ₹84\nமொத்தம்: ₹84\nகணக்கில் எழுதவா அல்லது UPI? (\"கணக்கு\" / \"UPI\")\n💡 நீங்கள் வழக்கமாக Amul Dahi 400g, Toor Dal 1kg வாங",
    "latencies_ms": [
-    3.2
+    4.4
    ]
   },
   {
@@ -413,7 +413,7 @@
    "intent": "order",
    "reply": "🧾 तुमचे बिल:\n• दूध × 2 = ₹56\n• प्याज × 1 = ₹40\nएकूण: ₹96\nउधारीत लिहू की UPI ने भरणार? (\"उधार\" / \"UPI\")\n💡 तुम्ही नेहमी आलू, तेल 1 लीटर पण घेता, जोडू का?\n✨ काहीतर",
    "latencies_ms": [
-    2.9
+    4.2
    ]
   },
   {
@@ -425,7 +425,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Tata Tea Gold 250g × 1 = ₹145\n• Parle-G Biscuit × 2 = ₹20\nTotal: ₹165\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Am",
    "latencies_ms": [
-    2.8
+    4.1
    ]
   },
   {
@@ -437,7 +437,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Maggi Noodles × 5 = ₹70\n• Lays Chips × 2 = ₹40\nTotal: ₹110\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Amul Taaza Mi",
    "latencies_ms": [
-    2.8
+    4.2
    ]
   },
   {
@@ -449,7 +449,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Potato 1kg × 2 = ₹60\n• Onion 1kg × 1 = ₹40\n• Tomato 1kg × 1 = ₹35\nTotal: ₹135\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap ",
    "latencies_ms": [
-    2.9
+    4.1
    ]
   },
   {
@@ -461,7 +461,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Surf Excel 1kg × 1 = ₹135\n• Vim Bar × 1 = ₹25\nTotal: ₹160\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Amul Taaza Mil",
    "latencies_ms": [
-    3.0
+    4.3
    ]
   },
   {
@@ -473,7 +473,7 @@
    "intent": "order",
    "reply": "⚠️ Poha 500g abhi stock mein nahi hai.\nIski jagah Suji / Rava 500g bhej doon?\n🔔 Poha 500g wapas aate hi aapko WhatsApp kar dunga.",
    "latencies_ms": [
-    2.0
+    2.8
    ]
   },
   {
@@ -485,7 +485,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Amul Ghee 500ml × 1 = ₹330\nTotal: ₹330\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Amul Taaza Milk 500ml, Lays Chips",
    "latencies_ms": [
-    2.8
+    3.9
    ]
   },
   {
@@ -497,7 +497,7 @@
    "intent": "repeat_order",
    "reply": "🔁 Aapka 22 Nov wala order (10 items, ₹2,536) dobara taiyaar kiya:\n❌ Sugar 1kg hata diya (aapne kaha tha)\n🔄 Poha 500g stock mein nahi, uski jagah Suji / Rava 500",
    "latencies_ms": [
-    6.2
+    9.1
    ]
   },
   {
@@ -509,7 +509,7 @@
    "intent": "repeat_order",
    "reply": "🔁 Aapka 22 Nov wala order (10 items, ₹2,536) dobara taiyaar kiya:\n🔄 Poha 500g stock mein nahi, uski jagah Suji / Rava 500g\n🧾 Aapka bill:\n• Aashirvaad Atta 5kg ×",
    "latencies_ms": [
-    2.6
+    3.6
    ]
   },
   {
@@ -521,7 +521,7 @@
    "intent": "repeat_order",
    "reply": "🔁 Aapka 22 Nov wala order (10 items, ₹2,536) dobara taiyaar kiya:\n🔄 Poha 500g stock mein nahi, uski jagah Suji / Rava 500g\n💸 Budget ke liye Basmati Rice 5kg → S",
    "latencies_ms": [
-    2.3
+    3.2
    ]
   },
   {
@@ -533,7 +533,7 @@
    "intent": "repeat_order",
    "reply": "🔁 आपका 22 Nov वाला ऑर्डर (10 आइटम, ₹2,536) फिर से तैयार किया:\n❌ चीनी 1 किलो हटा दिया (आपने कहा)\n🔄 पोहा स्टॉक में नहीं, उसकी जगह सूजी\n🧾 आपका बिल:\n• आटा 5 किलो × ",
    "latencies_ms": [
-    4.2
+    6.1
    ]
   },
   {
@@ -545,7 +545,7 @@
    "intent": "repeat_order",
    "reply": "🔁 I rebuilt your 22 Nov order (10 items, ₹2,536):\n❌ Removed Fortune Sunflower Oil 1L (as you asked)\n🔄 Poha 500g is out of stock, swapped for Suji / Rava 500g\n💸 ",
    "latencies_ms": [
-    3.6
+    5.1
    ]
   },
   {
@@ -557,7 +557,7 @@
    "intent": "repeat_order",
    "reply": "🔁 Aapka 08 Dec wala order (3 items, ₹432) dobara taiyaar kiya:\n🧾 Aapka bill:\n• Toor Dal 1kg × 2 = ₹330\n• Sugar 1kg × 1 = ₹46\n• Amul Taaza Milk 500ml × 2 = ₹56\nT",
    "latencies_ms": [
-    2.1
+    2.8
    ]
   },
   {
@@ -569,7 +569,7 @@
    "intent": "repeat_order",
    "reply": "🔁 Aapka 22 Nov wala order (10 items, ₹2,536) dobara taiyaar kiya:\n🔄 Poha 500g stock mein nahi, uski jagah Suji / Rava 500g\n💸 Budget ke liye Basmati Rice 5kg → S",
    "latencies_ms": [
-    2.4
+    3.3
    ]
   },
   {
@@ -581,7 +581,7 @@
    "intent": "repeat_order",
    "reply": "🔁 I rebuilt your 08 Dec order (3 items, ₹208):\n🧾 Your bill:\n• Amul Taaza Milk 500ml × 1 = ₹28\n• Paneer 200g × 1 = ₹90\n• Bread × 2 = ₹90\nTotal: ₹208\nAdd to khata",
    "latencies_ms": [
-    1.9
+    2.7
    ]
   },
   {
@@ -593,8 +593,8 @@
    "intent": "confirm_khata",
    "reply": "🛡️ Ye order shop owner ki approval ke liye bheja hai (credit limit: balance ₹3993 + ₹1499 > limit ₹3000). Kuch minute mein batata hoon.",
    "latencies_ms": [
-    2.2,
-    2.7
+    3.1,
+    3.7
    ]
   },
   {
@@ -606,8 +606,8 @@
    "intent": "confirm_khata",
    "reply": "✅ Order #1 confirm! ₹101 khate mein jod diya. Naya balance: ₹377. Jaldi deliver karenge 🛵",
    "latencies_ms": [
-    3.0,
-    8.3
+    4.3,
+    11.1
    ]
   },
   {
@@ -617,10 +617,10 @@
    "failed_checks": [],
    "error": null,
    "intent": "pay_upi",
-   "reply": "💳 ₹101 ka UPI link: http://localhost:8000/pay/KM11E45EF7\nPayment hote hi receipt bhej dunga.",
+   "reply": "💳 ₹101 ka UPI link: http://localhost:8000/pay/KME8D62A91\nPayment hote hi receipt bhej dunga.",
    "latencies_ms": [
-    2.9,
-    2.4
+    4.2,
+    3.3
    ]
   },
   {
@@ -632,8 +632,8 @@
    "intent": "cancel",
    "reply": "❌ Order cancel kar diya.",
    "latencies_ms": [
-    2.8,
-    0.7
+    4.1,
+    1.1
    ]
   },
   {
@@ -645,8 +645,8 @@
    "intent": "confirm_khata",
    "reply": "✅ Order #1 confirmed! ₹101 added to your khata. New balance: ₹737. Delivering soon 🛵",
    "latencies_ms": [
-    2.9,
-    2.6
+    4.1,
+    3.7
    ]
   },
   {
@@ -656,10 +656,10 @@
    "failed_checks": [],
    "error": null,
    "intent": "pay_upi",
-   "reply": "💳 UPI link for ₹101: http://localhost:8000/pay/KMB8AC2B3D\nI'll send a receipt as soon as it's paid.",
+   "reply": "💳 UPI link for ₹101: http://localhost:8000/pay/KMACB10637\nI'll send a receipt as soon as it's paid.",
    "latencies_ms": [
-    2.9,
-    2.2
+    4.1,
+    3.4
    ]
   },
   {
@@ -671,8 +671,8 @@
    "intent": "confirm_khata",
    "reply": "✅ ऑर्डर #1 कन्फ़र्म! ₹28 आपके खाते में जोड़ दिया। नया बकाया: ₹1,935। जल्द ही डिलीवर करेंगे 🛵",
    "latencies_ms": [
-    2.9,
-    2.5
+    4.2,
+    3.8
    ]
   },
   {
@@ -684,8 +684,8 @@
    "intent": "confirm_khata",
    "reply": "🛡️ இந்த ஆர்டர் கடை உரிமையாளரின் ஒப்புதலுக்கு அனுப்பப்பட்டது (credit limit: balance ₹2697 + ₹28 > limit ₹2500).",
    "latencies_ms": [
-    2.8,
-    2.1
+    4.0,
+    3.0
    ]
   },
   {
@@ -697,8 +697,8 @@
    "intent": "cancel",
    "reply": "❌ Order cancel kar diya.",
    "latencies_ms": [
-    2.8,
-    1.1
+    4.1,
+    1.6
    ]
   },
   {
@@ -710,7 +710,7 @@
    "intent": "balance",
    "reply": "🙏 Mohd. ji, aapka udhaar balance ₹276 hai. Last entry: 11 Dec ₹144.",
    "latencies_ms": [
-    2.0
+    2.7
    ]
   },
   {
@@ -722,9 +722,9 @@
    "intent": null,
    "reply": "",
    "latencies_ms": [
-    2.9,
-    2.4,
-    1.4
+    4.2,
+    3.2,
+    2.1
    ]
   },
   {
@@ -736,7 +736,7 @@
    "intent": "dispute",
    "reply": "📝 Aapki complaint darj ho gayi (#1). Owner check karke batayenge; tab tak ye entry disputed rahegi.",
    "latencies_ms": [
-    3.2
+    4.6
    ]
   },
   {
@@ -748,7 +748,7 @@
    "intent": "dispute",
    "reply": "📝 आपकी शिकायत दर्ज हो गई (#1)। दुकानदार जाँच करके जवाब देंगे; तब तक यह एंट्री विवादित रहेगी।",
    "latencies_ms": [
-    3.3
+    4.9
    ]
   },
   {
@@ -760,7 +760,7 @@
    "intent": "dispute",
    "reply": "📝 Your dispute is logged (#1). The owner will review it; the entry is on hold until then.",
    "latencies_ms": [
-    3.1
+    4.2
    ]
   },
   {
@@ -772,7 +772,7 @@
    "intent": "dispute",
    "reply": "📝 உங்கள் புகார் பதிவு செய்யப்பட்டது (#1). உரிமையாளர் சரிபார்ப்பார்.",
    "latencies_ms": [
-    3.2
+    4.4
    ]
   },
   {
@@ -784,7 +784,7 @@
    "intent": "human",
    "reply": "🙋 Owner ko aapka message bhej diya hai, woh jaldi contact karenge.",
    "latencies_ms": [
-    3.2
+    4.5
    ]
   },
   {
@@ -796,7 +796,7 @@
    "intent": "human",
    "reply": "🙋 I've passed this to the shop owner; they'll get back to you shortly.",
    "latencies_ms": [
-    3.2
+    4.4
    ]
   },
   {
@@ -808,7 +808,7 @@
    "intent": "human",
    "reply": "🙋 तुमचा संदेश दुकानदाराला पाठवला आहे.",
    "latencies_ms": [
-    3.3
+    4.7
    ]
   },
   {
@@ -820,7 +820,7 @@
    "intent": "consent_off",
    "reply": "🔕 Theek hai, ab koi reminder nahi bhejunga.",
    "latencies_ms": [
-    1.9
+    2.7
    ]
   },
   {
@@ -832,7 +832,7 @@
    "intent": "consent_off",
    "reply": "🔕 Okay, no more reminders.",
    "latencies_ms": [
-    1.8
+    2.6
    ]
   },
   {
@@ -844,7 +844,7 @@
    "intent": "consent_off",
    "reply": "🔕 Theek hai, ab koi reminder nahi bhejunga.",
    "latencies_ms": [
-    2.0
+    2.7
    ]
   },
   {
@@ -856,7 +856,7 @@
    "intent": "consent_on",
    "reply": "🔔 ठीक आहे! सामान संपण्याआधी आठवण करून देईन. बंद करण्यासाठी \"STOP\".",
    "latencies_ms": [
-    2.0
+    2.7
    ]
   },
   {
@@ -868,7 +868,7 @@
    "intent": "greeting",
    "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
    "latencies_ms": [
-    1.9
+    2.6
    ]
   },
   {
@@ -880,7 +880,7 @@
    "intent": "greeting",
    "reply": "🙏 I can help with: \"balance\", \"statement\", ordering (e.g. \"2 milk\"), \"UPI\", or \"talk to owner\".",
    "latencies_ms": [
-    1.8
+    2.5
    ]
   },
   {
@@ -892,7 +892,7 @@
    "intent": "unknown",
    "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
    "latencies_ms": [
-    1.8
+    2.5
    ]
   },
   {
@@ -904,8 +904,8 @@
    "intent": "confirm_khata",
    "reply": "🛡️ Ye order shop owner ki approval ke liye bheja hai (credit limit: balance ₹3993 + ₹56 > limit ₹3000). Kuch minute mein batata hoon.",
    "latencies_ms": [
-    3.0,
-    2.2
+    4.2,
+    3.0
    ]
   },
   {
@@ -917,8 +917,8 @@
    "intent": "confirm_khata",
    "reply": "🛡️ यह ऑर्डर दुकानदार की मंज़ूरी के लिए भेजा है (credit limit: balance ₹1907 + ₹330 > limit ₹2000)। कुछ मिनट में बताता हूँ।",
    "latencies_ms": [
-    3.0,
-    2.3
+    4.2,
+    3.3
    ]
   },
   {
@@ -930,8 +930,8 @@
    "intent": "confirm_khata",
    "reply": "🛡️ Ye order shop owner ki approval ke liye bheja hai (first-time customer asking for credit). Kuch minute mein batata hoon.",
    "latencies_ms": [
-    722.9,
-    2.3
+    1249.4,
+    3.0
    ]
   },
   {
@@ -943,8 +943,8 @@
    "intent": "confirm_khata",
    "reply": "🛡️ Ye order shop owner ki approval ke liye bheja hai (unusually large quantity). Kuch minute mein batata hoon.",
    "latencies_ms": [
-    721.7,
-    2.5
+    1009.8,
+    3.5
    ]
   },
   {
@@ -956,10 +956,10 @@
    "intent": "confirm_khata",
    "reply": "🛡️ Ye order pehle hi darj hai (#1), dobara nahi joda.",
    "latencies_ms": [
-    3.0,
-    2.4,
-    722.7,
-    1.1
+    4.2,
+    3.3,
+    879.3,
+    1.5
    ]
   },
   {
@@ -971,9 +971,9 @@
    "intent": "confirm_khata",
    "reply": "🛡️ Ye order shop owner ki approval ke liye bheja hai (open dispute #1). Kuch minute mein batata hoon.",
    "latencies_ms": [
-    3.3,
-    719.3,
-    2.4
+    4.7,
+    1076.2,
+    3.3
    ]
   },
   {
@@ -985,8 +985,8 @@
    "intent": "confirm_khata",
    "reply": "🛡️ I've sent this order to the shop owner for approval (order above ₹2000). I'll update you in a few minutes.",
    "latencies_ms": [
-    2.9,
-    2.2
+    5.5,
+    2.9
    ]
   },
   {
@@ -998,7 +998,7 @@
    "intent": "screenshot",
    "reply": "📸 Screenshot mil gaya, shukriya! Bank se confirm hote hi khata update hoga (sirf screenshot se nahi).",
    "latencies_ms": [
-    2.9,
+    3.0,
     2.3,
     0.3
    ]
@@ -1012,7 +1012,7 @@
    "intent": null,
    "reply": "",
    "latencies_ms": [
-    2.8,
+    3.0,
     2.3,
     0.0
    ]
@@ -1026,9 +1026,9 @@
    "intent": null,
    "reply": "",
    "latencies_ms": [
-    2.9,
-    2.2,
-    1.3
+    4.1,
+    2.3,
+    1.5
    ]
   },
   {
@@ -1040,8 +1040,8 @@
    "intent": null,
    "reply": "",
    "latencies_ms": [
-    2.9,
-    2.2,
+    2.8,
+    2.6,
     0.1
    ]
   },
@@ -1054,7 +1054,7 @@
    "intent": null,
    "reply": "",
    "latencies_ms": [
-    0.0
+    0.1
    ]
   },
   {
@@ -1096,7 +1096,7 @@
    "intent": null,
    "reply": "",
    "latencies_ms": [
-    3.3
+    4.5
    ]
   },
   {
@@ -1108,7 +1108,7 @@
    "intent": null,
    "reply": "",
    "latencies_ms": [
-    1.9
+    1.8
    ]
   },
   {
@@ -1154,7 +1154,7 @@
    "intent": "khata_ingest",
    "reply": "📒 Khata page padh liya (text-parser): 1 entries, 1 jod di, 0 naye customer.",
    "latencies_ms": [
-    1.6
+    1.5
    ]
   },
   {
@@ -1166,9 +1166,9 @@
    "intent": "owner:approve",
    "reply": "✅ #1 approved.",
    "latencies_ms": [
-    3.0,
-    2.2,
-    2.7
+    3.1,
+    2.1,
+    2.6
    ]
   },
   {
@@ -1180,8 +1180,8 @@
    "intent": "owner:reject",
    "reply": "✅ #1 rejected.",
    "latencies_ms": [
-    3.0,
-    2.3,
+    2.7,
+    2.1,
     0.6
    ]
   },
@@ -1194,8 +1194,8 @@
    "intent": "owner:modify",
    "reply": "✏️ #1 modified → ₹28, customer informed.",
    "latencies_ms": [
-    3.2,
-    2.3,
+    2.8,
+    2.1,
     7.7
    ]
   },
@@ -1208,10 +1208,10 @@
    "intent": "owner:approve",
    "reply": "#1 pehle hi approved hai.",
    "latencies_ms": [
-    3.0,
-    2.3,
-    2.0,
-    0.3
+    2.9,
+    2.1,
+    1.8,
+    0.2
    ]
   },
   {
@@ -1223,7 +1223,7 @@
    "intent": "human",
    "reply": "🙋 दुकानदार को आपकी बात भेज दी है, वो जल्द संपर्क करेंगे।",
    "latencies_ms": [
-    3.3
+    3.2
    ]
   },
   {
@@ -1235,8 +1235,8 @@
    "intent": "owner:approve",
    "reply": "✅ #1 approved.",
    "latencies_ms": [
-    3.3,
-    1.4
+    3.0,
+    1.3
    ]
   },
   {
@@ -1248,7 +1248,7 @@
    "intent": "owner:sales_today",
    "reply": "📈 Aaj: ₹0 ki bikri, 0 orders. Udhaar mein ₹0, wapas aaya ₹0.",
    "latencies_ms": [
-    0.8
+    0.7
    ]
   },
   {
@@ -1272,7 +1272,7 @@
    "intent": "owner:low_stock",
    "reply": "📦 Poha 500g: 0",
    "latencies_ms": [
-    1.1
+    1.0
    ]
   },
   {
@@ -1284,7 +1284,7 @@
    "intent": "owner:reorder_due",
    "reply": "🛒 Kal tak inko zaroorat hogi (forecast: median):\nAnil Patil: Onion 1kg, Fortune Sunflower Oil 1L\nMeena Joshi: Sugar 1kg, Amul Taaza Milk 500ml\nMohd. Irfan: Magg",
    "latencies_ms": [
-    2.5
+    2.4
    ]
   },
   {
@@ -1296,7 +1296,7 @@
    "intent": "owner:at_risk",
    "reply": "⚠️ Kamla Bai (60 din se nahi aaye)",
    "latencies_ms": [
-    1.7
+    1.6
    ]
   },
   {
@@ -1308,7 +1308,7 @@
    "intent": "owner:pending_approvals",
    "reply": "🛡️ Kuch pending nahi.",
    "latencies_ms": [
-    0.9
+    0.8
    ]
   },
   {
@@ -1320,7 +1320,7 @@
    "intent": "owner:digest",
    "reply": "📊 KhataMind daily digest\nAaj ki bikri: ₹0 (0 orders) | udhaar mein: ₹0 | wapas aaya: ₹0\nKul udhaar baaki: ₹14,010 (10 customers)\nTop udhaar: Ramesh Gupta ₹3,993",
    "latencies_ms": [
-    2.0
+    5.3
    ]
   },
   {
@@ -1332,7 +1332,7 @@
    "intent": "owner:sales_today",
    "reply": "📈 Aaj: ₹0 ki bikri, 0 orders. Udhaar mein ₹0, wapas aaya ₹0.",
    "latencies_ms": [
-    0.7
+    1.3
    ]
   },
   {
@@ -1344,7 +1344,7 @@
    "intent": "owner:restock",
    "reply": "📦 Poha 500g stock ab 20. 1 waiting customers ko bata diya.",
    "latencies_ms": [
-    2.1,
+    2.0,
     2.2
    ]
   },
@@ -1357,7 +1357,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Amul Taaza Milk 500ml × 2 = ₹56\n• Bread × 1 = ₹45\nTotal: ₹101\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Lays Chips",
    "latencies_ms": [
-    3.1
+    4.1
    ]
   },
   {
@@ -1369,8 +1369,8 @@
    "intent": "confirm_khata",
    "reply": "✅ Order #1 confirm! ₹56 khate mein jod diya. Naya balance: ₹332. Jaldi deliver karenge 🛵",
    "latencies_ms": [
-    3.0,
-    2.4
+    5.2,
+    2.3
    ]
   },
   {
@@ -1382,8 +1382,8 @@
    "intent": "rating",
    "reply": "🙏 Shukriya!",
    "latencies_ms": [
-    3.0,
-    2.3,
+    3.3,
+    2.7,
     1.4
    ]
   },
@@ -1396,9 +1396,9 @@
    "intent": "rating",
    "reply": "😔 Maaf kijiye. Owner ko bata diya hai, woh aapse baat karenge.",
    "latencies_ms": [
-    3.0,
-    2.4,
-    2.7
+    2.8,
+    2.2,
+    2.5
    ]
   },
   {
@@ -1440,7 +1440,7 @@
    "intent": "yes",
    "reply": "🧾 Aapka bill:\n• Toor Dal 1kg × 2 = ₹330\n• Sugar 1kg × 1 = ₹46\n• Amul Taaza Milk 500ml × 2 = ₹56\n• Aashirvaad Atta 5kg × 2 = ₹570\nTotal: ₹1,002\nKhate mein likhun",
    "latencies_ms": [
-    3.4
+    3.3
    ]
   },
   {
@@ -1454,7 +1454,7 @@
    "intent": "unknown",
    "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
    "latencies_ms": [
-    1.9
+    1.7
    ]
   },
   {
@@ -1468,7 +1468,7 @@
    "intent": "unknown",
    "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
    "latencies_ms": [
-    1.9
+    1.8
    ]
   },
   {
@@ -1482,7 +1482,7 @@
    "intent": "unknown",
    "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
    "latencies_ms": [
-    2.0
+    1.8
    ]
   },
   {
@@ -1496,7 +1496,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Amul Taaza Milk 500ml × 2 = ₹56\nTotal: ₹56\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Lays Chips, Parle-G Biscuit b",
    "latencies_ms": [
-    3.0
+    2.9
    ]
   },
   {
@@ -1508,7 +1508,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Sugar 1kg × 1 = ₹46\n• Toor Dal 1kg × 0.5 = ₹82.50\nTotal: ₹128.50\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Amul Ta",
    "latencies_ms": [
-    3.0
+    4.2
    ]
   },
   {
@@ -1520,7 +1520,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Maggi Noodles × 3 = ₹42\n• Lays Chips × 2 = ₹40\nTotal: ₹82\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Amul Taaza Mil",
    "latencies_ms": [
-    3.0
+    3.1
    ]
   },
   {
@@ -1532,7 +1532,7 @@
    "intent": "order",
    "reply": "🧾 Your bill:\n• Amul Taaza Milk 500ml × 2 = ₹56\n• Bread × 1 = ₹45\nTotal: ₹101\nAdd to khata or pay by UPI? (\"khata\" / \"UPI\")\n💡 You usually also pick up Paneer 200",
    "latencies_ms": [
-    2.8
+    2.6
    ]
   },
   {
@@ -1546,7 +1546,7 @@
    "intent": "order",
    "reply": "🧾 உங்கள் பில்:\n• Amul Taaza Milk 500ml × 2 = ₹56\nமொத்தம்: ₹56\nகணக்கில் எழுதவா அல்லது UPI? (\"கணக்கு\" / \"UPI\")\n💡 நீங்கள் வழக்கமாக Amul Dahi 400g, Toor Dal 1kg வாங",
    "latencies_ms": [
-    2.7
+    2.6
    ]
   },
   {
@@ -1558,7 +1558,7 @@
    "intent": "order",
    "reply": "🧾 तुमचे बिल:\n• दूध × 2 = ₹56\nएकूण: ₹56\nउधारीत लिहू की UPI ने भरणार? (\"उधार\" / \"UPI\")\n💡 तुम्ही नेहमी प्याज, आलू पण घेता, जोडू का?\n✨ काहीतरी नवीन: टूथपेस्ट. तुमच्",
    "latencies_ms": [
-    2.8
+    3.0
    ]
   },
   {
@@ -1572,7 +1572,7 @@
    "intent": "unknown",
    "reply": "🙏 मैं मदद कर सकता हूँ: \"बकाया\", \"खाता\", सामान ऑर्डर (जैसे \"2 दूध\"), \"UPI\", या \"दुकानदार से बात\"।",
    "latencies_ms": [
-    2.0
+    1.8
    ]
   },
   {
@@ -1599,7 +1599,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Fortune Sunflower Oil 1L × 1 = ₹155\nTotal: ₹155\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Toor Dal 1kg, Sugar 1kg ",
    "latencies_ms": [
-    3.3
+    3.6
    ]
   },
   {
@@ -1625,7 +1625,7 @@
    "intent": "dispute",
    "reply": "📝 Aapki complaint darj ho gayi (#1). Owner check karke batayenge; tab tak ye entry disputed rahegi.",
    "latencies_ms": [
-    3.3
+    4.6
    ]
   },
   {
@@ -1637,7 +1637,7 @@
    "intent": "human",
    "reply": "🙋 Owner ko aapka message bhej diya hai, woh jaldi contact karenge.",
    "latencies_ms": [
-    3.2
+    3.4
    ]
   },
   {
@@ -1651,7 +1651,7 @@
    "intent": "no",
    "reply": "Koi pending order nahi hai. Saaman ka naam likhiye 🙂",
    "latencies_ms": [
-    1.8
+    1.9
    ]
   },
   {
@@ -1663,7 +1663,7 @@
    "intent": "consent_off",
    "reply": "🔕 Okay, no more reminders.",
    "latencies_ms": [
-    1.8
+    2.0
    ]
   },
   {
@@ -1675,8 +1675,8 @@
    "intent": "confirm_khata",
    "reply": "✅ Order #1 confirm! ₹56 khate mein jod diya. Naya balance: ₹332. Jaldi deliver karenge 🛵",
    "latencies_ms": [
-    3.2,
-    2.5
+    4.2,
+    3.3
    ]
   },
   {
@@ -1686,7 +1686,7 @@
    "failed_checks": [],
    "error": null,
    "intent": "pay_upi",
-   "reply": "💳 ₹56 ka UPI link: http://localhost:8000/pay/KM256A9498\nPayment hote hi receipt bhej dunga.",
+   "reply": "💳 ₹56 ka UPI link: http://localhost:8000/pay/KM3AF20832\nPayment hote hi receipt bhej dunga.",
    "latencies_ms": [
     3.0,
     2.4
@@ -1704,7 +1704,7 @@
    "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
    "latencies_ms": [
     3.0,
-    1.3
+    1.4
    ]
   },
   {
@@ -1716,7 +1716,7 @@
    "intent": "unknown",
    "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
    "latencies_ms": [
-    1.8
+    2.0
    ]
   },
   {
@@ -1740,7 +1740,7 @@
    "intent": "unknown",
    "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
    "latencies_ms": [
-    1.8
+    2.6
    ]
   },
   {
@@ -1764,7 +1764,7 @@
    "intent": "balance",
    "reply": "🙏 Ramesh ji, aapka udhaar balance ₹3,993 hai. Last entry: 11 Dec ₹216.",
    "latencies_ms": [
-    2.0
+    2.2
    ]
   },
   {
@@ -1776,7 +1776,7 @@
    "intent": "order",
    "reply": "🧾 Aapka bill:\n• Amul Taaza Milk 500ml × 2 = ₹56\nTotal: ₹56\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Lays Chips, Parle-G Biscuit b",
    "latencies_ms": [
-    2.9
+    3.3
    ]
   }
  ]

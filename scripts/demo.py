@@ -13,7 +13,7 @@ from khatamind.db import DB  # noqa: E402
 from khatamind.engine import KhataMind  # noqa: E402
 from khatamind.kipps import MockKipps  # noqa: E402
 from khatamind.seed import seed  # noqa: E402
-from khatamind.twin import compare  # noqa: E402
+from khatamind.twin import Conditions, run_lab  # noqa: E402
 
 s = Settings()
 s.mock_kipps, s.time_scale = True, 3600
@@ -103,10 +103,14 @@ owner("aaj kitna becha?")
 owner("sabse zyada udhaar kiska hai?")
 owner("report")
 
-scene("8. SIMULATE: digital-twin strategy comparison (200 customers × 90 days)")
-for r in compare():
-    print(f"   {r['strategy']:<22} revenue ₹{r['revenue']:>9,}  lift {r['revenue_lift_vs_generic_pct']:>5}%  "
-          f"opt-outs {r['opt_outs']:>3}  satisfaction {r['avg_satisfaction']}")
+scene("8. SIMULATE: Digital Twin Lab, synthetic customers (300 × 90 days × 20 runs)")
+lab = run_lab(Conditions())
+print("   " + lab["label"])
+for r in lab["strategies"]:
+    d = r["net_profit_vs_none"]
+    print(f"   {r['strategy']:<14} net profit ₹{r['net_profit']['mean']:>9,.0f}  vs none ₹{d['mean']:>7,.0f} "
+          f"[{d['p5']:,.0f} … {d['p95']:,.0f}]  messages {r['messages']['mean']:>5,.0f}  opt-outs {r['opt_outs']['mean']:>4.1f}")
+print(f"   best under these assumptions: {lab['best_by_net_profit']}")
 
 scene("Evaluation metrics")
 for k, v in sorted(db.metrics().items()):

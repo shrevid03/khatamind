@@ -537,21 +537,57 @@ class KhataMind:
         self._schedule_reorder(phone)
         return t("pay_link", lang, amount=rupees(order["total"]), link=link["page"])
 
+    def outreach_strategy(self) -> str:
+        """Owner-approved reorder-reminder strategy (Twin Lab → approval). Default: khatamind (forecast based)."""
+        return self.db.setting("outreach_strategy", "khatamind")
+
+    def _last_nudge_ts(self, phone: str) -> float:
+        r = self.db.one("SELECT MAX(ts) m FROM timeline WHERE phone=? AND step='outbound:reorder_nudge'", (phone,))
+        return (r or {}).get("m") or 0.0
+
     def _schedule_reorder(self, phone: str) -> None:
-        """Time the next reorder reminder from per-product replenishment forecasts (evals/FORECAST.md)."""
-        fc = [f for f in replenish.forecasts(self.db, phone) if f["due_in_days"] > -3]
-        if fc:
-            first = fc[0]["due_in_days"]
-            items = [f["sku"] for f in fc if f["due_in_days"] <= first + 1][:3]
-            self.db.cancel_jobs(phone, ("reorder_nudge",))
-            self.db.schedule(phone, "reorder_nudge", self.s.secs(days=max(first - 0.5, 0.5)),
-                             {"items": items, "model": fc[0]["model"]})
-            self.db.log(phone, "ai", "forecast:reorder", json.dumps(fc[:3], ensure_ascii=False))
+        """Schedule the next reorder reminder with the owner-approved strategy (default: forecasts, evals/FORECAST.md)."""
+        strategy = self.outreach_strategy()
+        self.db.cancel_jobs(phone, ("reorder_nudge",))
+        if strategy == "none":
+            self.db.log(phone, "scheduler", "reorder:off", "owner chose no reorder reminders")
             return
-        p = profile(self.db, phone)
+        if strategy == "fixed_weekly":
+            self.db.schedule(phone, "reorder_nudge", self.s.secs(days=7), {"strategy": strategy})
+            return
+        if strategy == "khatamind":
+            fc = [f for f in replenish.forecasts(self.db, phone)
+                  if f["due_in_days"] > -3 and f["predicted_gap_days"] >= self.s.remind_min_cycle_days]
+            if fc:
+                first = fc[0]["due_in_days"]
+                items = [f["sku"] for f in fc if f["due_in_days"] <= first + 1][:3]
+                not_before = self._last_nudge_ts(phone) + self.s.secs(days=self.s.remind_gap_days) - time.time()
+                delay = max(self.s.secs(days=max(first - 0.5, 0.5)), not_before)
+                self.db.schedule(phone, "reorder_nudge", delay, {"items": items, "model": fc[0]["model"], "strategy": strategy})
+                self.db.log(phone, "ai", "forecast:reorder", json.dumps(fc[:3], ensure_ascii=False))
+                return
+        p = profile(self.db, phone)            # history_cycle, or khatamind without enough history
         if p.cycle_days:
-            self.db.cancel_jobs(phone, ("reorder_nudge",))
-            self.db.schedule(phone, "reorder_nudge", self.s.secs(days=max(p.cycle_days - 0.5, 0.5)))
+            self.db.schedule(phone, "reorder_nudge", self.s.secs(days=max(p.cycle_days - 0.5, 0.5)),
+                             {"strategy": "history_cycle"})
+
+    def propose_strategy(self, strategy: str, conditions: dict, evidence: dict) -> int:
+        """Twin Lab → owner approval. Nothing changes until the owner approves (dashboard or "approve N")."""
+        from .twin import APPLICABLE
+        if strategy not in APPLICABLE:
+            raise ValueError(f"{strategy} cannot be applied by the app")
+        owner = normalize_phone(self.s.owner_whatsapp)
+        current = self.outreach_strategy()
+        summary = (f"Change reorder reminders: {current} → {strategy}. Twin Lab (SIMULATION) net profit vs no "
+                   f"reminders: ₹{evidence.get('net_vs_none', 0):,.0f} (90% interval ₹{evidence.get('p5', 0):,.0f} to "
+                   f"₹{evidence.get('p95', 0):,.0f})")
+        payload = {"strategy": strategy, "previous": current, "conditions": conditions, "evidence": evidence}
+        eid = self.db.x("INSERT INTO escalations(phone, kind, summary, payload, created_at) VALUES (?,?,?,?,?)",
+                        (owner, "strategy_change", summary, json.dumps(payload, default=str), time.time()))
+        self.db.log(owner, "owner", "propose:strategy_change", f"#{eid} {current} → {strategy}")
+        options = self.PROPOSALS["strategy_change"].replace("{id}", str(eid))
+        self._owner(f"🧪 #{eid} [strategy_change] {summary}\n👉 {options}")
+        return eid
 
     # ================================================================== escalation (handoff)
     PROPOSALS = {
@@ -561,6 +597,7 @@ class KhataMind:
         "payment_mismatch": "approve {id} = accept the amount received · reject {id} = leave unpaid",
         "human": "call the customer, then approve {id} to close",
         "issue": "call the customer, then approve {id} to close",
+        "strategy_change": "approve {id} = use this reminder strategy for all customers · reject {id} = keep the current one",
     }
 
     def _escalate(self, phone: str, kind: str, summary: str, payload: dict) -> int:
@@ -644,6 +681,10 @@ class KhataMind:
         elif e["kind"] == "khata_row":
             self.db.x("UPDATE ledger SET status=? WHERE id=?", ("confirmed" if approve else "rejected", payload["entry_id"]))
             self.sync_contact(phone, tags=["khata-digitized"], stage="active")
+        elif e["kind"] == "strategy_change" and approve:
+            self.db.set_setting("outreach_strategy", payload["strategy"], by=by)
+            self.db.log(phone, by, "settings:outreach_strategy", f"{payload['previous']} → {payload['strategy']}")
+            result = f"✅ #{eid} approved: reorder reminders now use '{payload['strategy']}' (applies from each customer's next order)."
         elif e["kind"] == "payment_mismatch" and approve:
             self._apply_payment(payload["ref"], payload["amount"], payload["txn"])
         return result
@@ -841,7 +882,8 @@ class KhataMind:
     def _job_reorder_nudge(self, job):
         phone = job["phone"]
         p = profile(self.db, phone)
-        window = self.s.secs(days=max((p.cycle_days or 4) * 0.5, 2))
+        gap = self.s.remind_gap_days if self.outreach_strategy() == "khatamind" else 0
+        window = self.s.secs(days=max((p.cycle_days or 4) * 0.5, 2, gap * 0.99))
         if self.db.one("SELECT 1 x FROM timeline WHERE phone=? AND step='outbound:reorder_nudge' AND ts>=?",
                        (phone, time.time() - window)):
             return "skipped (already nudged this cycle)"

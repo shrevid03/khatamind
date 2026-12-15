@@ -1,0 +1,2836 @@
+[
+ {
+  "scenario": "Default assumptions",
+  "overrides": {},
+  "conditions": {
+   "customers": 300,
+   "days": 90,
+   "reps": 20,
+   "consent_rate": 0.7,
+   "loyalty": 0.6,
+   "uplift": 0.25,
+   "fatigue_sensitivity": 1.0,
+   "margin": 0.15,
+   "msg_cost": 0.8,
+   "discount": 0.1,
+   "stock_level": 1.0,
+   "forecast_mae": 3.2,
+   "remind_min_cycle": 5.0,
+   "remind_gap": 7.0,
+   "seed": 7
+  },
+  "strategies": [
+   {
+    "strategy": "none",
+    "applicable": true,
+    "revenue": {
+     "mean": 733637.7,
+     "p5": 702076.8,
+     "p95": 760375.8
+    },
+    "gross_profit": {
+     "mean": 110045.6,
+     "p5": 105311.5,
+     "p95": 114056.4
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 110045.6,
+     "p5": 105311.5,
+     "p95": 114056.4
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 5.8,
+     "p5": 1.0,
+     "p95": 11.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 265581.0,
+     "p5": 243841.9,
+     "p95": 285910.6
+    },
+    "net_profit_vs_none": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    }
+   },
+   {
+    "strategy": "broadcast",
+    "applicable": false,
+    "revenue": {
+     "mean": 750865.0,
+     "p5": 722643.8,
+     "p95": 772864.2
+    },
+    "gross_profit": {
+     "mean": 112629.8,
+     "p5": 108396.6,
+     "p95": 115929.6
+    },
+    "message_cost": {
+     "mean": 1996.7,
+     "p5": 1934.1,
+     "p95": 2152.5
+    },
+    "net_profit": {
+     "mean": 110633.0,
+     "p5": 106497.0,
+     "p95": 113862.5
+    },
+    "messages": {
+     "mean": 2495.9,
+     "p5": 2417.6,
+     "p95": 2690.6
+    },
+    "opt_outs": {
+     "mean": 19.1,
+     "p5": 12.8,
+     "p95": 26.1
+    },
+    "churned": {
+     "mean": 22.3,
+     "p5": 15.9,
+     "p95": 28.0
+    },
+    "stockouts": {
+     "mean": 7.5,
+     "p5": 1.0,
+     "p95": 15.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 228719.8,
+     "p5": 209172.4,
+     "p95": 245357.9
+    },
+    "net_profit_vs_none": {
+     "mean": 587.4,
+     "p5": -938.8,
+     "p95": 1625.9
+    }
+   },
+   {
+    "strategy": "fixed_weekly",
+    "applicable": true,
+    "revenue": {
+     "mean": 753674.7,
+     "p5": 723473.8,
+     "p95": 770711.5
+    },
+    "gross_profit": {
+     "mean": 113051.2,
+     "p5": 108521.1,
+     "p95": 115606.7
+    },
+    "message_cost": {
+     "mean": 1982.9,
+     "p5": 1890.1,
+     "p95": 2081.6
+    },
+    "net_profit": {
+     "mean": 111068.3,
+     "p5": 106445.7,
+     "p95": 113576.4
+    },
+    "messages": {
+     "mean": 2478.7,
+     "p5": 2362.6,
+     "p95": 2601.9
+    },
+    "opt_outs": {
+     "mean": 17.2,
+     "p5": 11.8,
+     "p95": 27.0
+    },
+    "churned": {
+     "mean": 21.9,
+     "p5": 15.0,
+     "p95": 28.1
+    },
+    "stockouts": {
+     "mean": 7.5,
+     "p5": 1.0,
+     "p95": 15.0
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 228392.5,
+     "p5": 209826.8,
+     "p95": 245519.0
+    },
+    "net_profit_vs_none": {
+     "mean": 1022.6,
+     "p5": -487.5,
+     "p95": 2416.3
+    }
+   },
+   {
+    "strategy": "history_cycle",
+    "applicable": true,
+    "revenue": {
+     "mean": 748951.1,
+     "p5": 719800.8,
+     "p95": 768065.5
+    },
+    "gross_profit": {
+     "mean": 112342.7,
+     "p5": 107970.1,
+     "p95": 115209.8
+    },
+    "message_cost": {
+     "mean": 1235.3,
+     "p5": 1194.0,
+     "p95": 1293.1
+    },
+    "net_profit": {
+     "mean": 111107.4,
+     "p5": 106646.6,
+     "p95": 113999.2
+    },
+    "messages": {
+     "mean": 1544.1,
+     "p5": 1492.5,
+     "p95": 1616.4
+    },
+    "opt_outs": {
+     "mean": 7.7,
+     "p5": 4.9,
+     "p95": 12.0
+    },
+    "churned": {
+     "mean": 16.2,
+     "p5": 10.8,
+     "p95": 22.3
+    },
+    "stockouts": {
+     "mean": 6.5,
+     "p5": 1.0,
+     "p95": 13.4
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 240705.6,
+     "p5": 221768.5,
+     "p95": 260659.0
+    },
+    "net_profit_vs_none": {
+     "mean": 1061.7,
+     "p5": -65.7,
+     "p95": 1821.5
+    }
+   },
+   {
+    "strategy": "khatamind_v1",
+    "applicable": false,
+    "revenue": {
+     "mean": 719709.3,
+     "p5": 685631.6,
+     "p95": 743076.1
+    },
+    "gross_profit": {
+     "mean": 107956.4,
+     "p5": 102844.7,
+     "p95": 111461.4
+    },
+    "message_cost": {
+     "mean": 2860.0,
+     "p5": 2654.9,
+     "p95": 3048.4
+    },
+    "net_profit": {
+     "mean": 105096.4,
+     "p5": 100189.8,
+     "p95": 108722.7
+    },
+    "messages": {
+     "mean": 3575.0,
+     "p5": 3318.7,
+     "p95": 3810.4
+    },
+    "opt_outs": {
+     "mean": 86.2,
+     "p5": 70.9,
+     "p95": 99.6
+    },
+    "churned": {
+     "mean": 32.5,
+     "p5": 22.9,
+     "p95": 43.0
+    },
+    "stockouts": {
+     "mean": 5.8,
+     "p5": 0.0,
+     "p95": 13.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 239485.3,
+     "p5": 218732.5,
+     "p95": 255968.4
+    },
+    "net_profit_vs_none": {
+     "mean": -4949.3,
+     "p5": -6689.3,
+     "p95": -2991.2
+    }
+   },
+   {
+    "strategy": "khatamind",
+    "applicable": true,
+    "revenue": {
+     "mean": 735163.6,
+     "p5": 703890.6,
+     "p95": 762450.9
+    },
+    "gross_profit": {
+     "mean": 110274.5,
+     "p5": 105583.6,
+     "p95": 114367.6
+    },
+    "message_cost": {
+     "mean": 1284.8,
+     "p5": 1201.4,
+     "p95": 1370.9
+    },
+    "net_profit": {
+     "mean": 108989.7,
+     "p5": 104217.6,
+     "p95": 113057.0
+    },
+    "messages": {
+     "mean": 1606.0,
+     "p5": 1501.7,
+     "p95": 1713.6
+    },
+    "opt_outs": {
+     "mean": 10.4,
+     "p5": 5.9,
+     "p95": 16.1
+    },
+    "churned": {
+     "mean": 19.2,
+     "p5": 13.9,
+     "p95": 25.1
+    },
+    "stockouts": {
+     "mean": 6.5,
+     "p5": 1.0,
+     "p95": 15.0
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 247357.0,
+     "p5": 227632.2,
+     "p95": 261257.8
+    },
+    "net_profit_vs_none": {
+     "mean": -1055.9,
+     "p5": -2117.6,
+     "p95": -227.2
+    }
+   },
+   {
+    "strategy": "discount",
+    "applicable": false,
+    "revenue": {
+     "mean": 736480.0,
+     "p5": 710595.9,
+     "p95": 762683.0
+    },
+    "gross_profit": {
+     "mean": 40915.6,
+     "p5": 39477.6,
+     "p95": 42371.3
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 40915.6,
+     "p5": 39477.6,
+     "p95": 42371.3
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 14.8,
+     "p5": 6.0,
+     "p95": 25.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 191365.0,
+     "p5": 171031.9,
+     "p95": 208694.1
+    },
+    "net_profit_vs_none": {
+     "mean": -69130.1,
+     "p5": -71685.1,
+     "p95": -65850.4
+    }
+   }
+  ],
+  "best_by_net_profit": "history_cycle",
+  "label": "SIMULATION: synthetic customers; results depend on the assumptions shown."
+ },
+ {
+  "scenario": "Forecast error 1 day (better than measured)",
+  "overrides": {
+   "forecast_mae": 1.0
+  },
+  "conditions": {
+   "customers": 300,
+   "days": 90,
+   "reps": 20,
+   "consent_rate": 0.7,
+   "loyalty": 0.6,
+   "uplift": 0.25,
+   "fatigue_sensitivity": 1.0,
+   "margin": 0.15,
+   "msg_cost": 0.8,
+   "discount": 0.1,
+   "stock_level": 1.0,
+   "forecast_mae": 1.0,
+   "remind_min_cycle": 5.0,
+   "remind_gap": 7.0,
+   "seed": 7
+  },
+  "strategies": [
+   {
+    "strategy": "none",
+    "applicable": true,
+    "revenue": {
+     "mean": 733637.7,
+     "p5": 702076.8,
+     "p95": 760375.8
+    },
+    "gross_profit": {
+     "mean": 110045.6,
+     "p5": 105311.5,
+     "p95": 114056.4
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 110045.6,
+     "p5": 105311.5,
+     "p95": 114056.4
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 5.8,
+     "p5": 1.0,
+     "p95": 11.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 265581.0,
+     "p5": 243841.9,
+     "p95": 285910.6
+    },
+    "net_profit_vs_none": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    }
+   },
+   {
+    "strategy": "broadcast",
+    "applicable": false,
+    "revenue": {
+     "mean": 750865.0,
+     "p5": 722643.8,
+     "p95": 772864.2
+    },
+    "gross_profit": {
+     "mean": 112629.8,
+     "p5": 108396.6,
+     "p95": 115929.6
+    },
+    "message_cost": {
+     "mean": 1996.7,
+     "p5": 1934.1,
+     "p95": 2152.5
+    },
+    "net_profit": {
+     "mean": 110633.0,
+     "p5": 106497.0,
+     "p95": 113862.5
+    },
+    "messages": {
+     "mean": 2495.9,
+     "p5": 2417.6,
+     "p95": 2690.6
+    },
+    "opt_outs": {
+     "mean": 19.1,
+     "p5": 12.8,
+     "p95": 26.1
+    },
+    "churned": {
+     "mean": 22.3,
+     "p5": 15.9,
+     "p95": 28.0
+    },
+    "stockouts": {
+     "mean": 7.5,
+     "p5": 1.0,
+     "p95": 15.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 228719.8,
+     "p5": 209172.4,
+     "p95": 245357.9
+    },
+    "net_profit_vs_none": {
+     "mean": 587.4,
+     "p5": -938.8,
+     "p95": 1625.9
+    }
+   },
+   {
+    "strategy": "fixed_weekly",
+    "applicable": true,
+    "revenue": {
+     "mean": 753674.7,
+     "p5": 723473.8,
+     "p95": 770711.5
+    },
+    "gross_profit": {
+     "mean": 113051.2,
+     "p5": 108521.1,
+     "p95": 115606.7
+    },
+    "message_cost": {
+     "mean": 1982.9,
+     "p5": 1890.1,
+     "p95": 2081.6
+    },
+    "net_profit": {
+     "mean": 111068.3,
+     "p5": 106445.7,
+     "p95": 113576.4
+    },
+    "messages": {
+     "mean": 2478.7,
+     "p5": 2362.6,
+     "p95": 2601.9
+    },
+    "opt_outs": {
+     "mean": 17.2,
+     "p5": 11.8,
+     "p95": 27.0
+    },
+    "churned": {
+     "mean": 21.9,
+     "p5": 15.0,
+     "p95": 28.1
+    },
+    "stockouts": {
+     "mean": 7.5,
+     "p5": 1.0,
+     "p95": 15.0
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 228392.5,
+     "p5": 209826.8,
+     "p95": 245519.0
+    },
+    "net_profit_vs_none": {
+     "mean": 1022.6,
+     "p5": -487.5,
+     "p95": 2416.3
+    }
+   },
+   {
+    "strategy": "history_cycle",
+    "applicable": true,
+    "revenue": {
+     "mean": 748951.1,
+     "p5": 719800.8,
+     "p95": 768065.5
+    },
+    "gross_profit": {
+     "mean": 112342.7,
+     "p5": 107970.1,
+     "p95": 115209.8
+    },
+    "message_cost": {
+     "mean": 1235.3,
+     "p5": 1194.0,
+     "p95": 1293.1
+    },
+    "net_profit": {
+     "mean": 111107.4,
+     "p5": 106646.6,
+     "p95": 113999.2
+    },
+    "messages": {
+     "mean": 1544.1,
+     "p5": 1492.5,
+     "p95": 1616.4
+    },
+    "opt_outs": {
+     "mean": 7.7,
+     "p5": 4.9,
+     "p95": 12.0
+    },
+    "churned": {
+     "mean": 16.2,
+     "p5": 10.8,
+     "p95": 22.3
+    },
+    "stockouts": {
+     "mean": 6.5,
+     "p5": 1.0,
+     "p95": 13.4
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 240705.6,
+     "p5": 221768.5,
+     "p95": 260659.0
+    },
+    "net_profit_vs_none": {
+     "mean": 1061.7,
+     "p5": -65.7,
+     "p95": 1821.5
+    }
+   },
+   {
+    "strategy": "khatamind_v1",
+    "applicable": false,
+    "revenue": {
+     "mean": 740755.8,
+     "p5": 711655.0,
+     "p95": 762934.2
+    },
+    "gross_profit": {
+     "mean": 111113.4,
+     "p5": 106748.2,
+     "p95": 114440.1
+    },
+    "message_cost": {
+     "mean": 3442.2,
+     "p5": 3299.9,
+     "p95": 3602.6
+    },
+    "net_profit": {
+     "mean": 107671.2,
+     "p5": 103427.1,
+     "p95": 111134.7
+    },
+    "messages": {
+     "mean": 4302.7,
+     "p5": 4124.9,
+     "p95": 4503.2
+    },
+    "opt_outs": {
+     "mean": 90.8,
+     "p5": 78.8,
+     "p95": 101.2
+    },
+    "churned": {
+     "mean": 31.1,
+     "p5": 21.9,
+     "p95": 39.1
+    },
+    "stockouts": {
+     "mean": 7.0,
+     "p5": 1.0,
+     "p95": 16.0
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 222213.4,
+     "p5": 200568.9,
+     "p95": 238452.9
+    },
+    "net_profit_vs_none": {
+     "mean": -2374.4,
+     "p5": -3979.1,
+     "p95": -767.9
+    }
+   },
+   {
+    "strategy": "khatamind",
+    "applicable": true,
+    "revenue": {
+     "mean": 753557.1,
+     "p5": 722808.8,
+     "p95": 770026.1
+    },
+    "gross_profit": {
+     "mean": 113033.6,
+     "p5": 108421.3,
+     "p95": 115503.9
+    },
+    "message_cost": {
+     "mean": 1415.9,
+     "p5": 1321.7,
+     "p95": 1506.2
+    },
+    "net_profit": {
+     "mean": 111617.6,
+     "p5": 106991.0,
+     "p95": 114154.7
+    },
+    "messages": {
+     "mean": 1769.9,
+     "p5": 1652.1,
+     "p95": 1882.8
+    },
+    "opt_outs": {
+     "mean": 10.2,
+     "p5": 7.0,
+     "p95": 13.1
+    },
+    "churned": {
+     "mean": 17.6,
+     "p5": 11.8,
+     "p95": 24.1
+    },
+    "stockouts": {
+     "mean": 7.4,
+     "p5": 1.0,
+     "p95": 15.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 232444.1,
+     "p5": 208004.8,
+     "p95": 250192.5
+    },
+    "net_profit_vs_none": {
+     "mean": 1572.0,
+     "p5": 175.4,
+     "p95": 2706.8
+    }
+   },
+   {
+    "strategy": "discount",
+    "applicable": false,
+    "revenue": {
+     "mean": 736480.0,
+     "p5": 710595.9,
+     "p95": 762683.0
+    },
+    "gross_profit": {
+     "mean": 40915.6,
+     "p5": 39477.6,
+     "p95": 42371.3
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 40915.6,
+     "p5": 39477.6,
+     "p95": 42371.3
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 14.8,
+     "p5": 6.0,
+     "p95": 25.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 191365.0,
+     "p5": 171031.9,
+     "p95": 208694.1
+    },
+    "net_profit_vs_none": {
+     "mean": -69130.1,
+     "p5": -71685.1,
+     "p95": -65850.4
+    }
+   }
+  ],
+  "best_by_net_profit": "khatamind",
+  "label": "SIMULATION: synthetic customers; results depend on the assumptions shown."
+ },
+ {
+  "scenario": "Forecast error 8 days (much worse)",
+  "overrides": {
+   "forecast_mae": 8.0
+  },
+  "conditions": {
+   "customers": 300,
+   "days": 90,
+   "reps": 20,
+   "consent_rate": 0.7,
+   "loyalty": 0.6,
+   "uplift": 0.25,
+   "fatigue_sensitivity": 1.0,
+   "margin": 0.15,
+   "msg_cost": 0.8,
+   "discount": 0.1,
+   "stock_level": 1.0,
+   "forecast_mae": 8.0,
+   "remind_min_cycle": 5.0,
+   "remind_gap": 7.0,
+   "seed": 7
+  },
+  "strategies": [
+   {
+    "strategy": "none",
+    "applicable": true,
+    "revenue": {
+     "mean": 733637.7,
+     "p5": 702076.8,
+     "p95": 760375.8
+    },
+    "gross_profit": {
+     "mean": 110045.6,
+     "p5": 105311.5,
+     "p95": 114056.4
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 110045.6,
+     "p5": 105311.5,
+     "p95": 114056.4
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 5.8,
+     "p5": 1.0,
+     "p95": 11.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 265581.0,
+     "p5": 243841.9,
+     "p95": 285910.6
+    },
+    "net_profit_vs_none": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    }
+   },
+   {
+    "strategy": "broadcast",
+    "applicable": false,
+    "revenue": {
+     "mean": 750865.0,
+     "p5": 722643.8,
+     "p95": 772864.2
+    },
+    "gross_profit": {
+     "mean": 112629.8,
+     "p5": 108396.6,
+     "p95": 115929.6
+    },
+    "message_cost": {
+     "mean": 1996.7,
+     "p5": 1934.1,
+     "p95": 2152.5
+    },
+    "net_profit": {
+     "mean": 110633.0,
+     "p5": 106497.0,
+     "p95": 113862.5
+    },
+    "messages": {
+     "mean": 2495.9,
+     "p5": 2417.6,
+     "p95": 2690.6
+    },
+    "opt_outs": {
+     "mean": 19.1,
+     "p5": 12.8,
+     "p95": 26.1
+    },
+    "churned": {
+     "mean": 22.3,
+     "p5": 15.9,
+     "p95": 28.0
+    },
+    "stockouts": {
+     "mean": 7.5,
+     "p5": 1.0,
+     "p95": 15.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 228719.8,
+     "p5": 209172.4,
+     "p95": 245357.9
+    },
+    "net_profit_vs_none": {
+     "mean": 587.4,
+     "p5": -938.8,
+     "p95": 1625.9
+    }
+   },
+   {
+    "strategy": "fixed_weekly",
+    "applicable": true,
+    "revenue": {
+     "mean": 753674.7,
+     "p5": 723473.8,
+     "p95": 770711.5
+    },
+    "gross_profit": {
+     "mean": 113051.2,
+     "p5": 108521.1,
+     "p95": 115606.7
+    },
+    "message_cost": {
+     "mean": 1982.9,
+     "p5": 1890.1,
+     "p95": 2081.6
+    },
+    "net_profit": {
+     "mean": 111068.3,
+     "p5": 106445.7,
+     "p95": 113576.4
+    },
+    "messages": {
+     "mean": 2478.7,
+     "p5": 2362.6,
+     "p95": 2601.9
+    },
+    "opt_outs": {
+     "mean": 17.2,
+     "p5": 11.8,
+     "p95": 27.0
+    },
+    "churned": {
+     "mean": 21.9,
+     "p5": 15.0,
+     "p95": 28.1
+    },
+    "stockouts": {
+     "mean": 7.5,
+     "p5": 1.0,
+     "p95": 15.0
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 228392.5,
+     "p5": 209826.8,
+     "p95": 245519.0
+    },
+    "net_profit_vs_none": {
+     "mean": 1022.6,
+     "p5": -487.5,
+     "p95": 2416.3
+    }
+   },
+   {
+    "strategy": "history_cycle",
+    "applicable": true,
+    "revenue": {
+     "mean": 748951.1,
+     "p5": 719800.8,
+     "p95": 768065.5
+    },
+    "gross_profit": {
+     "mean": 112342.7,
+     "p5": 107970.1,
+     "p95": 115209.8
+    },
+    "message_cost": {
+     "mean": 1235.3,
+     "p5": 1194.0,
+     "p95": 1293.1
+    },
+    "net_profit": {
+     "mean": 111107.4,
+     "p5": 106646.6,
+     "p95": 113999.2
+    },
+    "messages": {
+     "mean": 1544.1,
+     "p5": 1492.5,
+     "p95": 1616.4
+    },
+    "opt_outs": {
+     "mean": 7.7,
+     "p5": 4.9,
+     "p95": 12.0
+    },
+    "churned": {
+     "mean": 16.2,
+     "p5": 10.8,
+     "p95": 22.3
+    },
+    "stockouts": {
+     "mean": 6.5,
+     "p5": 1.0,
+     "p95": 13.4
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 240705.6,
+     "p5": 221768.5,
+     "p95": 260659.0
+    },
+    "net_profit_vs_none": {
+     "mean": 1061.7,
+     "p5": -65.7,
+     "p95": 1821.5
+    }
+   },
+   {
+    "strategy": "khatamind_v1",
+    "applicable": false,
+    "revenue": {
+     "mean": 718718.7,
+     "p5": 682568.2,
+     "p95": 745747.2
+    },
+    "gross_profit": {
+     "mean": 107807.8,
+     "p5": 102385.2,
+     "p95": 111862.1
+    },
+    "message_cost": {
+     "mean": 2312.8,
+     "p5": 2204.9,
+     "p95": 2464.7
+    },
+    "net_profit": {
+     "mean": 105495.0,
+     "p5": 100231.9,
+     "p95": 109448.2
+    },
+    "messages": {
+     "mean": 2890.9,
+     "p5": 2756.2,
+     "p95": 3080.8
+    },
+    "opt_outs": {
+     "mean": 62.3,
+     "p5": 51.0,
+     "p95": 74.0
+    },
+    "churned": {
+     "mean": 29.4,
+     "p5": 21.9,
+     "p95": 38.2
+    },
+    "stockouts": {
+     "mean": 5.2,
+     "p5": 0.0,
+     "p95": 12.0
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 246815.5,
+     "p5": 225485.2,
+     "p95": 264605.3
+    },
+    "net_profit_vs_none": {
+     "mean": -4550.6,
+     "p5": -6390.5,
+     "p95": -3097.1
+    }
+   },
+   {
+    "strategy": "khatamind",
+    "applicable": true,
+    "revenue": {
+     "mean": 729537.6,
+     "p5": 697838.8,
+     "p95": 750607.8
+    },
+    "gross_profit": {
+     "mean": 109430.6,
+     "p5": 104675.8,
+     "p95": 112591.2
+    },
+    "message_cost": {
+     "mean": 1061.4,
+     "p5": 993.3,
+     "p95": 1132.1
+    },
+    "net_profit": {
+     "mean": 108369.3,
+     "p5": 103572.4,
+     "p95": 111529.5
+    },
+    "messages": {
+     "mean": 1326.7,
+     "p5": 1241.7,
+     "p95": 1415.1
+    },
+    "opt_outs": {
+     "mean": 9.6,
+     "p5": 3.0,
+     "p95": 13.2
+    },
+    "churned": {
+     "mean": 18.1,
+     "p5": 10.9,
+     "p95": 25.0
+    },
+    "stockouts": {
+     "mean": 5.7,
+     "p5": 1.0,
+     "p95": 12.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 254217.5,
+     "p5": 234117.3,
+     "p95": 271793.4
+    },
+    "net_profit_vs_none": {
+     "mean": -1676.4,
+     "p5": -2812.0,
+     "p95": -764.6
+    }
+   },
+   {
+    "strategy": "discount",
+    "applicable": false,
+    "revenue": {
+     "mean": 736480.0,
+     "p5": 710595.9,
+     "p95": 762683.0
+    },
+    "gross_profit": {
+     "mean": 40915.6,
+     "p5": 39477.6,
+     "p95": 42371.3
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 40915.6,
+     "p5": 39477.6,
+     "p95": 42371.3
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 14.8,
+     "p5": 6.0,
+     "p95": 25.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 191365.0,
+     "p5": 171031.9,
+     "p95": 208694.1
+    },
+    "net_profit_vs_none": {
+     "mean": -69130.1,
+     "p5": -71685.1,
+     "p95": -65850.4
+    }
+   }
+  ],
+  "best_by_net_profit": "history_cycle",
+  "label": "SIMULATION: synthetic customers; results depend on the assumptions shown."
+ },
+ {
+  "scenario": "Customers barely mind messages (fatigue 0.1)",
+  "overrides": {
+   "fatigue_sensitivity": 0.1
+  },
+  "conditions": {
+   "customers": 300,
+   "days": 90,
+   "reps": 20,
+   "consent_rate": 0.7,
+   "loyalty": 0.6,
+   "uplift": 0.25,
+   "fatigue_sensitivity": 0.1,
+   "margin": 0.15,
+   "msg_cost": 0.8,
+   "discount": 0.1,
+   "stock_level": 1.0,
+   "forecast_mae": 3.2,
+   "remind_min_cycle": 5.0,
+   "remind_gap": 7.0,
+   "seed": 7
+  },
+  "strategies": [
+   {
+    "strategy": "none",
+    "applicable": true,
+    "revenue": {
+     "mean": 733637.7,
+     "p5": 702076.8,
+     "p95": 760375.8
+    },
+    "gross_profit": {
+     "mean": 110045.6,
+     "p5": 105311.5,
+     "p95": 114056.4
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 110045.6,
+     "p5": 105311.5,
+     "p95": 114056.4
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 5.8,
+     "p5": 1.0,
+     "p95": 11.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 265581.0,
+     "p5": 243841.9,
+     "p95": 285910.6
+    },
+    "net_profit_vs_none": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    }
+   },
+   {
+    "strategy": "broadcast",
+    "applicable": false,
+    "revenue": {
+     "mean": 775327.9,
+     "p5": 751434.4,
+     "p95": 805077.1
+    },
+    "gross_profit": {
+     "mean": 116299.2,
+     "p5": 112715.2,
+     "p95": 120761.6
+    },
+    "message_cost": {
+     "mean": 2107.4,
+     "p5": 2027.3,
+     "p95": 2250.6
+    },
+    "net_profit": {
+     "mean": 114191.8,
+     "p5": 110587.2,
+     "p95": 118664.7
+    },
+    "messages": {
+     "mean": 2634.3,
+     "p5": 2534.2,
+     "p95": 2813.3
+    },
+    "opt_outs": {
+     "mean": 5.8,
+     "p5": 3.0,
+     "p95": 9.2
+    },
+    "churned": {
+     "mean": 9.2,
+     "p5": 4.0,
+     "p95": 13.2
+    },
+    "stockouts": {
+     "mean": 8.8,
+     "p5": 1.0,
+     "p95": 18.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 226902.2,
+     "p5": 207777.5,
+     "p95": 242775.5
+    },
+    "net_profit_vs_none": {
+     "mean": 4146.1,
+     "p5": 2395.8,
+     "p95": 5309.3
+    }
+   },
+   {
+    "strategy": "fixed_weekly",
+    "applicable": true,
+    "revenue": {
+     "mean": 776258.9,
+     "p5": 751644.6,
+     "p95": 797091.1
+    },
+    "gross_profit": {
+     "mean": 116438.8,
+     "p5": 112746.7,
+     "p95": 119563.7
+    },
+    "message_cost": {
+     "mean": 2087.2,
+     "p5": 2017.1,
+     "p95": 2204.2
+    },
+    "net_profit": {
+     "mean": 114351.7,
+     "p5": 110757.8,
+     "p95": 117473.2
+    },
+    "messages": {
+     "mean": 2608.9,
+     "p5": 2521.4,
+     "p95": 2755.2
+    },
+    "opt_outs": {
+     "mean": 4.8,
+     "p5": 1.0,
+     "p95": 7.1
+    },
+    "churned": {
+     "mean": 9.1,
+     "p5": 4.0,
+     "p95": 14.1
+    },
+    "stockouts": {
+     "mean": 8.6,
+     "p5": 1.0,
+     "p95": 16.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 226417.8,
+     "p5": 207679.8,
+     "p95": 243253.5
+    },
+    "net_profit_vs_none": {
+     "mean": 4306.0,
+     "p5": 3041.0,
+     "p95": 5470.6
+    }
+   },
+   {
+    "strategy": "history_cycle",
+    "applicable": true,
+    "revenue": {
+     "mean": 761712.4,
+     "p5": 733346.4,
+     "p95": 784993.0
+    },
+    "gross_profit": {
+     "mean": 114256.9,
+     "p5": 110002.0,
+     "p95": 117748.9
+    },
+    "message_cost": {
+     "mean": 1274.2,
+     "p5": 1227.6,
+     "p95": 1326.8
+    },
+    "net_profit": {
+     "mean": 112982.7,
+     "p5": 108710.8,
+     "p95": 116491.3
+    },
+    "messages": {
+     "mean": 1592.7,
+     "p5": 1534.5,
+     "p95": 1658.5
+    },
+    "opt_outs": {
+     "mean": 3.5,
+     "p5": 0.0,
+     "p95": 7.1
+    },
+    "churned": {
+     "mean": 8.2,
+     "p5": 4.0,
+     "p95": 11.3
+    },
+    "stockouts": {
+     "mean": 7.2,
+     "p5": 1.0,
+     "p95": 17.3
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 240651.4,
+     "p5": 221756.5,
+     "p95": 261176.9
+    },
+    "net_profit_vs_none": {
+     "mean": 2937.1,
+     "p5": 2038.7,
+     "p95": 3772.9
+    }
+   },
+   {
+    "strategy": "khatamind_v1",
+    "applicable": false,
+    "revenue": {
+     "mean": 764510.2,
+     "p5": 735006.2,
+     "p95": 790261.8
+    },
+    "gross_profit": {
+     "mean": 114676.5,
+     "p5": 110250.9,
+     "p95": 118539.3
+    },
+    "message_cost": {
+     "mean": 4000.6,
+     "p5": 3801.9,
+     "p95": 4222.7
+    },
+    "net_profit": {
+     "mean": 110675.9,
+     "p5": 106327.4,
+     "p95": 114351.2
+    },
+    "messages": {
+     "mean": 5000.8,
+     "p5": 4752.4,
+     "p95": 5278.4
+    },
+    "opt_outs": {
+     "mean": 11.3,
+     "p5": 6.9,
+     "p95": 16.0
+    },
+    "churned": {
+     "mean": 10.7,
+     "p5": 4.0,
+     "p95": 15.3
+    },
+    "stockouts": {
+     "mean": 8.3,
+     "p5": 1.0,
+     "p95": 18.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 235144.0,
+     "p5": 215821.0,
+     "p95": 251695.8
+    },
+    "net_profit_vs_none": {
+     "mean": 630.3,
+     "p5": -532.6,
+     "p95": 1664.5
+    }
+   },
+   {
+    "strategy": "khatamind",
+    "applicable": true,
+    "revenue": {
+     "mean": 750148.9,
+     "p5": 724015.0,
+     "p95": 774543.7
+    },
+    "gross_profit": {
+     "mean": 112522.3,
+     "p5": 108602.3,
+     "p95": 116181.5
+    },
+    "message_cost": {
+     "mean": 1337.6,
+     "p5": 1249.8,
+     "p95": 1424.2
+    },
+    "net_profit": {
+     "mean": 111184.7,
+     "p5": 107226.1,
+     "p95": 114814.1
+    },
+    "messages": {
+     "mean": 1672.0,
+     "p5": 1562.3,
+     "p95": 1780.3
+    },
+    "opt_outs": {
+     "mean": 3.4,
+     "p5": 1.0,
+     "p95": 7.0
+    },
+    "churned": {
+     "mean": 8.4,
+     "p5": 4.0,
+     "p95": 14.1
+    },
+    "stockouts": {
+     "mean": 7.3,
+     "p5": 1.0,
+     "p95": 16.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 249509.5,
+     "p5": 229328.5,
+     "p95": 266937.0
+    },
+    "net_profit_vs_none": {
+     "mean": 1139.1,
+     "p5": 488.8,
+     "p95": 1843.0
+    }
+   },
+   {
+    "strategy": "discount",
+    "applicable": false,
+    "revenue": {
+     "mean": 736480.0,
+     "p5": 710595.9,
+     "p95": 762683.0
+    },
+    "gross_profit": {
+     "mean": 40915.6,
+     "p5": 39477.6,
+     "p95": 42371.3
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 40915.6,
+     "p5": 39477.6,
+     "p95": 42371.3
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 14.8,
+     "p5": 6.0,
+     "p95": 25.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 191365.0,
+     "p5": 171031.9,
+     "p95": 208694.1
+    },
+    "net_profit_vs_none": {
+     "mean": -69130.1,
+     "p5": -71685.1,
+     "p95": -65850.4
+    }
+   }
+  ],
+  "best_by_net_profit": "fixed_weekly",
+  "label": "SIMULATION: synthetic customers; results depend on the assumptions shown."
+ },
+ {
+  "scenario": "Cheap messages, low fatigue",
+  "overrides": {
+   "msg_cost": 0.1,
+   "fatigue_sensitivity": 0.3
+  },
+  "conditions": {
+   "customers": 300,
+   "days": 90,
+   "reps": 20,
+   "consent_rate": 0.7,
+   "loyalty": 0.6,
+   "uplift": 0.25,
+   "fatigue_sensitivity": 0.3,
+   "margin": 0.15,
+   "msg_cost": 0.1,
+   "discount": 0.1,
+   "stock_level": 1.0,
+   "forecast_mae": 3.2,
+   "remind_min_cycle": 5.0,
+   "remind_gap": 7.0,
+   "seed": 7
+  },
+  "strategies": [
+   {
+    "strategy": "none",
+    "applicable": true,
+    "revenue": {
+     "mean": 733637.7,
+     "p5": 702076.8,
+     "p95": 760375.8
+    },
+    "gross_profit": {
+     "mean": 110045.6,
+     "p5": 105311.5,
+     "p95": 114056.4
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 110045.6,
+     "p5": 105311.5,
+     "p95": 114056.4
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 5.8,
+     "p5": 1.0,
+     "p95": 11.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 265581.0,
+     "p5": 243841.9,
+     "p95": 285910.6
+    },
+    "net_profit_vs_none": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    }
+   },
+   {
+    "strategy": "broadcast",
+    "applicable": false,
+    "revenue": {
+     "mean": 769573.8,
+     "p5": 742183.1,
+     "p95": 795937.7
+    },
+    "gross_profit": {
+     "mean": 115436.1,
+     "p5": 111327.5,
+     "p95": 119390.7
+    },
+    "message_cost": {
+     "mean": 261.1,
+     "p5": 251.8,
+     "p95": 277.9
+    },
+    "net_profit": {
+     "mean": 115174.9,
+     "p5": 111065.0,
+     "p95": 119120.6
+    },
+    "messages": {
+     "mean": 2611.4,
+     "p5": 2518.2,
+     "p95": 2778.6
+    },
+    "opt_outs": {
+     "mean": 6.9,
+     "p5": 3.0,
+     "p95": 11.1
+    },
+    "churned": {
+     "mean": 12.3,
+     "p5": 6.0,
+     "p95": 16.3
+    },
+    "stockouts": {
+     "mean": 8.4,
+     "p5": 1.0,
+     "p95": 18.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 227122.0,
+     "p5": 208768.6,
+     "p95": 242905.9
+    },
+    "net_profit_vs_none": {
+     "mean": 5129.3,
+     "p5": 3562.1,
+     "p95": 6719.9
+    }
+   },
+   {
+    "strategy": "fixed_weekly",
+    "applicable": true,
+    "revenue": {
+     "mean": 771771.9,
+     "p5": 744757.4,
+     "p95": 794842.8
+    },
+    "gross_profit": {
+     "mean": 115765.8,
+     "p5": 111713.6,
+     "p95": 119226.4
+    },
+    "message_cost": {
+     "mean": 258.9,
+     "p5": 249.6,
+     "p95": 272.7
+    },
+    "net_profit": {
+     "mean": 115506.9,
+     "p5": 111453.9,
+     "p95": 118968.3
+    },
+    "messages": {
+     "mean": 2589.3,
+     "p5": 2496.2,
+     "p95": 2727.4
+    },
+    "opt_outs": {
+     "mean": 5.8,
+     "p5": 2.0,
+     "p95": 9.0
+    },
+    "churned": {
+     "mean": 11.8,
+     "p5": 6.0,
+     "p95": 16.3
+    },
+    "stockouts": {
+     "mean": 8.6,
+     "p5": 1.0,
+     "p95": 16.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 226672.4,
+     "p5": 207647.2,
+     "p95": 242766.5
+    },
+    "net_profit_vs_none": {
+     "mean": 5461.2,
+     "p5": 4331.1,
+     "p95": 6653.6
+    }
+   },
+   {
+    "strategy": "history_cycle",
+    "applicable": true,
+    "revenue": {
+     "mean": 758467.1,
+     "p5": 726177.0,
+     "p95": 785128.1
+    },
+    "gross_profit": {
+     "mean": 113770.1,
+     "p5": 108926.5,
+     "p95": 117769.2
+    },
+    "message_cost": {
+     "mean": 158.3,
+     "p5": 152.5,
+     "p95": 164.8
+    },
+    "net_profit": {
+     "mean": 113611.8,
+     "p5": 108767.9,
+     "p95": 117612.0
+    },
+    "messages": {
+     "mean": 1582.9,
+     "p5": 1524.9,
+     "p95": 1648.0
+    },
+    "opt_outs": {
+     "mean": 3.8,
+     "p5": 0.0,
+     "p95": 7.2
+    },
+    "churned": {
+     "mean": 10.6,
+     "p5": 5.0,
+     "p95": 15.3
+    },
+    "stockouts": {
+     "mean": 7.1,
+     "p5": 1.0,
+     "p95": 14.4
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 240479.2,
+     "p5": 221598.9,
+     "p95": 261096.8
+    },
+    "net_profit_vs_none": {
+     "mean": 3566.1,
+     "p5": 2491.3,
+     "p95": 4400.1
+    }
+   },
+   {
+    "strategy": "khatamind_v1",
+    "applicable": false,
+    "revenue": {
+     "mean": 752631.0,
+     "p5": 722585.1,
+     "p95": 776353.1
+    },
+    "gross_profit": {
+     "mean": 112894.6,
+     "p5": 108387.8,
+     "p95": 116453.0
+    },
+    "message_cost": {
+     "mean": 476.7,
+     "p5": 448.2,
+     "p95": 502.2
+    },
+    "net_profit": {
+     "mean": 112417.9,
+     "p5": 107923.2,
+     "p95": 115953.4
+    },
+    "messages": {
+     "mean": 4767.4,
+     "p5": 4481.6,
+     "p95": 5022.0
+    },
+    "opt_outs": {
+     "mean": 20.6,
+     "p5": 12.8,
+     "p95": 26.0
+    },
+    "churned": {
+     "mean": 17.7,
+     "p5": 12.8,
+     "p95": 24.1
+    },
+    "stockouts": {
+     "mean": 7.7,
+     "p5": 1.0,
+     "p95": 18.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 235547.2,
+     "p5": 216704.9,
+     "p95": 251859.1
+    },
+    "net_profit_vs_none": {
+     "mean": 2372.3,
+     "p5": 1211.9,
+     "p95": 3486.5
+    }
+   },
+   {
+    "strategy": "khatamind",
+    "applicable": true,
+    "revenue": {
+     "mean": 746170.3,
+     "p5": 717357.1,
+     "p95": 767142.3
+    },
+    "gross_profit": {
+     "mean": 111925.5,
+     "p5": 107603.6,
+     "p95": 115071.3
+    },
+    "message_cost": {
+     "mean": 165.9,
+     "p5": 154.8,
+     "p95": 176.5
+    },
+    "net_profit": {
+     "mean": 111759.7,
+     "p5": 107434.0,
+     "p95": 114903.8
+    },
+    "messages": {
+     "mean": 1658.8,
+     "p5": 1548.4,
+     "p95": 1764.8
+    },
+    "opt_outs": {
+     "mean": 3.9,
+     "p5": 2.0,
+     "p95": 7.0
+    },
+    "churned": {
+     "mean": 11.2,
+     "p5": 6.0,
+     "p95": 14.3
+    },
+    "stockouts": {
+     "mean": 7.0,
+     "p5": 1.0,
+     "p95": 16.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 248963.6,
+     "p5": 229196.0,
+     "p95": 265407.1
+    },
+    "net_profit_vs_none": {
+     "mean": 1714.0,
+     "p5": 936.2,
+     "p95": 2465.1
+    }
+   },
+   {
+    "strategy": "discount",
+    "applicable": false,
+    "revenue": {
+     "mean": 736480.0,
+     "p5": 710595.9,
+     "p95": 762683.0
+    },
+    "gross_profit": {
+     "mean": 40915.6,
+     "p5": 39477.6,
+     "p95": 42371.3
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 40915.6,
+     "p5": 39477.6,
+     "p95": 42371.3
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 14.8,
+     "p5": 6.0,
+     "p95": 25.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 191365.0,
+     "p5": 171031.9,
+     "p95": 208694.1
+    },
+    "net_profit_vs_none": {
+     "mean": -69130.1,
+     "p5": -71685.1,
+     "p95": -65850.4
+    }
+   }
+  ],
+  "best_by_net_profit": "fixed_weekly",
+  "label": "SIMULATION: synthetic customers; results depend on the assumptions shown."
+ },
+ {
+  "scenario": "Stock at 70% of demand",
+  "overrides": {
+   "stock_level": 0.7
+  },
+  "conditions": {
+   "customers": 300,
+   "days": 90,
+   "reps": 20,
+   "consent_rate": 0.7,
+   "loyalty": 0.6,
+   "uplift": 0.25,
+   "fatigue_sensitivity": 1.0,
+   "margin": 0.15,
+   "msg_cost": 0.8,
+   "discount": 0.1,
+   "stock_level": 0.7,
+   "forecast_mae": 3.2,
+   "remind_min_cycle": 5.0,
+   "remind_gap": 7.0,
+   "seed": 7
+  },
+  "strategies": [
+   {
+    "strategy": "none",
+    "applicable": true,
+    "revenue": {
+     "mean": 714200.6,
+     "p5": 687751.6,
+     "p95": 741142.1
+    },
+    "gross_profit": {
+     "mean": 107130.1,
+     "p5": 103162.7,
+     "p95": 111171.3
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 107130.1,
+     "p5": 103162.7,
+     "p95": 111171.3
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 184.4,
+     "p5": 128.7,
+     "p95": 256.0
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 283826.0,
+     "p5": 259648.5,
+     "p95": 305108.0
+    },
+    "net_profit_vs_none": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    }
+   },
+   {
+    "strategy": "broadcast",
+    "applicable": false,
+    "revenue": {
+     "mean": 727152.8,
+     "p5": 702190.0,
+     "p95": 752371.1
+    },
+    "gross_profit": {
+     "mean": 109072.9,
+     "p5": 105328.5,
+     "p95": 112855.7
+    },
+    "message_cost": {
+     "mean": 1998.3,
+     "p5": 1934.1,
+     "p95": 2152.5
+    },
+    "net_profit": {
+     "mean": 107074.6,
+     "p5": 103372.9,
+     "p95": 110788.5
+    },
+    "messages": {
+     "mean": 2497.9,
+     "p5": 2417.6,
+     "p95": 2690.6
+    },
+    "opt_outs": {
+     "mean": 18.9,
+     "p5": 12.8,
+     "p95": 26.1
+    },
+    "churned": {
+     "mean": 22.2,
+     "p5": 15.9,
+     "p95": 28.0
+    },
+    "stockouts": {
+     "mean": 239.8,
+     "p5": 180.1,
+     "p95": 318.9
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 250937.6,
+     "p5": 233713.4,
+     "p95": 270302.3
+    },
+    "net_profit_vs_none": {
+     "mean": -55.5,
+     "p5": -1108.8,
+     "p95": 922.3
+    }
+   },
+   {
+    "strategy": "fixed_weekly",
+    "applicable": true,
+    "revenue": {
+     "mean": 729270.7,
+     "p5": 704131.0,
+     "p95": 749038.1
+    },
+    "gross_profit": {
+     "mean": 109390.6,
+     "p5": 105619.6,
+     "p95": 112355.7
+    },
+    "message_cost": {
+     "mean": 1982.6,
+     "p5": 1890.1,
+     "p95": 2081.3
+    },
+    "net_profit": {
+     "mean": 107408.0,
+     "p5": 103613.4,
+     "p95": 110364.2
+    },
+    "messages": {
+     "mean": 2478.2,
+     "p5": 2362.6,
+     "p95": 2601.7
+    },
+    "opt_outs": {
+     "mean": 17.3,
+     "p5": 11.8,
+     "p95": 27.0
+    },
+    "churned": {
+     "mean": 21.9,
+     "p5": 15.0,
+     "p95": 28.1
+    },
+    "stockouts": {
+     "mean": 243.7,
+     "p5": 185.8,
+     "p95": 319.8
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 251481.9,
+     "p5": 231071.6,
+     "p95": 267457.1
+    },
+    "net_profit_vs_none": {
+     "mean": 278.0,
+     "p5": -986.6,
+     "p95": 1491.9
+    }
+   },
+   {
+    "strategy": "history_cycle",
+    "applicable": true,
+    "revenue": {
+     "mean": 726177.3,
+     "p5": 698094.6,
+     "p95": 744764.9
+    },
+    "gross_profit": {
+     "mean": 108926.6,
+     "p5": 104714.2,
+     "p95": 111714.7
+    },
+    "message_cost": {
+     "mean": 1235.1,
+     "p5": 1194.0,
+     "p95": 1293.1
+    },
+    "net_profit": {
+     "mean": 107691.5,
+     "p5": 103436.9,
+     "p95": 110454.0
+    },
+    "messages": {
+     "mean": 1543.9,
+     "p5": 1492.5,
+     "p95": 1616.4
+    },
+    "opt_outs": {
+     "mean": 7.7,
+     "p5": 3.9,
+     "p95": 12.0
+    },
+    "churned": {
+     "mean": 16.2,
+     "p5": 10.8,
+     "p95": 22.3
+    },
+    "stockouts": {
+     "mean": 227.2,
+     "p5": 163.9,
+     "p95": 305.5
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 262285.3,
+     "p5": 239340.5,
+     "p95": 280249.7
+    },
+    "net_profit_vs_none": {
+     "mean": 561.4,
+     "p5": -425.5,
+     "p95": 1389.6
+    }
+   },
+   {
+    "strategy": "khatamind_v1",
+    "applicable": false,
+    "revenue": {
+     "mean": 702516.4,
+     "p5": 673393.7,
+     "p95": 722473.5
+    },
+    "gross_profit": {
+     "mean": 105377.5,
+     "p5": 101009.1,
+     "p95": 108371.0
+    },
+    "message_cost": {
+     "mean": 2832.2,
+     "p5": 2642.2,
+     "p95": 3069.5
+    },
+    "net_profit": {
+     "mean": 102545.3,
+     "p5": 98385.8,
+     "p95": 105537.5
+    },
+    "messages": {
+     "mean": 3540.2,
+     "p5": 3302.8,
+     "p95": 3836.9
+    },
+    "opt_outs": {
+     "mean": 85.2,
+     "p5": 70.0,
+     "p95": 101.2
+    },
+    "churned": {
+     "mean": 31.9,
+     "p5": 21.9,
+     "p95": 43.0
+    },
+    "stockouts": {
+     "mean": 175.6,
+     "p5": 121.8,
+     "p95": 241.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 257055.1,
+     "p5": 231573.1,
+     "p95": 275887.5
+    },
+    "net_profit_vs_none": {
+     "mean": -4584.8,
+     "p5": -6220.0,
+     "p95": -2926.9
+    }
+   },
+   {
+    "strategy": "khatamind",
+    "applicable": true,
+    "revenue": {
+     "mean": 714517.4,
+     "p5": 685416.6,
+     "p95": 740661.0
+    },
+    "gross_profit": {
+     "mean": 107177.6,
+     "p5": 102812.5,
+     "p95": 111099.1
+    },
+    "message_cost": {
+     "mean": 1272.3,
+     "p5": 1178.9,
+     "p95": 1364.4
+    },
+    "net_profit": {
+     "mean": 105905.3,
+     "p5": 101536.6,
+     "p95": 109808.7
+    },
+    "messages": {
+     "mean": 1590.3,
+     "p5": 1473.7,
+     "p95": 1705.5
+    },
+    "opt_outs": {
+     "mean": 10.2,
+     "p5": 5.0,
+     "p95": 15.1
+    },
+    "churned": {
+     "mean": 19.1,
+     "p5": 13.9,
+     "p95": 25.1
+    },
+    "stockouts": {
+     "mean": 199.2,
+     "p5": 141.8,
+     "p95": 284.4
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 266911.1,
+     "p5": 245302.1,
+     "p95": 282863.5
+    },
+    "net_profit_vs_none": {
+     "mean": -1224.7,
+     "p5": -1942.2,
+     "p95": -590.2
+    }
+   },
+   {
+    "strategy": "discount",
+    "applicable": false,
+    "revenue": {
+     "mean": 694955.2,
+     "p5": 674351.9,
+     "p95": 717613.2
+    },
+    "gross_profit": {
+     "mean": 38608.6,
+     "p5": 37464.0,
+     "p95": 39867.4
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 38608.6,
+     "p5": 37464.0,
+     "p95": 39867.4
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 501.8,
+     "p5": 407.8,
+     "p95": 628.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 234329.7,
+     "p5": 217023.0,
+     "p95": 247690.8
+    },
+    "net_profit_vs_none": {
+     "mean": -68521.5,
+     "p5": -71215.4,
+     "p95": -65412.4
+    }
+   }
+  ],
+  "best_by_net_profit": "history_cycle",
+  "label": "SIMULATION: synthetic customers; results depend on the assumptions shown."
+ },
+ {
+  "scenario": "Reminders barely help (uplift 0.05)",
+  "overrides": {
+   "uplift": 0.05
+  },
+  "conditions": {
+   "customers": 300,
+   "days": 90,
+   "reps": 20,
+   "consent_rate": 0.7,
+   "loyalty": 0.6,
+   "uplift": 0.05,
+   "fatigue_sensitivity": 1.0,
+   "margin": 0.15,
+   "msg_cost": 0.8,
+   "discount": 0.1,
+   "stock_level": 1.0,
+   "forecast_mae": 3.2,
+   "remind_min_cycle": 5.0,
+   "remind_gap": 7.0,
+   "seed": 7
+  },
+  "strategies": [
+   {
+    "strategy": "none",
+    "applicable": true,
+    "revenue": {
+     "mean": 733637.7,
+     "p5": 702076.8,
+     "p95": 760375.8
+    },
+    "gross_profit": {
+     "mean": 110045.6,
+     "p5": 105311.5,
+     "p95": 114056.4
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 110045.6,
+     "p5": 105311.5,
+     "p95": 114056.4
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 5.8,
+     "p5": 1.0,
+     "p95": 11.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 265581.0,
+     "p5": 243841.9,
+     "p95": 285910.6
+    },
+    "net_profit_vs_none": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    }
+   },
+   {
+    "strategy": "broadcast",
+    "applicable": false,
+    "revenue": {
+     "mean": 725518.6,
+     "p5": 696044.2,
+     "p95": 746026.4
+    },
+    "gross_profit": {
+     "mean": 108827.8,
+     "p5": 104406.6,
+     "p95": 111904.0
+    },
+    "message_cost": {
+     "mean": 1996.8,
+     "p5": 1934.1,
+     "p95": 2152.5
+    },
+    "net_profit": {
+     "mean": 106831.0,
+     "p5": 102256.3,
+     "p95": 109831.8
+    },
+    "messages": {
+     "mean": 2496.0,
+     "p5": 2417.6,
+     "p95": 2690.6
+    },
+    "opt_outs": {
+     "mean": 19.4,
+     "p5": 12.9,
+     "p95": 26.1
+    },
+    "churned": {
+     "mean": 22.2,
+     "p5": 15.9,
+     "p95": 28.0
+    },
+    "stockouts": {
+     "mean": 5.9,
+     "p5": 0.0,
+     "p95": 12.3
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 250901.0,
+     "p5": 228707.8,
+     "p95": 270147.0
+    },
+    "net_profit_vs_none": {
+     "mean": -3214.7,
+     "p5": -4572.3,
+     "p95": -2420.0
+    }
+   },
+   {
+    "strategy": "fixed_weekly",
+    "applicable": true,
+    "revenue": {
+     "mean": 728000.8,
+     "p5": 695790.8,
+     "p95": 746630.7
+    },
+    "gross_profit": {
+     "mean": 109200.1,
+     "p5": 104368.6,
+     "p95": 111994.6
+    },
+    "message_cost": {
+     "mean": 1982.3,
+     "p5": 1887.8,
+     "p95": 2081.0
+    },
+    "net_profit": {
+     "mean": 107217.8,
+     "p5": 102293.7,
+     "p95": 110026.8
+    },
+    "messages": {
+     "mean": 2477.8,
+     "p5": 2359.8,
+     "p95": 2601.2
+    },
+    "opt_outs": {
+     "mean": 17.4,
+     "p5": 11.8,
+     "p95": 24.2
+    },
+    "churned": {
+     "mean": 21.9,
+     "p5": 15.0,
+     "p95": 28.1
+    },
+    "stockouts": {
+     "mean": 5.7,
+     "p5": 0.0,
+     "p95": 11.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 250669.0,
+     "p5": 230320.7,
+     "p95": 268569.3
+    },
+    "net_profit_vs_none": {
+     "mean": -2827.8,
+     "p5": -4206.6,
+     "p95": -1916.3
+    }
+   },
+   {
+    "strategy": "history_cycle",
+    "applicable": true,
+    "revenue": {
+     "mean": 730754.4,
+     "p5": 702407.4,
+     "p95": 750963.1
+    },
+    "gross_profit": {
+     "mean": 109613.2,
+     "p5": 105361.1,
+     "p95": 112644.5
+    },
+    "message_cost": {
+     "mean": 1235.0,
+     "p5": 1194.0,
+     "p95": 1293.1
+    },
+    "net_profit": {
+     "mean": 108378.2,
+     "p5": 104037.6,
+     "p95": 111445.5
+    },
+    "messages": {
+     "mean": 1543.8,
+     "p5": 1492.5,
+     "p95": 1616.4
+    },
+    "opt_outs": {
+     "mean": 7.7,
+     "p5": 4.9,
+     "p95": 12.0
+    },
+    "churned": {
+     "mean": 16.2,
+     "p5": 10.8,
+     "p95": 21.4
+    },
+    "stockouts": {
+     "mean": 5.7,
+     "p5": 0.0,
+     "p95": 12.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 256279.5,
+     "p5": 235171.9,
+     "p95": 277193.4
+    },
+    "net_profit_vs_none": {
+     "mean": -1667.5,
+     "p5": -2499.2,
+     "p95": -959.7
+    }
+   },
+   {
+    "strategy": "khatamind_v1",
+    "applicable": false,
+    "revenue": {
+     "mean": 708350.8,
+     "p5": 674640.2,
+     "p95": 732795.9
+    },
+    "gross_profit": {
+     "mean": 106252.6,
+     "p5": 101196.0,
+     "p95": 109919.4
+    },
+    "message_cost": {
+     "mean": 2832.5,
+     "p5": 2615.7,
+     "p95": 3027.5
+    },
+    "net_profit": {
+     "mean": 103420.1,
+     "p5": 98628.5,
+     "p95": 107221.0
+    },
+    "messages": {
+     "mean": 3540.6,
+     "p5": 3269.7,
+     "p95": 3784.3
+    },
+    "opt_outs": {
+     "mean": 82.7,
+     "p5": 68.9,
+     "p95": 94.7
+    },
+    "churned": {
+     "mean": 31.9,
+     "p5": 22.9,
+     "p95": 42.0
+    },
+    "stockouts": {
+     "mean": 4.9,
+     "p5": 0.0,
+     "p95": 11.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 250234.9,
+     "p5": 225701.4,
+     "p95": 269153.2
+    },
+    "net_profit_vs_none": {
+     "mean": -6625.5,
+     "p5": -8096.6,
+     "p95": -4857.9
+    }
+   },
+   {
+    "strategy": "khatamind",
+    "applicable": true,
+    "revenue": {
+     "mean": 724735.3,
+     "p5": 691307.9,
+     "p95": 751032.0
+    },
+    "gross_profit": {
+     "mean": 108710.3,
+     "p5": 103696.2,
+     "p95": 112654.8
+    },
+    "message_cost": {
+     "mean": 1279.7,
+     "p5": 1201.4,
+     "p95": 1368.6
+    },
+    "net_profit": {
+     "mean": 107430.6,
+     "p5": 102333.0,
+     "p95": 111345.2
+    },
+    "messages": {
+     "mean": 1599.6,
+     "p5": 1501.8,
+     "p95": 1710.8
+    },
+    "opt_outs": {
+     "mean": 10.1,
+     "p5": 5.9,
+     "p95": 16.1
+    },
+    "churned": {
+     "mean": 19.2,
+     "p5": 13.9,
+     "p95": 24.2
+    },
+    "stockouts": {
+     "mean": 5.5,
+     "p5": 0.0,
+     "p95": 11.2
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 256995.4,
+     "p5": 235418.4,
+     "p95": 274546.8
+    },
+    "net_profit_vs_none": {
+     "mean": -2615.0,
+     "p5": -3459.3,
+     "p95": -1910.6
+    }
+   },
+   {
+    "strategy": "discount",
+    "applicable": false,
+    "revenue": {
+     "mean": 736480.0,
+     "p5": 710595.9,
+     "p95": 762683.0
+    },
+    "gross_profit": {
+     "mean": 40915.6,
+     "p5": 39477.6,
+     "p95": 42371.3
+    },
+    "message_cost": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "net_profit": {
+     "mean": 40915.6,
+     "p5": 39477.6,
+     "p95": 42371.3
+    },
+    "messages": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "opt_outs": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "churned": {
+     "mean": 7.7,
+     "p5": 4.0,
+     "p95": 11.2
+    },
+    "stockouts": {
+     "mean": 14.8,
+     "p5": 6.0,
+     "p95": 25.1
+    },
+    "sales_lost_to_other_shops": {
+     "mean": 191365.0,
+     "p5": 171031.9,
+     "p95": 208694.1
+    },
+    "net_profit_vs_none": {
+     "mean": -69130.1,
+     "p5": -71685.1,
+     "p95": -65850.4
+    }
+   }
+  ],
+  "best_by_net_profit": "none",
+  "label": "SIMULATION: synthetic customers; results depend on the assumptions shown."
+ }
+]

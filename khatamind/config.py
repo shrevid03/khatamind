@@ -73,6 +73,9 @@ class Settings:
     pay_reminder_after_h: float = field(default_factory=lambda: _f("PAY_REMINDER_AFTER_H", 24))
     escalation_sla_min: float = field(default_factory=lambda: _f("ESCALATION_SLA_MIN", 30))
     voice_after_h: float = field(default_factory=lambda: _f("VOICE_AFTER_H", 48))
+    # reorder reminders: only for staples people can forget, at most one per gap (see khatamind/twin.py, v1 vs v2)
+    remind_min_cycle_days: float = field(default_factory=lambda: _f("REMIND_MIN_CYCLE_DAYS", 5))
+    remind_gap_days: float = field(default_factory=lambda: _f("REMIND_GAP_DAYS", 7))
     db_path: str = _s("DB_PATH", "khatamind.db")
 
     def secs(self, hours: float = 0, minutes: float = 0, days: float = 0) -> float:

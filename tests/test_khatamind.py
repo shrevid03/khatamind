@@ -11,7 +11,6 @@ from khatamind.kipps import MockKipps, parse_conversation
 from khatamind.lang import detect_language
 from khatamind.payments import sign
 from khatamind.seed import seed
-from khatamind.twin import compare
 
 RAMESH, SUNITA, LAKSHMI, KAMLA, IRFAN = "+919810000101", "+919810000102", "+919810000103", "+919810000107", "+919810000105"
 
@@ -222,10 +221,57 @@ def test_read_khata_text_parser():
     assert page.rows[0].entry_type == "payment" and page.rows[0].confidence == 0.7
 
 
-def test_digital_twin_agent_beats_broadcast():
-    rows = {r["strategy"]: r for r in compare(n=120, days=60, seed=3)}
-    assert rows["context_aware_agent"]["revenue"] > rows["generic_broadcast"]["revenue"]
-    assert rows["context_aware_agent"]["opt_outs"] < rows["generic_broadcast"]["opt_outs"]
+# --------------------------------------------------------------------------- DIGITAL TWIN LAB (properties, not winners)
+def _lab(**kw):
+    from khatamind.twin import Conditions, run_lab
+    return run_lab(Conditions(customers=80, days=40, reps=4, **kw))
+
+
+def test_twin_is_deterministic_and_paired():
+    a, b = _lab(seed=11), _lab(seed=11)
+    assert a == b
+    rows = {r["strategy"]: r for r in a["strategies"]}
+    assert rows["none"]["messages"]["mean"] == 0 and rows["none"]["net_profit_vs_none"]["mean"] == 0
+    for r in a["strategies"]:
+        for k in ("net_profit", "revenue", "messages"):
+            assert r[k]["p5"] <= r[k]["mean"] <= r[k]["p95"]
+    assert "SIMULATION" in a["label"]
+
+
+def test_twin_never_messages_without_consent():
+    rows = {r["strategy"]: r for r in _lab(consent_rate=0.0)["strategies"]}
+    assert all(r["messages"]["mean"] == 0 and r["opt_outs"]["mean"] == 0 for r in rows.values())
+    # with nobody reachable, every message-based strategy equals doing nothing
+    assert rows["khatamind"]["net_profit"] == rows["none"]["net_profit"] == rows["broadcast"]["net_profit"]
+
+
+def test_twin_ranking_depends_on_assumptions_not_hardcoded():
+    """The simulator must be able to say our strategy loses: with no uplift from reminders, no reminders wins."""
+    lab = _lab(uplift=0.0, msg_cost=2.0)
+    assert lab["best_by_net_profit"] == "none"
+    rows = {r["strategy"]: r for r in lab["strategies"]}
+    assert rows["khatamind"]["net_profit_vs_none"]["mean"] < 0
+
+
+def test_strategy_change_needs_owner_approval(km):
+    from khatamind.twin import Conditions
+    assert km.outreach_strategy() == "khatamind"
+    with pytest.raises(ValueError):
+        km.propose_strategy("broadcast", {}, {})              # not something the app can apply
+    eid = km.propose_strategy("history_cycle", vars(Conditions()), {"net_vs_none": 1000, "p5": -200, "p95": 2100})
+    assert km.outreach_strategy() == "khatamind"            # nothing changes before approval
+    assert "strategy_change" in km.kipps.sent[-1]["text"]
+    assert "approved" in km.handle_owner_message(f"approve {eid}")["reply"]
+    assert km.outreach_strategy() == "history_cycle"
+    eid2 = km.propose_strategy("none", {}, {})
+    km.resolve_escalation(eid2, approve=False)
+    assert km.outreach_strategy() == "history_cycle"
+
+
+def test_none_strategy_schedules_no_reminders(km):
+    km.db.set_setting("outreach_strategy", "none")
+    km._schedule_reorder(RAMESH)
+    assert not km.db.one("SELECT 1 x FROM jobs WHERE phone=? AND kind='reorder_nudge' AND status='pending'", (RAMESH,))
 
 
 # --------------------------------------------------------------------------- v2 flows
@@ -358,3 +404,20 @@ def test_forecasts_time_reorder_reminders(km, monkeypatch):
     job = km.db.one("SELECT * FROM jobs WHERE phone=? AND kind='reorder_nudge' AND status='pending'", (IRFAN,))
     assert job and json.loads(job["payload"])["items"]
     assert "Kal tak" in km.handle_owner_message("kaun reorder karega?")["reply"]
+
+
+def test_twin_api_and_apply_flow():
+    from fastapi.testclient import TestClient
+    from khatamind import main
+    with TestClient(main.app) as c:
+        lab = c.post("/api/twin", json={"customers": 60, "days": 30, "reps": 3, "fatigue_sensitivity": 2}).json()
+        assert lab["conditions"]["fatigue_sensitivity"] == 2 and len(lab["strategies"]) >= 6
+        big = c.post("/api/twin", json={"customers": 5000, "days": 9999, "reps": 999}).json()["conditions"]
+        assert big["customers"] <= 1000 and big["days"] <= 365 and big["customers"] * big["days"] * big["reps"] <= 1_200_000 * 1.2
+        assert c.post("/owner/twin/apply", json={"strategy": "broadcast"}).status_code == 400
+        r = c.post("/owner/twin/apply", json={"strategy": "none", "conditions": {"customers": 40, "days": 20, "reps": 3}}).json()
+        assert r["status"] == "awaiting owner approval"
+        st = c.get("/api/twin/strategy").json()
+        assert st["current"] != "none" and r["escalation_id"] in [p["id"] for p in st["pending"]]
+        c.post(f"/owner/escalations/{r['escalation_id']}/approve")
+        assert c.get("/api/twin/strategy").json()["current"] == "none"

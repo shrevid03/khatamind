@@ -49,7 +49,17 @@ const $ = (h) => { const d=document.createElement('div'); d.innerHTML=h; return 
 const rs = (x) => "₹" + Math.round(x||0).toLocaleString("en-IN");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ago = (ts) => { const s=(Date.now()/1000-ts); return s<60?Math.round(s)+"s":s<3600?Math.round(s/60)+"m":Math.round(s/3600)+"h" };
-async function api(path, opts) { const r = await fetch(path, opts); return r.json() }
+// Owner actions need the server's TOOLS_API_TOKEN when one is set. It is typed by the owner, kept in this tab only.
+function authHeaders() { const t = sessionStorage.getItem("km_token"); return t ? {Authorization: "Bearer " + t} : {} }
+async function api(path, opts) {
+  opts = opts || {}; opts.headers = {...(opts.headers||{}), ...authHeaders()};
+  let r = await fetch(path, opts);
+  if (r.status === 401) {
+    const t = prompt("Owner token (TOOLS_API_TOKEN) for this server:");
+    if (t) { sessionStorage.setItem("km_token", t); opts.headers = {...opts.headers, ...authHeaders()}; r = await fetch(path, opts) }
+  }
+  return r.json()
+}
 const post = (p, body) => api(p, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body||{})});
 
 function nav() {
@@ -149,7 +159,7 @@ const views = {
       <pre id="out" style="margin-top:10px"></pre></div><div class="card"><h3>Recent uploads</h3><table><tr><th>When</th><th>Engine</th><th>Rows</th><th>Held for owner</th></tr>
       ${S.khata_uploads.map(u=>`<tr><td>${ago(u.ts)} ago</td><td>${u.engine}</td><td>${u.rows}</td><td>${u.low_conf}</td></tr>`).join("")}</table></div></div>`);
     const up = async (blob, name) => { const fd = new FormData(); fd.append("file", blob, name);
-      const r = await fetch("/owner/khata", {method:"POST", body: fd}); const j = await r.json();
+      const j = await api("/owner/khata", {method:"POST", body: fd});
       v.querySelector("#out").textContent = j.owner_message || JSON.stringify(j, null, 2); await load() };
     v.querySelector("#up").onclick = () => { const f = v.querySelector("#f").files[0]; if (f) up(f, f.name) };
     v.querySelector("#sample").onclick = () => up(new Blob([`Ramesh Gupta | 14/12 | atta, doodh | 450 | udhaar

@@ -27,7 +27,7 @@ from .kipps import make_client, normalize_phone
 from .payments import SIGNATURE_HEADER
 from .ml import replenish
 from .seed import seed
-from .twin import compare
+from .twin import APPLICABLE, Conditions, run_lab
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("khatamind")
@@ -360,9 +360,48 @@ def recs_map():
     return km.recs.item_map() if km.recs else {"model": None, "items": [], "edges": []}
 
 
-@app.get("/api/sim")
-def sim(n: int = 200, days: int = 90, seed: int = 42):
-    return compare(min(n, 2000), min(days, 365), seed)
+TWIN_BUDGET = 1_200_000   # customers × days × reps per request (keeps one run to a few seconds)
+
+
+def _twin_conditions(body: dict) -> Conditions:
+    known = {k: v for k, v in (body or {}).items() if k in Conditions.__dataclass_fields__}
+    c = Conditions(**known).clamp()
+    c.reps = max(3, min(c.reps, TWIN_BUDGET // (c.customers * c.days)))
+    return c
+
+
+@app.post("/api/twin")
+def twin_lab(body: dict | None = None):
+    """Digital Twin Lab (SIMULATION): compare reminder strategies under the given merchant conditions."""
+    lab = run_lab(_twin_conditions(body or {}))
+    lab["current_strategy"] = km.outreach_strategy()
+    return lab
+
+
+@app.get("/api/twin/strategy")
+def twin_strategy():
+    pending = km.db.q("SELECT id, summary, payload, created_at FROM escalations WHERE kind='strategy_change' AND status='open'")
+    return {"current": km.outreach_strategy(), "applicable": sorted(APPLICABLE),
+            "pending": [{"id": p["id"], "summary": p["summary"], "strategy": json.loads(p["payload"])["strategy"]} for p in pending]}
+
+
+class TwinApply(BaseModel):
+    strategy: str
+    conditions: dict = {}
+
+
+@app.post("/owner/twin/apply", dependencies=[Depends(require_token)])
+def twin_apply(req: TwinApply):
+    """Ask for approval to use a strategy. The evidence is recomputed here, never taken from the client."""
+    if req.strategy not in APPLICABLE:
+        raise HTTPException(400, f"only {sorted(APPLICABLE)} can be applied")
+    c = _twin_conditions(req.conditions)
+    lab = run_lab(c, ["none", req.strategy])
+    row = next(r for r in lab["strategies"] if r["strategy"] == req.strategy)
+    d = row["net_profit_vs_none"]
+    eid = km.propose_strategy(req.strategy, lab["conditions"], {"net_vs_none": d["mean"], "p5": d["p5"], "p95": d["p95"],
+                                                                "label": lab["label"]})
+    return {"escalation_id": eid, "status": "awaiting owner approval", "evidence": d}
 
 
 @app.get("/", response_class=HTMLResponse)

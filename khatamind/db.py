@@ -60,6 +60,9 @@ CREATE TABLE IF NOT EXISTS traces (
   id TEXT PRIMARY KEY, phone TEXT, ts REAL, channel TEXT, input TEXT, intent TEXT, engine TEXT,
   reply TEXT, total_ms REAL, steps TEXT
 );
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY, value TEXT, updated_at REAL, updated_by TEXT
+);
 CREATE TABLE IF NOT EXISTS khata_uploads (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, engine TEXT, rows INTEGER, low_conf INTEGER,
   raw TEXT
@@ -200,6 +203,15 @@ class DB:
     def incr(self, name: str, by: float = 1) -> None:
         self.x("INSERT INTO metrics(name, value) VALUES (?,?) ON CONFLICT(name) DO UPDATE SET value=value+?",
                (name, by, by))
+
+    def setting(self, key: str, default: str | None = None) -> str | None:
+        r = self.one("SELECT value FROM settings WHERE key=?", (key,))
+        return r["value"] if r else default
+
+    def set_setting(self, key: str, value: str, by: str = "owner") -> None:
+        self.x("INSERT INTO settings(key, value, updated_at, updated_by) VALUES (?,?,?,?) ON CONFLICT(key) DO "
+               "UPDATE SET value=excluded.value, updated_at=excluded.updated_at, updated_by=excluded.updated_by",
+               (key, value, time.time(), by))
 
     def metrics(self) -> dict:
         return {r["name"]: r["value"] for r in self.q("SELECT * FROM metrics")}
