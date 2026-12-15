@@ -10,11 +10,11 @@ from .db import DB
 
 # sku, name, hindi, unit, price, stock, category, aliases
 CATALOGUE = [
-    ("ATTA5", "Aashirvaad Atta 5kg", "आटा 5 किलो", "pack", 285, 18, "staples", ["atta", "aata", "आटा", "gehu", "maavu", "மாவு"]),
-    ("RICE5", "Basmati Rice 5kg", "चावल 5 किलो", "pack", 520, 10, "staples", ["rice", "chawal", "चावल", "arisi", "அரிசி", "tandul"]),
-    ("DAL1", "Toor Dal 1kg", "तूर दाल 1 किलो", "kg", 165, 25, "staples", ["dal", "daal", "toor", "arhar", "दाल", "paruppu", "பருப்பு"]),
-    ("SUGAR1", "Sugar 1kg", "चीनी 1 किलो", "kg", 46, 40, "staples", ["sugar", "chini", "cheeni", "चीनी", "shakkar", "sakkarai", "சர்க்கரை", "sakhar"]),
-    ("SALT1", "Tata Salt 1kg", "नमक", "pack", 28, 50, "staples", ["salt", "namak", "नमक", "uppu", "உப்பு", "meeth"]),
+    ("ATTA5", "Aashirvaad Atta 5kg", "आटा 5 किलो", "pack", 285, 18, "staples", ["atta", "aata", "आटा", "gehu", "maavu", "மாவு", "पीठ"]),
+    ("RICE5", "Basmati Rice 5kg", "चावल 5 किलो", "pack", 520, 10, "staples", ["rice", "chawal", "चावल", "arisi", "அரிசி", "tandul", "तांदूळ"]),
+    ("DAL1", "Toor Dal 1kg", "तूर दाल 1 किलो", "kg", 165, 25, "staples", ["dal", "daal", "toor", "arhar", "दाल", "paruppu", "பருப்பு", "डाळ"]),
+    ("SUGAR1", "Sugar 1kg", "चीनी 1 किलो", "kg", 46, 40, "staples", ["sugar", "chini", "cheeni", "चीनी", "shakkar", "sakkarai", "சர்க்கரை", "sakhar", "साखर"]),
+    ("SALT1", "Tata Salt 1kg", "नमक", "pack", 28, 50, "staples", ["salt", "namak", "नमक", "uppu", "உப்பு", "meeth", "मीठ"]),
     ("OIL1", "Fortune Sunflower Oil 1L", "तेल 1 लीटर", "bottle", 155, 30, "staples", ["oil", "tel", "तेल", "ennai", "எண்ணெய்", "sunflower"]),
     ("MUSTARD1", "Mustard Oil 1L", "सरसों तेल", "bottle", 175, 12, "staples", ["sarson", "mustard", "सरसों"]),
     ("MILK", "Amul Taaza Milk 500ml", "दूध", "packet", 28, 60, "dairy", ["milk", "doodh", "dudh", "दूध", "paal", "பால்"]),
@@ -26,7 +26,7 @@ CATALOGUE = [
     ("MAGGI", "Maggi Noodles", "मैगी", "pack", 14, 80, "snacks", ["maggi", "noodles", "मैगी"]),
     ("PARLEG", "Parle-G Biscuit", "पारले जी", "pack", 10, 100, "snacks", ["parle", "parle-g", "biscuit", "biskut", "बिस्कुट"]),
     ("CHIPS", "Lays Chips", "चिप्स", "pack", 20, 50, "snacks", ["chips", "lays", "चिप्स"]),
-    ("TEA250", "Tata Tea Gold 250g", "चाय पत्ती", "pack", 145, 20, "beverages", ["tea", "chai", "chai patti", "चाय", "theyilai", "தேயிலை"]),
+    ("TEA250", "Tata Tea Gold 250g", "चाय पत्ती", "pack", 145, 20, "beverages", ["tea", "chai", "chai patti", "चाय", "theyilai", "தேயிலை", "चहा"]),
     ("COFFEE", "Bru Coffee 100g", "कॉफी", "jar", 175, 10, "beverages", ["coffee", "bru", "kaapi", "காபி"]),
     ("SOAP", "Lifebuoy Soap", "साबुन", "bar", 38, 40, "personal", ["soap", "sabun", "साबुन", "sopu", "சோப்பு"]),
     ("SHAMPOO", "Clinic Plus Sachet (10)", "शैम्पू", "strip", 20, 30, "personal", ["shampoo", "शैम्पू"]),
@@ -34,8 +34,8 @@ CATALOGUE = [
     ("SURF1", "Surf Excel 1kg", "सर्फ", "pack", 135, 20, "home", ["surf", "detergent", "washing powder", "सर्फ"]),
     ("VIM", "Vim Bar", "विम", "bar", 25, 30, "home", ["vim", "bartan sabun"]),
     ("AGARBATTI", "Agarbatti", "अगरबत्ती", "pack", 30, 25, "pooja", ["agarbatti", "अगरबत्ती", "incense", "oodhubathi"]),
-    ("ONION1", "Onion 1kg", "प्याज", "kg", 40, 50, "vegetables", ["onion", "pyaz", "pyaaz", "प्याज", "vengayam", "வெங்காயம்", "kanda"]),
-    ("POTATO1", "Potato 1kg", "आलू", "kg", 30, 50, "vegetables", ["potato", "aloo", "alu", "आलू", "urulai", "batata"]),
+    ("ONION1", "Onion 1kg", "प्याज", "kg", 40, 50, "vegetables", ["onion", "pyaz", "pyaaz", "प्याज", "vengayam", "வெங்காயம்", "kanda", "कांदा"]),
+    ("POTATO1", "Potato 1kg", "आलू", "kg", 30, 50, "vegetables", ["potato", "aloo", "alu", "आलू", "urulai", "batata", "बटाटा"]),
     ("TOMATO1", "Tomato 1kg", "टमाटर", "kg", 35, 30, "vegetables", ["tomato", "tamatar", "टमाटर", "thakkali", "தக்காளி"]),
     ("SONA5", "Sona Masoori Rice 5kg", "सोना मसूरी चावल 5 किलो", "pack", 340, 14, "staples", ["sona masoori", "sona rice", "ponni"]),
     ("ATTALOOSE", "Chakki Atta 5kg (loose)", "चक्की आटा 5 किलो", "pack", 230, 20, "staples", ["chakki atta", "loose atta", "khula atta"]),
@@ -44,7 +44,7 @@ CATALOGUE = [
     ("SUJI", "Suji / Rava 500g", "सूजी", "pack", 42, 18, "staples", ["suji", "sooji", "rava", "सूजी", "ravai", "ரவை"]),
     ("POHA1", "Poha 500g", "पोहा", "pack", 38, 0, "staples", ["poha", "पोहा", "aval"]),  # out of stock on purpose
     ("BESAN", "Besan 500g", "बेसन", "pack", 60, 12, "staples", ["besan", "बेसन", "kadalai maavu"]),
-    ("GHEE", "Amul Ghee 500ml", "घी", "jar", 330, 8, "dairy", ["ghee", "घी", "nei", "நெய்", "tup"]),
+    ("GHEE", "Amul Ghee 500ml", "घी", "jar", 330, 8, "dairy", ["ghee", "घी", "nei", "நெய்", "tup", "तूप"]),
 ]
 
 # Products a customer would accept in place of each other (used for substitutions).

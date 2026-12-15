@@ -84,18 +84,20 @@ DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789"
 WORDCH = r"a-zऀ-ॿ஀-௿"
 
 KW = {
-    "consent_off": [r"^\s*stop\s*$", r"reminder band", r"no more reminders", r"unsubscribe", r"रिमाइंडर बंद"],
+    "consent_off": [r"^\s*stop\s*$", r"reminder band", r"no more reminders", r"unsubscribe", r"रिमाइंडर बंद",
+                    r"(don'?t|do not|never)\s+(send|message|remind)", r"(messages?|reminders?|msgs?)\s+band",
+                    r"band\s+karo\s+(messages?|reminders?|msgs?)"],
     "consent_on": [r"remind", r"yaad dila", r"याद दिला", r"start reminders", r"நினைவூட்டு", r"आठवण"],
     "dispute": [r"galat", r"\bwrong\b", r"गलत", r"ग़लत", r"चूक", r"தவறு", r"maine nahi liya", r"dispute",
-                r"not mine", r"zyada likha"],
+                r"not mine", r"zyada likha", r"தப்பு", r"தப்பா"],
     "human": [r"owner se baat", r"baat karni", r"baat karao", r"call me", r"talk to (the )?owner", r"दुकानदार से",
-              r"\bhuman\b", r"insaan"],
+              r"\bhuman\b", r"insaan", r"मालिक", r"बात करा"],
     "pay_upi": [r"\bupi\b", r"\bpay\b", r"payment", r"pay karna", r"भुगतान", r"link bhejo", r"gpay", r"phonepe", r"paytm"],
-    "statement": [r"khata", r"statement", r"hisaab", r"hisab", r"हिसाब", r"खाता", r"கணக்கு", r"खाते", r"passbook"],
+    "statement": [r"khata", r"statement", r"hisaab", r"hisab", r"हिसाब", r"खाता", r"கணக்கு", r"खाते", r"passbook", r"\bentries\b"],
     "balance": [r"balance", r"baaki", r"\bbaki\b", r"kitna dena", r"udhaar kitna", r"बकाया", r"बाकी", r"நிலுவை",
-                r"उधारी", r"\bdue\b"],
+                r"उधारी", r"\bdue\b", r"\bowe\b", r"கடன்"],
     "confirm_khata": [r"udhaa?r", r"उधार", r"khate (me|mein)", r"likh (do|lo|dijiye)", r"\bcredit\b", r"கணக்கில்",
-                      r"\bkhata\b", r"कणக்கு", r"கணக்கு"],
+                      r"\bkhata\b", r"कणக்கு", r"கணக்கு", r"கடன்", r"on (my )?account", r"put it on"],
     "yes": [r"^\s*(haan|han|ha|yes|ok|okay|theek|thik|हाँ|हां|हो|ஆம்|சரி|ji|confirm|bhej do|send)\b"],
     "no": [r"^\s*(nahi|nahin|no|नहीं|नाही|இல்லை)\b"],
     "cancel": [r"cancel", r"रद्द", r"mat bhejo", r"ரத்து"],
@@ -107,26 +109,54 @@ def _match(key: str, text: str) -> bool:
     return any(re.search(p, text, re.I) for p in KW[key])
 
 
+QTY = r"(\d+(?:\.\d+)?)"
+UNIT = r"(?:\s*(?:kg|kilo|किलो|g|gm|gram|l|ltr|litre|liter|packet|packets|pkt|pack|packs|piece|pcs|bottle|dozen|tray|பாக்கெட்|पैकेट))?"
+
+
+def _qty_in(seg: str, last: bool) -> float | None:
+    nums = list(re.finditer(QTY, seg))
+    if nums:
+        return float(nums[-1 if last else 0].group(1))
+    hits = [(m.start(), v) for w, v in NUM_WORDS.items()
+            for m in re.finditer(rf"(?<![{WORDCH}]){re.escape(w)}(?![{WORDCH}])", seg)]
+    if hits:
+        return sorted(hits)[-1 if last else 0][1]
+    return None
+
+
 def parse_items(text: str, products: list[dict]) -> list[OrderItem]:
+    """Find every catalogue alias in the message and attach the quantity written next to it.
+
+    Handles "2 doodh, ek atta", "5 maggi 2 chips" (no separators) and "aloo 2 kg pyaz 1 kg" (quantity after the
+    item). The writing style is decided once per message from the first item, so quantities are not stolen
+    from a neighbouring item."""
     t = text.lower().translate(DEVANAGARI_DIGITS)
     alias_map = sorted(((a.lower(), p["sku"]) for p in products for a in [p["sku"], *p["aliases"]]),
                        key=lambda x: -len(x[0]))
-    chunks = re.split(r",|\n|\band\b|\baur\b|और|மற்றும்|\+|;", t)
+    taken = [False] * len(t)
+    hits = []
+    for alias, sku in alias_map:
+        for m in re.finditer(rf"(?<![{WORDCH}]){re.escape(alias)}(?![a-z])", t):
+            if not any(taken[m.start():m.end()]):
+                hits.append((m.start(), m.end(), sku))
+                for i in range(m.start(), m.end()):
+                    taken[i] = True
+    if not hits:
+        return []
+    hits.sort()
+    bounds = [0] + [h[1] for h in hits]
+    starts = [h[0] for h in hits] + [len(t)]
+    before = [t[bounds[i]:hits[i][0]] for i in range(len(hits))]
+    after = [t[hits[i][1]:starts[i + 1]] for i in range(len(hits))]
+    qty_after_style = _qty_in(before[0], last=True) is None and \
+        re.match(rf"^\s*(?:{QTY}|{'|'.join(map(re.escape, NUM_WORDS))}){UNIT}", after[0]) is not None
     found: dict[str, float] = {}
-    for ch in chunks:
-        ch = ch.strip()
-        if not ch:
-            continue
-        for alias, sku in alias_map:
-            if re.search(rf"(?<![{WORDCH}]){re.escape(alias)}(?![a-z])", ch):
-                m = re.search(r"(\d+(?:\.\d+)?)", ch)
-                if m:
-                    qty = float(m.group(1))
-                else:
-                    qty = next((v for w, v in NUM_WORDS.items()
-                                if re.search(rf"(?<![{WORDCH}]){re.escape(w)}(?![{WORDCH}])", ch)), 1)
-                found[sku] = found.get(sku, 0) + qty
-                break
+    for i, (_, _, sku) in enumerate(hits):
+        q = _qty_in(after[i], last=False) if qty_after_style else _qty_in(before[i], last=True)
+        if q is None:   # fall back to the other side, e.g. "ghee 1" or "bread" with no number
+            m = re.match(rf"^\s*{QTY}", after[i])
+            q = float(m.group(1)) if m and not qty_after_style else (q or 1)
+        found[sku] = found.get(sku, 0) + q
     return [OrderItem(sku=s, qty=q) for s, q in found.items()]
 
 

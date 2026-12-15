@@ -11,7 +11,7 @@ SUPPORTED = ("hi", "hinglish", "en", "ta", "mr")
 
 HINGLISH_WORDS = {"hai", "kya", "kitna", "kitne", "chahiye", "nahi", "haan", "bhai", "ji", "mujhe", "mera",
                   "meri", "karo", "kar", "lena", "abhi", "bhejo", "dena", "do", "aur", "wala", "paise", "kal"}
-MARATHI_HINTS = {"आहे", "माझा", "माझी", "किती", "पाहिजे", "द्या", "करा", "नाही", "हवे", "हवं"}
+MARATHI_HINTS = {"आहे", "माझा", "माझी", "किती", "पाहिजे", "द्या", "करा", "नाही", "हवे", "हवं", "पाठवा", "आणि", "माझे", "तुमची"}
 
 
 ENGLISH_WORDS = {"the", "my", "is", "what", "please", "i", "want", "how", "much", "send", "need", "can", "you",

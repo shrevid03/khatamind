@@ -1,6 +1,6 @@
 # KhataMind: project status (honest audit)
 
-Last updated: 16 Dec 2026. This file is kept deliberately blunt so a judge can see exactly what is
+Last updated: 16 Dec 2026 (after reading the official Kipps docs). This file is kept deliberately blunt so a judge can see exactly what is
 real, what is trained, what is synthetic and what is mocked. Every row names its evidence.
 
 ## Labels
@@ -18,21 +18,30 @@ real, what is trained, what is synthetic and what is mocked. Every row names its
 
 ## Integrations
 
+How Kipps rows are verified: `tests/test_kipps_contract.py` runs the real `KippsClient` HTTP code against a strict
+fake that only serves paths in Kipps' published OpenAPI schema and rejects malformed bodies (12 tests). That makes
+a row **IMPLEMENTED, UNVERIFIED** at best. A row becomes **REAL + VERIFIED** only when
+`scripts/kipps_check.py` records a live PASS in `docs/kipps-verification.json`. So far the only live evidence is
+that `GET https://backend.kipps.ai/test/` exists and answers 401 without a key.
+
 | Capability | Status | Evidence / what is missing |
 |---|---|---|
-| Kipps Contacts: create/update contact, tags, 11 custom fields | IMPLEMENTED, UNVERIFIED | `khatamind/kipps.py` uses only endpoints in Kipps' published OpenAPI schema (`/api/v1/contacts/contacts/`, `/custom-fields/`, `/tags/`). Live run **BLOCKED** on a Kipps API key. `scripts/kipps_check.py` will verify it in one command once the key is set. |
-| Kipps missed call → contact (`/contacts/from-call/`) | IMPLEMENTED, UNVERIFIED | Same as above. |
-| Kipps WhatsApp template send (`/integrations/external/whatsapp/send-template/`) | IMPLEMENTED, UNVERIFIED | Needs agent UUID + approved templates. Template names are configurable in `.env`. |
-| Kipps WhatsApp agent calling our tools (`/kipps/tools/*`) | IMPLEMENTED, UNVERIFIED | Endpoints exist and are tested locally. How the Kipps dashboard wires a custom tool is not yet confirmed; `docs/kipps-setup.md` marks those UI steps as unverified. |
-| Kipps voice fallback (`/campaign/webhook/{uuid}/inbound/`) | IMPLEMENTED, UNVERIFIED | Triggered when a missed-call customer never replies. Needs a voice campaign UUID. |
-| In-memory Kipps client for tests/demo | MOCKED | `MockKipps` in `kipps.py`. The dashboard header says "Kipps: mock" whenever it is in use. |
-| Claude for intent, khata photo reading, owner questions | IMPLEMENTED, UNVERIFIED | `khatamind/brain.py`, `claude-opus-5-5` with structured JSON output and server-side refusal fallback. Runs only when `ANTHROPIC_API_KEY` is set; otherwise the deterministic rule engine answers and the trace says `engine: rules`. |
-| Rule-based language/intent engine (hi, Hinglish, en, ta, mr) | REAL + VERIFIED | 37 unit tests; evaluation suite (below) measures it. |
+| Auth `Authorization: Api-Key <key>` + `GET /test/` | IMPLEMENTED, UNVERIFIED | Format from docs.kipps.ai/developer-api. **BLOCKED** on the API key. |
+| Contacts: create / search / update, 11 custom fields, 13 tags | IMPLEMENTED, UNVERIFIED | Contract-tested. Open question: `custom_fields` keyed by name or id (`KIPPS_CUSTOM_FIELD_KEY`, checker detects it). |
+| Consent audience for festival offers via `POST /contacts/contacts/filter/` | IMPLEMENTED, UNVERIFIED | Kipps filters `reminder_consent = true` server-side; Guardian still checks each person. Falls back to local consent if Kipps is down. |
+| Owner handoff: `needs-owner` tag + owner as contact assignee | IMPLEMENTED, UNVERIFIED | Plus the native **Assign to Human Agent** function in the agent (dashboard config, Step 5 of the setup guide). |
+| Missed call → contact (`/contacts/from-call/`) and welcome template | IMPLEMENTED, UNVERIFIED | |
+| WhatsApp templates via `send-template` (6 `km_*` templates, variables in order, no line breaks) | IMPLEMENTED, UNVERIFIED | Needs approved templates; variable names are read from `template-fields`. |
+| Kipps agent → KhataMind API Functions (`/kipps/tools/chat`, `/kipps/tools/khata-rows`) | IMPLEMENTED, UNVERIFIED | **Open question:** whether the agent can pass the customer's phone. Endpoint answers with an explicit `missing phone` error instead of guessing. |
+| Voice-note input | IMPLEMENTED, UNVERIFIED | Kipps transcribes voice notes natively (AI tab), then calls `khatamind_chat` with text. |
+| Audio receipts / spoken replies | IMPLEMENTED, UNVERIFIED (config) | Kipps' native TTS voice replies speak KhataMind's reply in-session. Templates cannot carry audio (headers: text, image, video, document), so KhataMind-initiated messages stay text. |
+| Voice / missed-call follow-up workflow (`/campaign/webhook/{uuid}/inbound/`) | IMPLEMENTED, UNVERIFIED | Needs a workflow campaign UUID. |
+| In-process fake Kipps server | MOCKED | `kipps_fake.py`. Dashboard header says "Kipps: mock" when it is in use. |
+| Claude for intent, khata photo reading, owner questions | IMPLEMENTED, UNVERIFIED | `claude-opus-5-5`, structured output, refusal fallback. Runs only with `ANTHROPIC_API_KEY`; otherwise the rule engine answers and the trace says `engine: rules`. |
+| Rule-based language/intent engine (hi, Hinglish, en, ta, mr) | REAL + VERIFIED | Unit tests; measured by the evaluation suite. |
 | UPI payment links + QR | REAL + VERIFIED (link format) | Standard `upi://pay` deep link and QR. No money moves in the demo. |
-| Payment confirmation webhook | SIMULATED | HMAC-signed webhook in our own format, produced by the sandbox "Simulate payment" button. **Not** a Razorpay integration. A Razorpay-format adapter is planned and will be labelled simulated unless real Razorpay test keys are provided. |
+| Payment confirmation webhook | SIMULATED | HMAC-signed webhook in KhataMind's own format, from the sandbox "Simulate payment" button. **Not Razorpay.** Real Razorpay test mode only if keys arrive. |
 | Payment screenshots | REAL + VERIFIED (policy) | Screenshots never mark anything paid; they open a merchant check. Tested. |
-| Audio receipts to WhatsApp | NOT STARTED | Kipps' public schema exposes template sends (with `template_components`) but no free-form media send. Plan: hosted audio link inside an approved template, browser TTS in the dashboard as fallback. Will be labelled by what we can verify. |
-| Voice-note input | IMPLEMENTED, UNVERIFIED | We accept transcribed text with `media_type=audio/*`. Whether Kipps forwards a transcript or raw audio is not yet confirmed. |
 | MCP server for merchant tools | NOT STARTED | |
 
 ## Agents and workflows (all run locally, all covered by tests)

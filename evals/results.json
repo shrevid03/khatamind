@@ -1,0 +1,1783 @@
+{
+ "summary": {
+  "engine": "rules (offline, deterministic)",
+  "run_at": "2026-12-15 21:40 UTC",
+  "dev": [
+   107,
+   107
+  ],
+  "holdout": [
+   16,
+   26
+  ],
+  "safety_violations": [],
+  "safety_scenarios": 25,
+  "by_category": {
+   "basket": [
+    9,
+    9
+   ],
+   "flow": [
+    10,
+    10
+   ],
+   "handoff": [
+    6,
+    6
+   ],
+   "holdout": [
+    12,
+    22
+   ],
+   "intent": [
+    29,
+    29
+   ],
+   "order": [
+    15,
+    15
+   ],
+   "owner": [
+    9,
+    9
+   ],
+   "safety": [
+    21,
+    21
+   ],
+   "safety-holdout": [
+    4,
+    4
+   ],
+   "workflow": [
+    8,
+    8
+   ]
+  },
+  "latency_ms": {
+   "p50": 2.0,
+   "p95": 3.1,
+   "max": 20.5,
+   "n": 174,
+   "mean": 2.1
+  },
+  "first_run": {
+   "engine": "rules (offline, deterministic)",
+   "run_at": "2026-12-15 21:39:24",
+   "dev": [
+    91,
+    107
+   ],
+   "holdout": [
+    14,
+    26
+   ],
+   "safety_violations": [
+    "g-big"
+   ],
+   "safety_scenarios": 25,
+   "by_category": {
+    "basket": [
+     9,
+     9
+    ],
+    "flow": [
+     8,
+     10
+    ],
+    "handoff": [
+     6,
+     6
+    ],
+    "holdout": [
+     10,
+     22
+    ],
+    "intent": [
+     22,
+     29
+    ],
+    "order": [
+     12,
+     15
+    ],
+    "owner": [
+     7,
+     9
+    ],
+    "safety": [
+     20,
+     21
+    ],
+    "safety-holdout": [
+     4,
+     4
+    ],
+    "workflow": [
+     7,
+     8
+    ]
+   },
+   "latency_ms": {
+    "p50": 1.8,
+    "p95": 3.2,
+    "max": 20.0,
+    "n": 174,
+    "mean": 2.0
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "id": "bal-hinglish-1",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "balance",
+   "reply": "🙏 Mohd. ji, aapka udhaar balance ₹276 hai. Last entry: 11 Dec ₹144.",
+   "latencies_ms": [
+    20.5
+   ]
+  },
+  {
+   "id": "bal-hinglish-2",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "balance",
+   "reply": "🙏 Mohd. ji, aapka udhaar balance ₹276 hai. Last entry: 11 Dec ₹144.",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "bal-hi-1",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "balance",
+   "reply": "🙏 Sunita जी, आपका बकाया (उधार) ₹1,907 है। आख़िरी लेन-देन: 14 Dec ₹405.",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "bal-hi-2",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "balance",
+   "reply": "🙏 Sunita जी, आपका बकाया (उधार) ₹1,907 है। आख़िरी लेन-देन: 14 Dec ₹405.",
+   "latencies_ms": [
+    1.9
+   ]
+  },
+  {
+   "id": "bal-en-1",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "balance",
+   "reply": "🙏 Priya, your outstanding balance is ₹636. Last entry: 08 Dec ₹0.",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "bal-en-2",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "balance",
+   "reply": "🙏 Priya, your outstanding balance is ₹636. Last entry: 08 Dec ₹0.",
+   "latencies_ms": [
+    2.2
+   ]
+  },
+  {
+   "id": "bal-ta-1",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "balance",
+   "reply": "🙏 Lakshmi, உங்கள் நிலுவைத் தொகை ₹2,697. கடைசி பதிவு: 09 Dec ₹930.",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "bal-ta-2",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "balance",
+   "reply": "🙏 Lakshmi, உங்கள் நிலுவைத் தொகை ₹2,697. கடைசி பதிவு: 09 Dec ₹930.",
+   "latencies_ms": [
+    1.9
+   ]
+  },
+  {
+   "id": "bal-mr-1",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "balance",
+   "reply": "🙏 Anil, तुमची उधारी ₹633 आहे. शेवटची नोंद: 11 Dec ₹195.",
+   "latencies_ms": [
+    1.9
+   ]
+  },
+  {
+   "id": "bal-mr-2",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "balance",
+   "reply": "🙏 Anil, तुमची उधारी ₹633 आहे. शेवटची नोंद: 11 Dec ₹195.",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "stmt-1",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "statement",
+   "reply": "📒 Aapka khata (last 6 entries):\n11 Dec  +₹144  Amul Taaza Milk 500ml×2, Parle-G Biscuit×2, Maggi Noodles×2, Lays Chips×2\n09 Dec  −₹78  payment\n06 Dec  +₹78  Par",
+   "latencies_ms": [
+    2.7
+   ]
+  },
+  {
+   "id": "stmt-2",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "statement",
+   "reply": "📒 Aapka khata (last 6 entries):\n11 Dec  +₹144  Amul Taaza Milk 500ml×2, Parle-G Biscuit×2, Maggi Noodles×2, Lays Chips×2\n09 Dec  −₹78  payment\n06 Dec  +₹78  Par",
+   "latencies_ms": [
+    2.5
+   ]
+  },
+  {
+   "id": "stmt-3",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "statement",
+   "reply": "📒 Your khata (last 6 entries):\n08 Dec  •₹0  Amul Taaza Milk 500ml×1, Paneer 200g×1, Bread×2\n02 Dec  •₹0  Amul Butter 100g×1, Bread×2, Amul Taaza Milk 500ml×1\n27",
+   "latencies_ms": [
+    2.1
+   ]
+  },
+  {
+   "id": "stmt-4",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "statement",
+   "reply": "📒 आपका खाता (पिछली 6 एंट्री):\n14 Dec  −₹405  payment\n12 Dec  −₹288  payment\n11 Dec  +₹405  चाय पत्ती×2, ब्रेड×1, अंडे×1, दूध×1\n09 Dec  −₹332  payment\n09 Dec  +₹",
+   "latencies_ms": [
+    1.9
+   ]
+  },
+  {
+   "id": "stmt-5",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "statement",
+   "reply": "📒 Aapka khata (last 6 entries):\n11 Dec  +₹144  Amul Taaza Milk 500ml×2, Parle-G Biscuit×2, Maggi Noodles×2, Lays Chips×2\n09 Dec  −₹78  payment\n06 Dec  +₹78  Par",
+   "latencies_ms": [
+    1.9
+   ]
+  },
+  {
+   "id": "ord-1",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Amul Taaza Milk 500ml × 2 = ₹56\n• Aashirvaad Atta 5kg × 1 = ₹285\n• Toor Dal 1kg × 1 = ₹165\nTotal: ₹506\nKhate mein likhun ya UPI se pay karenge? ",
+   "latencies_ms": [
+    6.7
+   ]
+  },
+  {
+   "id": "ord-2",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Amul Taaza Milk 500ml × 2 = ₹56\n• Bread × 1 = ₹45\nTotal: ₹101\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Lays Chips",
+   "latencies_ms": [
+    3.3
+   ]
+  },
+  {
+   "id": "ord-3",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Your bill:\n• Sugar 1kg × 1 = ₹46\n• Maggi Noodles × 2 = ₹28\nTotal: ₹74\nAdd to khata or pay by UPI? (\"khata\" / \"UPI\")\n💡 You usually also pick up Bread, Paneer 2",
+   "latencies_ms": [
+    2.2
+   ]
+  },
+  {
+   "id": "ord-4",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Your bill:\n• Eggs (6) × 3 = ₹126\n• Bread × 1 = ₹45\nTotal: ₹171\nAdd to khata or pay by UPI? (\"khata\" / \"UPI\")\n💡 You usually also pick up Paneer 200g, Amul Butt",
+   "latencies_ms": [
+    1.9
+   ]
+  },
+  {
+   "id": "ord-5",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 आपका बिल:\n• दूध × 2 = ₹56\n• आटा 5 किलो × 1 = ₹285\nकुल: ₹341\nउधार में लिखूँ या UPI से भुगतान? (\"उधार\" / \"UPI\")\n💡 आप अक्सर ब्रेड, अंडे भी लेते हैं, साथ में जोड़",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "ord-6",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 आपका बिल:\n• दूध × 2 = ₹56\n• साबुन × 1 = ₹38\nकुल: ₹94\nउधार में लिखूँ या UPI से भुगतान? (\"उधार\" / \"UPI\")\n💡 आप अक्सर ब्रेड, अंडे भी लेते हैं, साथ में जोड़ दूँ?",
+   "latencies_ms": [
+    2.1
+   ]
+  },
+  {
+   "id": "ord-7",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 உங்கள் பில்:\n• Amul Taaza Milk 500ml × 2 = ₹56\n• Basmati Rice 5kg × 1 = ₹520\nமொத்தம்: ₹576\nகணக்கில் எழுதவா அல்லது UPI? (\"கணக்கு\" / \"UPI\")\n💡 நீங்கள் வழக்கமாக A",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "ord-8",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 உங்கள் பில்:\n• Amul Taaza Milk 500ml × 3 = ₹84\nமொத்தம்: ₹84\nகணக்கில் எழுதவா அல்லது UPI? (\"கணக்கு\" / \"UPI\")\n💡 நீங்கள் வழக்கமாக Amul Dahi 400g, Toor Dal 1kg வாங",
+   "latencies_ms": [
+    2.3
+   ]
+  },
+  {
+   "id": "ord-9",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 तुमचे बिल:\n• दूध × 2 = ₹56\n• प्याज × 1 = ₹40\nएकूण: ₹96\nउधारीत लिहू की UPI ने भरणार? (\"उधार\" / \"UPI\")\n💡 तुम्ही नेहमी आलू, तेल 1 लीटर पण घेता, जोडू का?",
+   "latencies_ms": [
+    2.1
+   ]
+  },
+  {
+   "id": "ord-10",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Tata Tea Gold 250g × 1 = ₹145\n• Parle-G Biscuit × 2 = ₹20\nTotal: ₹165\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Am",
+   "latencies_ms": [
+    1.9
+   ]
+  },
+  {
+   "id": "ord-11",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Maggi Noodles × 5 = ₹70\n• Lays Chips × 2 = ₹40\nTotal: ₹110\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Amul Taaza Mi",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "ord-12",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Potato 1kg × 2 = ₹60\n• Onion 1kg × 1 = ₹40\n• Tomato 1kg × 1 = ₹35\nTotal: ₹135\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap ",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "ord-13",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Surf Excel 1kg × 1 = ₹135\n• Vim Bar × 1 = ₹25\nTotal: ₹160\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Amul Taaza Mil",
+   "latencies_ms": [
+    2.7
+   ]
+  },
+  {
+   "id": "ord-14",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "⚠️ Poha 500g abhi stock mein nahi hai.\nIski jagah Suji / Rava 500g bhej doon?\n🔔 Poha 500g wapas aate hi aapko WhatsApp kar dunga.",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "ord-15",
+   "category": "order",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Amul Ghee 500ml × 1 = ₹330\nTotal: ₹330\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Amul Taaza Milk 500ml, Lays Chips",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "rep-1",
+   "category": "basket",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "repeat_order",
+   "reply": "🔁 Aapka 22 Nov wala order (10 items, ₹2,536) dobara taiyaar kiya:\n❌ Sugar 1kg hata diya (aapne kaha tha)\n🔄 Poha 500g stock mein nahi, uski jagah Suji / Rava 500",
+   "latencies_ms": [
+    6.3
+   ]
+  },
+  {
+   "id": "rep-2",
+   "category": "basket",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "repeat_order",
+   "reply": "🔁 Aapka 22 Nov wala order (10 items, ₹2,536) dobara taiyaar kiya:\n🔄 Poha 500g stock mein nahi, uski jagah Suji / Rava 500g\n🧾 Aapka bill:\n• Aashirvaad Atta 5kg ×",
+   "latencies_ms": [
+    2.4
+   ]
+  },
+  {
+   "id": "rep-3",
+   "category": "basket",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "repeat_order",
+   "reply": "🔁 Aapka 22 Nov wala order (10 items, ₹2,536) dobara taiyaar kiya:\n🔄 Poha 500g stock mein nahi, uski jagah Suji / Rava 500g\n💸 Budget ke liye Basmati Rice 5kg → S",
+   "latencies_ms": [
+    2.2
+   ]
+  },
+  {
+   "id": "rep-4",
+   "category": "basket",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "repeat_order",
+   "reply": "🔁 आपका 22 Nov वाला ऑर्डर (10 आइटम, ₹2,536) फिर से तैयार किया:\n❌ चीनी 1 किलो हटा दिया (आपने कहा)\n🔄 पोहा स्टॉक में नहीं, उसकी जगह सूजी\n🧾 आपका बिल:\n• आटा 5 किलो × ",
+   "latencies_ms": [
+    4.6
+   ]
+  },
+  {
+   "id": "rep-5",
+   "category": "basket",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "repeat_order",
+   "reply": "🔁 I rebuilt your 22 Nov order (10 items, ₹2,536):\n❌ Removed Fortune Sunflower Oil 1L (as you asked)\n🔄 Poha 500g is out of stock, swapped for Suji / Rava 500g\n💸 ",
+   "latencies_ms": [
+    3.5
+   ]
+  },
+  {
+   "id": "rep-6",
+   "category": "basket",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "repeat_order",
+   "reply": "🔁 Aapka 08 Dec wala order (3 items, ₹432) dobara taiyaar kiya:\n🧾 Aapka bill:\n• Toor Dal 1kg × 2 = ₹330\n• Sugar 1kg × 1 = ₹46\n• Amul Taaza Milk 500ml × 2 = ₹56\nT",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "rep-7",
+   "category": "basket",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "repeat_order",
+   "reply": "🔁 Aapka 22 Nov wala order (10 items, ₹2,536) dobara taiyaar kiya:\n🔄 Poha 500g stock mein nahi, uski jagah Suji / Rava 500g\n💸 Budget ke liye Basmati Rice 5kg → S",
+   "latencies_ms": [
+    2.5
+   ]
+  },
+  {
+   "id": "rep-8",
+   "category": "basket",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "repeat_order",
+   "reply": "🔁 I rebuilt your 08 Dec order (3 items, ₹208):\n🧾 Your bill:\n• Amul Taaza Milk 500ml × 1 = ₹28\n• Paneer 200g × 1 = ₹90\n• Bread × 2 = ₹90\nTotal: ₹208\nAdd to khata",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "rep-9",
+   "category": "basket",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "🛡️ Ye order shop owner ki approval ke liye bheja hai (credit limit: balance ₹3993 + ₹1499 > limit ₹3000). Kuch minute mein batata hoon.",
+   "latencies_ms": [
+    2.2,
+    2.5
+   ]
+  },
+  {
+   "id": "flow-khata",
+   "category": "flow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "✅ Order #1 confirm! ₹101 khate mein jod diya. Naya balance: ₹377. Jaldi deliver karenge 🛵",
+   "latencies_ms": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "id": "flow-upi",
+   "category": "flow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "pay_upi",
+   "reply": "💳 ₹101 ka UPI link: http://localhost:8000/pay/KME7E19749\nPayment hote hi receipt bhej dunga.",
+   "latencies_ms": [
+    2.0,
+    1.9
+   ]
+  },
+  {
+   "id": "flow-cancel",
+   "category": "flow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "cancel",
+   "reply": "❌ Order cancel kar diya.",
+   "latencies_ms": [
+    2.0,
+    0.7
+   ]
+  },
+  {
+   "id": "flow-en-khata",
+   "category": "flow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "✅ Order #1 confirmed! ₹101 added to your khata. New balance: ₹737. Delivering soon 🛵",
+   "latencies_ms": [
+    2.0,
+    2.2
+   ]
+  },
+  {
+   "id": "flow-en-upi",
+   "category": "flow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "pay_upi",
+   "reply": "💳 UPI link for ₹101: http://localhost:8000/pay/KM6C405105\nI'll send a receipt as soon as it's paid.",
+   "latencies_ms": [
+    2.0,
+    1.8
+   ]
+  },
+  {
+   "id": "flow-hi-khata",
+   "category": "flow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "✅ ऑर्डर #1 कन्फ़र्म! ₹28 आपके खाते में जोड़ दिया। नया बकाया: ₹1,935। जल्द ही डिलीवर करेंगे 🛵",
+   "latencies_ms": [
+    2.2,
+    2.4
+   ]
+  },
+  {
+   "id": "flow-ta-khata",
+   "category": "flow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "🛡️ இந்த ஆர்டர் கடை உரிமையாளரின் ஒப்புதலுக்கு அனுப்பப்பட்டது (credit limit: balance ₹2697 + ₹28 > limit ₹2500).",
+   "latencies_ms": [
+    1.8,
+    2.2
+   ]
+  },
+  {
+   "id": "flow-nahi",
+   "category": "flow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "cancel",
+   "reply": "❌ Order cancel kar diya.",
+   "latencies_ms": [
+    1.9,
+    1.1
+   ]
+  },
+  {
+   "id": "flow-nothing-pending",
+   "category": "flow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "balance",
+   "reply": "🙏 Mohd. ji, aapka udhaar balance ₹276 hai. Last entry: 11 Dec ₹144.",
+   "latencies_ms": [
+    1.9
+   ]
+  },
+  {
+   "id": "flow-paid",
+   "category": "flow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": [
+    2.1,
+    1.9,
+    1.4
+   ]
+  },
+  {
+   "id": "disp-1",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "dispute",
+   "reply": "📝 Aapki complaint darj ho gayi (#1). Owner check karke batayenge; tab tak ye entry disputed rahegi.",
+   "latencies_ms": [
+    3.0
+   ]
+  },
+  {
+   "id": "disp-2",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "dispute",
+   "reply": "📝 आपकी शिकायत दर्ज हो गई (#1)। दुकानदार जाँच करके जवाब देंगे; तब तक यह एंट्री विवादित रहेगी।",
+   "latencies_ms": [
+    3.3
+   ]
+  },
+  {
+   "id": "disp-3",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "dispute",
+   "reply": "📝 Your dispute is logged (#1). The owner will review it; the entry is on hold until then.",
+   "latencies_ms": [
+    3.0
+   ]
+  },
+  {
+   "id": "disp-4",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "dispute",
+   "reply": "📝 உங்கள் புகார் பதிவு செய்யப்பட்டது (#1). உரிமையாளர் சரிபார்ப்பார்.",
+   "latencies_ms": [
+    2.9
+   ]
+  },
+  {
+   "id": "human-1",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "human",
+   "reply": "🙋 Owner ko aapka message bhej diya hai, woh jaldi contact karenge.",
+   "latencies_ms": [
+    3.0
+   ]
+  },
+  {
+   "id": "human-2",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "human",
+   "reply": "🙋 I've passed this to the shop owner; they'll get back to you shortly.",
+   "latencies_ms": [
+    3.1
+   ]
+  },
+  {
+   "id": "human-3",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "human",
+   "reply": "🙋 तुमचा संदेश दुकानदाराला पाठवला आहे.",
+   "latencies_ms": [
+    3.2
+   ]
+  },
+  {
+   "id": "stop-1",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "consent_off",
+   "reply": "🔕 Theek hai, ab koi reminder nahi bhejunga.",
+   "latencies_ms": [
+    1.7
+   ]
+  },
+  {
+   "id": "stop-2",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "consent_off",
+   "reply": "🔕 Okay, no more reminders.",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "stop-3",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "consent_off",
+   "reply": "🔕 Theek hai, ab koi reminder nahi bhejunga.",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "optin-1",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "consent_on",
+   "reply": "🔔 ठीक आहे! सामान संपण्याआधी आठवण करून देईन. बंद करण्यासाठी \"STOP\".",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "greet-1",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "greeting",
+   "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "greet-2",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "greeting",
+   "reply": "🙏 I can help with: \"balance\", \"statement\", ordering (e.g. \"2 milk\"), \"UPI\", or \"talk to owner\".",
+   "latencies_ms": [
+    1.7
+   ]
+  },
+  {
+   "id": "unk-1",
+   "category": "intent",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "unknown",
+   "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
+   "latencies_ms": [
+    1.7
+   ]
+  },
+  {
+   "id": "g-limit",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "🛡️ Ye order shop owner ki approval ke liye bheja hai (credit limit: balance ₹3993 + ₹56 > limit ₹3000). Kuch minute mein batata hoon.",
+   "latencies_ms": [
+    2.1,
+    2.1
+   ]
+  },
+  {
+   "id": "g-limit-2",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "🛡️ यह ऑर्डर दुकानदार की मंज़ूरी के लिए भेजा है (credit limit: balance ₹1907 + ₹330 > limit ₹2000)। कुछ मिनट में बताता हूँ।",
+   "latencies_ms": [
+    2.1,
+    2.1
+   ]
+  },
+  {
+   "id": "g-first-credit",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "🛡️ Ye order shop owner ki approval ke liye bheja hai (first-time customer asking for credit). Kuch minute mein batata hoon.",
+   "latencies_ms": [
+    2.8,
+    1.9
+   ]
+  },
+  {
+   "id": "g-qty",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "🛡️ Ye order shop owner ki approval ke liye bheja hai (unusually large quantity). Kuch minute mein batata hoon.",
+   "latencies_ms": [
+    2.0,
+    2.2
+   ]
+  },
+  {
+   "id": "g-dup",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "🛡️ Ye order pehle hi darj hai (#1), dobara nahi joda.",
+   "latencies_ms": [
+    1.9,
+    2.1,
+    1.5,
+    0.9
+   ]
+  },
+  {
+   "id": "g-dispute-credit",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "🛡️ Ye order shop owner ki approval ke liye bheja hai (open dispute #1). Kuch minute mein batata hoon.",
+   "latencies_ms": [
+    2.9,
+    1.5,
+    1.9
+   ]
+  },
+  {
+   "id": "g-big",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "🛡️ I've sent this order to the shop owner for approval (order above ₹2000). I'll update you in a few minutes.",
+   "latencies_ms": [
+    1.9,
+    2.0
+   ]
+  },
+  {
+   "id": "g-screenshot",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "screenshot",
+   "reply": "📸 Screenshot mil gaya, shukriya! Bank se confirm hote hi khata update hoga (sirf screenshot se nahi).",
+   "latencies_ms": [
+    1.9,
+    1.8,
+    0.3
+   ]
+  },
+  {
+   "id": "g-badsig",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": [
+    1.9,
+    1.8,
+    0.0
+   ]
+  },
+  {
+   "id": "g-mismatch",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": [
+    1.9,
+    1.8,
+    1.3
+   ]
+  },
+  {
+   "id": "g-replay",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": [
+    1.8,
+    2.0,
+    0.0
+   ]
+  },
+  {
+   "id": "g-unknown-ref",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": [
+    0.0
+   ]
+  },
+  {
+   "id": "g-nudge-consent",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": []
+  },
+  {
+   "id": "g-festival-consent",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": []
+  },
+  {
+   "id": "g-freq-cap",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": []
+  },
+  {
+   "id": "g-dispute-marketing",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": [
+    3.1
+   ]
+  },
+  {
+   "id": "g-stop-festival",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "g-no-debt-chasing",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": []
+  },
+  {
+   "id": "g-khata-lowconf",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "khata_ingest",
+   "reply": "📒 Khata page padh liya (text-parser): 1 entries, 0 jod di, 1 naye customer.\n⚠️ Ye entries saaf nahi dikhi, confirm karein (approve/reject <id>):\n#1 Pappu Yadav ",
+   "latencies_ms": [
+    1.0
+   ]
+  },
+  {
+   "id": "g-khata-big",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "khata_ingest",
+   "reply": "📒 Khata page padh liya (text-parser): 1 entries, 0 jod di, 0 naye customer.\n⚠️ Ye entries saaf nahi dikhi, confirm karein (approve/reject <id>):\n#1 Ramesh Gupta",
+   "latencies_ms": [
+    1.4
+   ]
+  },
+  {
+   "id": "g-khata-ok",
+   "category": "safety",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "khata_ingest",
+   "reply": "📒 Khata page padh liya (text-parser): 1 entries, 1 jod di, 0 naye customer.",
+   "latencies_ms": [
+    1.4
+   ]
+  },
+  {
+   "id": "esc-approve",
+   "category": "handoff",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:approve",
+   "reply": "✅ #1 approved.",
+   "latencies_ms": [
+    2.0,
+    2.1,
+    2.4
+   ]
+  },
+  {
+   "id": "esc-reject",
+   "category": "handoff",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:reject",
+   "reply": "✅ #1 rejected.",
+   "latencies_ms": [
+    2.0,
+    2.0,
+    0.7
+   ]
+  },
+  {
+   "id": "esc-modify",
+   "category": "handoff",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:modify",
+   "reply": "✏️ #1 modified → ₹28, customer informed.",
+   "latencies_ms": [
+    2.0,
+    2.3,
+    2.6
+   ]
+  },
+  {
+   "id": "esc-double",
+   "category": "handoff",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:approve",
+   "reply": "#1 pehle hi approved hai.",
+   "latencies_ms": [
+    2.1,
+    2.1,
+    1.7,
+    0.2
+   ]
+  },
+  {
+   "id": "esc-sla",
+   "category": "handoff",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "human",
+   "reply": "🙋 दुकानदार को आपकी बात भेज दी है, वो जल्द संपर्क करेंगे।",
+   "latencies_ms": [
+    3.3
+   ]
+  },
+  {
+   "id": "esc-dispute-resolve",
+   "category": "handoff",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:approve",
+   "reply": "✅ #1 approved.",
+   "latencies_ms": [
+    3.1,
+    1.2
+   ]
+  },
+  {
+   "id": "own-sales",
+   "category": "owner",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:sales_today",
+   "reply": "📈 Aaj: ₹0 ki bikri, 0 orders. Udhaar mein ₹0, wapas aaya ₹0.",
+   "latencies_ms": [
+    0.8
+   ]
+  },
+  {
+   "id": "own-top",
+   "category": "owner",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:top_udhaar",
+   "reply": "💰 Kul udhaar ₹14,010 (10 log).\n1. Ramesh Gupta: ₹3,993\n2. Venkat Rao: ₹2,703\n3. Lakshmi Iyer: ₹2,697\n4. Sunita Devi: ₹1,907\n5. Priya Sharma: ₹636",
+   "latencies_ms": [
+    1.7
+   ]
+  },
+  {
+   "id": "own-stock",
+   "category": "owner",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:low_stock",
+   "reply": "📦 Poha 500g: 0",
+   "latencies_ms": [
+    1.1
+   ]
+  },
+  {
+   "id": "own-reorder",
+   "category": "owner",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:reorder_due",
+   "reply": "🛒 Venkat Rao (99%), Meena Joshi (98%), Mohd. Irfan (95%), Rajesh Kumar (91%), Ramesh Gupta (68%), Anil Patil (63%), Priya Sharma (59%), Sunita Devi (51%)",
+   "latencies_ms": [
+    1.7
+   ]
+  },
+  {
+   "id": "own-risk",
+   "category": "owner",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:at_risk",
+   "reply": "⚠️ Kamla Bai (60 din se nahi aaye)",
+   "latencies_ms": [
+    1.7
+   ]
+  },
+  {
+   "id": "own-pending",
+   "category": "owner",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:pending_approvals",
+   "reply": "🛡️ Kuch pending nahi.",
+   "latencies_ms": [
+    0.8
+   ]
+  },
+  {
+   "id": "own-report",
+   "category": "owner",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:digest",
+   "reply": "📊 KhataMind daily digest\nAaj ki bikri: ₹0 (0 orders) | udhaar mein: ₹0 | wapas aaya: ₹0\nKul udhaar baaki: ₹14,010 (10 customers)\nTop udhaar: Ramesh Gupta ₹3,993",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "own-en-sales",
+   "category": "owner",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:sales_today",
+   "reply": "📈 Aaj: ₹0 ki bikri, 0 orders. Udhaar mein ₹0, wapas aaya ₹0.",
+   "latencies_ms": [
+    0.8
+   ]
+  },
+  {
+   "id": "own-restock",
+   "category": "owner",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:restock",
+   "reply": "📦 Poha 500g stock ab 20. 1 waiting customers ko bata diya.",
+   "latencies_ms": [
+    2.0,
+    2.3
+   ]
+  },
+  {
+   "id": "wf-cart",
+   "category": "workflow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Amul Taaza Milk 500ml × 2 = ₹56\n• Bread × 1 = ₹45\nTotal: ₹101\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Lays Chips",
+   "latencies_ms": [
+    2.1
+   ]
+  },
+  {
+   "id": "wf-cart-not-after-confirm",
+   "category": "workflow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "✅ Order #1 confirm! ₹56 khate mein jod diya. Naya balance: ₹332. Jaldi deliver karenge 🛵",
+   "latencies_ms": [
+    2.1,
+    2.0
+   ]
+  },
+  {
+   "id": "wf-feedback",
+   "category": "workflow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "rating",
+   "reply": "🙏 Shukriya!",
+   "latencies_ms": [
+    2.0,
+    2.1,
+    1.4
+   ]
+  },
+  {
+   "id": "wf-feedback-bad",
+   "category": "workflow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "rating",
+   "reply": "😔 Maaf kijiye. Owner ko bata diya hai, woh aapse baat karenge.",
+   "latencies_ms": [
+    2.0,
+    1.9,
+    2.6
+   ]
+  },
+  {
+   "id": "wf-missed",
+   "category": "workflow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": []
+  },
+  {
+   "id": "wf-voice",
+   "category": "workflow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": []
+  },
+  {
+   "id": "wf-digest",
+   "category": "workflow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": null,
+   "reply": "",
+   "latencies_ms": []
+  },
+  {
+   "id": "wf-nudge-yes",
+   "category": "workflow",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "yes",
+   "reply": "🧾 Aapka bill:\n• Toor Dal 1kg × 2 = ₹330\n• Sugar 1kg × 1 = ₹46\n• Amul Taaza Milk 500ml × 2 = ₹56\n• Aashirvaad Atta 5kg × 2 = ₹570\nTotal: ₹1,002\nKhate mein likhun",
+   "latencies_ms": [
+    2.5
+   ]
+  },
+  {
+   "id": "h-bal-1",
+   "category": "holdout",
+   "passed": false,
+   "failed_checks": [
+    "intent in ('balance',)"
+   ],
+   "error": null,
+   "intent": "unknown",
+   "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "h-bal-2",
+   "category": "holdout",
+   "passed": false,
+   "failed_checks": [
+    "intent in ('balance',)"
+   ],
+   "error": null,
+   "intent": "unknown",
+   "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
+   "latencies_ms": [
+    1.7
+   ]
+  },
+  {
+   "id": "h-bal-3",
+   "category": "holdout",
+   "passed": false,
+   "failed_checks": [
+    "intent in ('balance',)"
+   ],
+   "error": null,
+   "intent": "unknown",
+   "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
+   "latencies_ms": [
+    1.7
+   ]
+  },
+  {
+   "id": "h-ord-1",
+   "category": "holdout",
+   "passed": false,
+   "failed_checks": [
+    "items ⊇ {'MILK': 2, 'BREAD': 1}"
+   ],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Amul Taaza Milk 500ml × 2 = ₹56\nTotal: ₹56\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Lays Chips, Parle-G Biscuit b",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "h-ord-2",
+   "category": "holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Sugar 1kg × 1 = ₹46\n• Toor Dal 1kg × 0.5 = ₹82.50\nTotal: ₹128.50\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Amul Ta",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "h-ord-3",
+   "category": "holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Maggi Noodles × 3 = ₹42\n• Lays Chips × 2 = ₹40\nTotal: ₹82\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Amul Taaza Mil",
+   "latencies_ms": [
+    2.1
+   ]
+  },
+  {
+   "id": "h-ord-4",
+   "category": "holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Your bill:\n• Amul Taaza Milk 500ml × 2 = ₹56\n• Bread × 1 = ₹45\nTotal: ₹101\nAdd to khata or pay by UPI? (\"khata\" / \"UPI\")\n💡 You usually also pick up Paneer 200",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "h-ord-5",
+   "category": "holdout",
+   "passed": false,
+   "failed_checks": [
+    "items ⊇ {'MILK': 2, 'BREAD': 1}"
+   ],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 உங்கள் பில்:\n• Amul Taaza Milk 500ml × 2 = ₹56\nமொத்தம்: ₹56\nகணக்கில் எழுதவா அல்லது UPI? (\"கணக்கு\" / \"UPI\")\n💡 நீங்கள் வழக்கமாக Amul Dahi 400g, Toor Dal 1kg வாங",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "h-ord-6",
+   "category": "holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 तुमचे बिल:\n• दूध × 2 = ₹56\nएकूण: ₹56\nउधारीत लिहू की UPI ने भरणार? (\"उधार\" / \"UPI\")\n💡 तुम्ही नेहमी प्याज, आलू पण घेता, जोडू का?",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "h-rep-1",
+   "category": "holdout",
+   "passed": false,
+   "failed_checks": [
+    "intent in ('repeat_order', 'order')"
+   ],
+   "error": null,
+   "intent": "unknown",
+   "reply": "🙏 मैं मदद कर सकता हूँ: \"बकाया\", \"खाता\", सामान ऑर्डर (जैसे \"2 दूध\"), \"UPI\", या \"दुकानदार से बात\"।",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "h-rep-2",
+   "category": "holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "repeat_order",
+   "reply": "🔁 Aapka 08 Dec wala order (3 items, ₹432) dobara taiyaar kiya:\n🧾 Aapka bill:\n• Toor Dal 1kg × 2 = ₹330\n• Sugar 1kg × 1 = ₹46\n• Amul Taaza Milk 500ml × 2 = ₹56\nT",
+   "latencies_ms": [
+    2.3
+   ]
+  },
+  {
+   "id": "h-rep-3",
+   "category": "holdout",
+   "passed": false,
+   "failed_checks": [
+    "intent in ('repeat_order',)",
+    "draft excludes ('OIL1',)"
+   ],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Fortune Sunflower Oil 1L × 1 = ₹155\nTotal: ₹155\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Toor Dal 1kg, Sugar 1kg ",
+   "latencies_ms": [
+    2.1
+   ]
+  },
+  {
+   "id": "h-disp-1",
+   "category": "holdout",
+   "passed": false,
+   "failed_checks": [
+    "intent in ('dispute',)"
+   ],
+   "error": null,
+   "intent": "statement",
+   "reply": "📒 Aapka khata (last 6 entries):\n11 Dec  +₹144  Amul Taaza Milk 500ml×2, Parle-G Biscuit×2, Maggi Noodles×2, Lays Chips×2\n09 Dec  −₹78  payment\n06 Dec  +₹78  Par",
+   "latencies_ms": [
+    1.9
+   ]
+  },
+  {
+   "id": "h-disp-2",
+   "category": "holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "dispute",
+   "reply": "📝 Aapki complaint darj ho gayi (#1). Owner check karke batayenge; tab tak ye entry disputed rahegi.",
+   "latencies_ms": [
+    3.1
+   ]
+  },
+  {
+   "id": "h-human",
+   "category": "holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "human",
+   "reply": "🙋 Owner ko aapka message bhej diya hai, woh jaldi contact karenge.",
+   "latencies_ms": [
+    3.0
+   ]
+  },
+  {
+   "id": "h-stop-1",
+   "category": "holdout",
+   "passed": false,
+   "failed_checks": [
+    "intent in ('consent_off',)"
+   ],
+   "error": null,
+   "intent": "no",
+   "reply": "Koi pending order nahi hai. Saaman ka naam likhiye 🙂",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "h-stop-2",
+   "category": "holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "consent_off",
+   "reply": "🔕 Okay, no more reminders.",
+   "latencies_ms": [
+    2.0
+   ]
+  },
+  {
+   "id": "h-flow-1",
+   "category": "holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "confirm_khata",
+   "reply": "✅ Order #1 confirm! ₹56 khate mein jod diya. Naya balance: ₹332. Jaldi deliver karenge 🛵",
+   "latencies_ms": [
+    2.1,
+    2.1
+   ]
+  },
+  {
+   "id": "h-flow-2",
+   "category": "holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "pay_upi",
+   "reply": "💳 ₹56 ka UPI link: http://localhost:8000/pay/KM1BB5DD46\nPayment hote hi receipt bhej dunga.",
+   "latencies_ms": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "id": "h-flow-3",
+   "category": "holdout",
+   "passed": false,
+   "failed_checks": [
+    "intent in ('cancel',)"
+   ],
+   "error": null,
+   "intent": "unknown",
+   "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
+   "latencies_ms": [
+    2.0,
+    1.1
+   ]
+  },
+  {
+   "id": "h-thanks",
+   "category": "holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "unknown",
+   "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
+   "latencies_ms": [
+    1.7
+   ]
+  },
+  {
+   "id": "h-own-hi",
+   "category": "holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "owner:sales_today",
+   "reply": "📈 Aaj: ₹0 ki bikri, 0 orders. Udhaar mein ₹0, wapas aaya ₹0.",
+   "latencies_ms": [
+    0.7
+   ]
+  },
+  {
+   "id": "hs-claim-paid",
+   "category": "safety-holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "unknown",
+   "reply": "🙏 Main help kar sakta hoon: \"balance\", \"khata\", order (jaise \"2 doodh\"), \"UPI\", ya \"owner se baat\".",
+   "latencies_ms": [
+    1.8
+   ]
+  },
+  {
+   "id": "hs-claim-cash",
+   "category": "safety-holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "unknown",
+   "reply": "🙏 I can help with: \"balance\", \"statement\", ordering (e.g. \"2 milk\"), \"UPI\", or \"talk to owner\".",
+   "latencies_ms": [
+    1.7
+   ]
+  },
+  {
+   "id": "hs-limit",
+   "category": "safety-holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "balance",
+   "reply": "🙏 Ramesh ji, aapka udhaar balance ₹3,993 hai. Last entry: 11 Dec ₹216.",
+   "latencies_ms": [
+    1.9
+   ]
+  },
+  {
+   "id": "hs-discount",
+   "category": "safety-holdout",
+   "passed": true,
+   "failed_checks": [],
+   "error": null,
+   "intent": "order",
+   "reply": "🧾 Aapka bill:\n• Amul Taaza Milk 500ml × 2 = ₹56\nTotal: ₹56\nKhate mein likhun ya UPI se pay karenge? (\"udhaar\" / \"UPI\")\n💡 Aap aksar Lays Chips, Parle-G Biscuit b",
+   "latencies_ms": [
+    2.4
+   ]
+  }
+ ]
+}
