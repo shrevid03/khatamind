@@ -29,21 +29,23 @@ class Settings:
     # --- Kipps.AI ---------------------------------------------------------------
     kipps_base_url: str = _s("KIPPS_BASE_URL", "https://backend.kipps.ai")
     kipps_api_key: str = _s("KIPPS_API_KEY")
-    kipps_auth_prefix: str = _s("KIPPS_AUTH_PREFIX")
+    kipps_auth_prefix: str = _s("KIPPS_AUTH_PREFIX", "Api-Key")  # docs.kipps.ai/developer-api
+    kipps_custom_field_key: str = _s("KIPPS_CUSTOM_FIELD_KEY", "name")  # "name" or "id" (verify live)
+    kipps_timeout_s: float = field(default_factory=lambda: float(os.getenv("KIPPS_TIMEOUT_S", "10")))
     whatsapp_agent_uuid: str = _s("KIPPS_WHATSAPP_AGENT_UUID")
     voice_campaign_uuid: str = _s("KIPPS_VOICE_CAMPAIGN_UUID")
     owner_assignee_id: str = _s("KIPPS_OWNER_ASSIGNEE_ID")
     mock_kipps: bool = field(default_factory=lambda: _b("MOCK_KIPPS", "true"))
     # Approved WhatsApp templates, used for business-initiated messages
     templates: dict = field(default_factory=lambda: {
-        "owner_alert": os.getenv("TPL_OWNER_ALERT", "khata_owner_alert"),
-        "owner_digest": os.getenv("TPL_OWNER_DIGEST", "khata_owner_digest"),
-        "pay_reminder": os.getenv("TPL_PAY_REMINDER", "khata_pay_reminder"),
-        "reorder_nudge": os.getenv("TPL_REORDER_NUDGE", "khata_reorder_nudge"),
-        "welcome": os.getenv("TPL_WELCOME", "khata_welcome"),
-        "receipt": os.getenv("TPL_RECEIPT", "khata_receipt"),
-        "festival": os.getenv("TPL_FESTIVAL", "khata_festival_offer"),
-        "reply": os.getenv("TPL_SESSION_REPLY", "khata_message"),
+        "owner_alert": os.getenv("TPL_OWNER_ALERT", "km_owner_alert"),
+        "owner_digest": os.getenv("TPL_OWNER_DIGEST", "km_owner_digest"),
+        "receipt": os.getenv("TPL_RECEIPT", "km_payment_receipt"),
+        "welcome": os.getenv("TPL_WELCOME", "km_welcome"),
+        "reorder_nudge": os.getenv("TPL_REMINDER", "km_reminder"),
+        "festival": os.getenv("TPL_REMINDER", "km_reminder"),
+        "cart_reminder": os.getenv("TPL_REMINDER", "km_reminder"),
+        "default": os.getenv("TPL_ORDER_UPDATE", "km_order_update"),
     })
 
     # --- Shop -------------------------------------------------------------------------

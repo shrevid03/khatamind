@@ -53,8 +53,10 @@ def _scheduler() -> None:
 async def lifespan(app: FastAPI):
     try:
         kipps.ensure_schema()
+        if os.getenv("SYNC_CONTACTS_ON_START", "true").lower() == "true":
+            log.info("Kipps contact sync: %s", km.sync_all_contacts())
     except Exception as e:
-        log.warning("Could not create Kipps custom fields/tags: %s", e)
+        log.warning("Could not set up Kipps custom fields/tags/contacts: %s", e)
     km.bootstrap_schedules()
     th = threading.Thread(target=_scheduler, daemon=True)
     th.start()
@@ -106,39 +108,65 @@ async def payment_webhook(request: Request):
 
 # ---------------------------------------------------------------- Kipps agent tools (API Functions)
 class ToolCall(BaseModel):
-    phone: str
+    phone: str = ""
     message: str = ""
+
+
+MISSING_PHONE = {"reply": "Maaf kijiye, abhi aapka number nahi mila. Thodi der baad phir se likhiye.",
+                 "error": "missing phone: configure the API Function to send the customer's WhatsApp number"}
+
+
+def _tool(c: ToolCall, text: str):
+    if not c.phone.strip():
+        db.log("unknown", "kipps", "error:missing_phone", text[:200])
+        return MISSING_PHONE
+    return km.handle_customer_message(c.phone, text, deliver=False)
 
 
 @app.post("/kipps/tools/chat", dependencies=[Depends(require_token)])
 def tool_chat(c: ToolCall):
-    """One function the Kipps WhatsApp agent calls for every customer turn; returns the reply to speak."""
-    return km.handle_customer_message(c.phone, c.message, deliver=False)
+    """The API Function the Kipps WhatsApp agent calls for every shop-related turn; returns the reply to speak."""
+    return _tool(c, c.message)
 
 
 @app.post("/kipps/tools/balance", dependencies=[Depends(require_token)])
 def tool_balance(c: ToolCall):
-    return km.handle_customer_message(c.phone, "balance", deliver=False)
+    return _tool(c, "balance")
 
 
 @app.post("/kipps/tools/statement", dependencies=[Depends(require_token)])
 def tool_statement(c: ToolCall):
-    return km.handle_customer_message(c.phone, "khata statement", deliver=False)
+    return _tool(c, "khata statement")
 
 
 @app.post("/kipps/tools/order", dependencies=[Depends(require_token)])
 def tool_order(c: ToolCall):
-    return km.handle_customer_message(c.phone, c.message, deliver=False)
+    return _tool(c, c.message)
 
 
 @app.post("/kipps/tools/pay-link", dependencies=[Depends(require_token)])
 def tool_pay(c: ToolCall):
-    return km.handle_customer_message(c.phone, "UPI pay", deliver=False)
+    return _tool(c, "UPI pay")
 
 
 @app.post("/kipps/tools/handoff", dependencies=[Depends(require_token)])
 def tool_handoff(c: ToolCall):
-    return km.handle_customer_message(c.phone, "owner se baat karni hai " + c.message, deliver=False)
+    return _tool(c, "owner se baat karni hai " + c.message)
+
+
+class KhataRows(BaseModel):
+    phone: str = ""
+    rows: str
+
+
+@app.post("/kipps/tools/khata-rows", dependencies=[Depends(require_token)])
+def tool_khata_rows(k: KhataRows):
+    """Owner photographs a khata page; Kipps' image understanding reads it and sends the lines here.
+    Only the owner's number may write to the ledger; every row still goes through the Guardian."""
+    if normalize_phone(k.phone or "0") != normalize_phone(settings.owner_whatsapp):
+        raise HTTPException(403, "only the shop owner can add khata rows")
+    res = km.ingest_khata(k.rows.encode("utf-8"), "text/plain", deliver=False)
+    return {"reply": res.get("owner_message") or res.get("reply", ""), **{x: res[x] for x in ("trace_id",) if x in res}}
 
 
 # ---------------------------------------------------------------- owner

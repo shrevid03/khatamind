@@ -43,7 +43,7 @@ def owner(text):
 def last_owner_alert():
     for m in reversed(kipps.sent):
         if m["to"] == s.owner_whatsapp:
-            print(textwrap.indent("📲 to owner: " + m["parameters"]["message"], "   "))
+            print(textwrap.indent("📲 to owner: " + m["text"], "   "))
             return
 
 
@@ -73,7 +73,7 @@ ref = db.one("SELECT ref FROM payments WHERE phone=?", (LAKSHMI,))["ref"]
 body, sig = km.payments.sandbox_webhook_body(ref)
 print("\n   💳 gateway webhook:", km.payment_webhook(body, sig))
 print("   🔁 replayed webhook:", km.payment_webhook(body, sig))
-print("   " + kipps.sent[-1]["parameters"]["message"])
+print("   " + kipps.sent[-1]["text"])
 
 scene("5. PROTECT + ESCALATE: Guardian")
 cust(RAMESH, "2 doodh, ek atta, 2 maggi")
@@ -88,7 +88,7 @@ last_owner_alert()
 
 scene("6. FOLLOW-UPS: missed call, reorder nudges, digest (time fast-forwarded)")
 km.missed_call("9876500000")
-print("   📞 missed call ->", kipps.sent[-1]["parameters"]["message"][:120], "…")
+print("   📞 missed call ->", kipps.sent[-1]["text"][:120], "…")
 km.bootstrap_schedules()
 db.x("UPDATE jobs SET due_at = 0")
 for j in km.run_due_jobs():

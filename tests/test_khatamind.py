@@ -69,7 +69,7 @@ def test_new_customer_creates_kipps_contact(km):
 
 def test_missed_call_flow_with_voice_fallback(km):
     km.missed_call("9000000001")
-    assert km.kipps.sent[-1]["template_name"] == "khata_welcome"
+    assert km.kipps.sent[-1]["template_name"] == "km_welcome"
     assert "missed-call" in km.kipps.find_contact("+919000000001")["tags"]
     km.db.x("UPDATE jobs SET due_at=0")
     out = {j["kind"]: j["outcome"] for j in km.run_due_jobs()}
@@ -105,7 +105,7 @@ def test_upi_order_and_signed_payment(km):
     ref = km.db.one("SELECT ref FROM payments WHERE phone=?", (LAKSHMI,))["ref"]
     body, sig = km.payments.sandbox_webhook_body(ref)
     assert km.payment_webhook(body, sig)["status"] == "ok"
-    assert km.kipps.sent[-1]["template_name"] == "khata_receipt"
+    assert km.kipps.sent[-1]["template_name"] == "km_payment_receipt"
     assert km.payment_webhook(body, sig)["status"] == "rejected"          # replay
     assert km.payment_webhook(body, "bad")["status"] == "rejected"        # forged
     assert "upi-payer" in km.kipps.find_contact(LAKSHMI)["tags"]
@@ -260,12 +260,12 @@ def test_flagship_escalation_then_owner_approval_resumes_customer(km):
     r = say(km, RAMESH, "udhaar mein likh do")
     assert "approval" in r["reply"]               # balance + order exceeds credit limit
     esc = km.db.one("SELECT * FROM escalations WHERE status='open'")
-    owner_msgs = [m["parameters"]["message"] for m in km.kipps.sent if m["to"] == km.s.owner_whatsapp]
+    owner_msgs = [m["text"] for m in km.kipps.sent if m["to"] == km.s.owner_whatsapp]
     assert "Customer" in owner_msgs[-1] and "modify" in owner_msgs[-1]   # original request + options
     before = len([m for m in km.kipps.sent if m["to"] == RAMESH])
     km.handle_owner_message(f"approve {esc['id']}")
     after = [m for m in km.kipps.sent if m["to"] == RAMESH]
-    assert len(after) == before + 1 and "confirm" in after[-1]["parameters"]["message"]
+    assert len(after) == before + 1 and "confirm" in after[-1]["text"]
     assert km.kipps.find_contact(RAMESH)["custom_fields"]["khata_stage"] == "order_placed"
 
 

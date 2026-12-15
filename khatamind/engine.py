@@ -40,7 +40,7 @@ class KhataMind:
     def _say(self, phone: str, text: str, kind: str = "reply") -> str:
         """Deliver a message to a customer/owner through the Kipps WhatsApp agent."""
         try:
-            self.kipps.notify(phone, kind, text)
+            self.kipps.notify(phone, kind, text, {"name": self._name(phone)})
         except Exception as e:  # delivery failure must not lose the ledger write
             log.warning("WhatsApp delivery failed for %s: %s", phone, e)
             self.db.incr("delivery.failed")
@@ -534,6 +534,12 @@ class KhataMind:
         said = f"\n💬 Customer: \"{payload['customer_said'][:240]}\"" if payload["customer_said"] else ""
         options = self.PROPOSALS.get(kind, "approve {id} / reject {id}").replace("{id}", str(eid))
         self._owner(f"🛡️ #{eid} [{kind}] {summary}{said}\n👉 {options}")
+        try:  # native Kipps handoff: tag + make the owner the contact's assignee
+            self.sync_contact(phone, tags=["needs-owner"])
+            if self.kipps.assign_to_owner(phone):
+                self.db.log(phone, "kipps", "assign:owner", f"#{eid} assigned to owner in Kipps")
+        except Exception as e:
+            log.warning("Kipps handoff tagging failed: %s", e)
         self.db.schedule(phone, "escalation_sla", self.s.secs(minutes=self.s.escalation_sla_min), {"id": eid})
         self.db.log(phone, "guardian", f"escalate:{kind}", f"#{eid} {summary}")
         self.db.incr("escalations.opened")
@@ -656,11 +662,11 @@ class KhataMind:
         return {"phone": owner, "intent": f"owner:{q.query}", "engine": q.engine, "reply": reply}
 
     # ================================================================== khata digitisation
-    def ingest_khata(self, data: bytes, media_type: str) -> dict:
+    def ingest_khata(self, data: bytes, media_type: str, deliver: bool = True) -> dict:
         return self.traced("khata-photo", normalize_phone(self.s.owner_whatsapp), f"<{media_type} {len(data)} bytes>",
-                           lambda: self._ingest_khata(data, media_type))
+                           lambda: self._ingest_khata(data, media_type, deliver))
 
-    def _ingest_khata(self, data: bytes, media_type: str) -> dict:
+    def _ingest_khata(self, data: bytes, media_type: str, deliver: bool = True) -> dict:
         t0 = time.time()
         page: KhataPage = self.brain.read_khata(data, media_type)
         self.db.log("owner", "ai", "khata:extract", f"{page.engine}: {len(page.rows)} rows in {(time.time() - t0) * 1000:.0f} ms")
@@ -702,7 +708,8 @@ class KhataMind:
         msg = f"📒 Khata page padh liya ({page.engine}): {len(page.rows)} entries, {confirmed} jod di, {created} naye customer."
         if held_lines:
             msg += "\n⚠️ Ye entries saaf nahi dikhi, confirm karein (approve/reject <id>):\n" + "\n".join(held_lines)
-        self._owner(msg, "reply")
+        if deliver:
+            self._owner(msg, "reply")
         return {"intent": "khata_ingest", "reply": msg, "engine": page.engine, "rows": [r.model_dump() for r in page.rows], "confirmed": confirmed,
                 "held_for_owner": held, "new_customers": created, "owner_message": msg}
 
@@ -900,9 +907,18 @@ class KhataMind:
 
     # ================================================================== campaigns (stretch)
     def festival_campaign(self, title: str, offer: str) -> dict:
+        """Consent-gated festival offer. The audience comes from Kipps Contacts (reminder_consent = true,
+        filtered server-side); every recipient still passes the Guardian (dispute, frequency cap, quiet hours)."""
+        source = "kipps_filter"
+        try:
+            audience = set(self.kipps.audience("reminder_consent", "equals", "true"))
+        except Exception as e:  # Kipps unreachable: fall back to the local consent flag
+            log.warning("Kipps audience filter failed (%s); using local consent", e)
+            source, audience = "local", {c["phone"] for c in self.db.customers() if c.get("reminder_consent")}
+        self.db.log("owner", "kipps", "audience:festival", f"{len(audience)} consented contacts via {source}")
         sent = blocked = 0
         for c in self.db.customers():
-            if not c["phone"].startswith("+"):
+            if not c["phone"].startswith("+") or c["phone"] not in audience:
                 continue
             d = self.guardian.check_outbound(c["phone"], "festival")
             if d.action != "allow":
@@ -911,7 +927,19 @@ class KhataMind:
             self._say(c["phone"], f"🪔 {title}! {self.s.shop_name}: {offer}", "festival")
             self.sync_contact(c["phone"], tags=["festival-2026"])
             sent += 1
-        return {"sent": sent, "skipped_by_guardian": blocked}
+        return {"sent": sent, "skipped_by_guardian": blocked, "audience": len(audience), "audience_source": source}
+
+    def sync_all_contacts(self) -> dict:
+        """Push every customer to Kipps Contacts (startup / after khata digitisation)."""
+        ok = failed = 0
+        for c in self.db.customers():
+            if c["phone"].startswith("+"):
+                try:
+                    self.sync_contact(c["phone"], source="MANUAL")
+                    ok += 1
+                except Exception:
+                    failed += 1
+        return {"synced": ok, "failed": failed}
 
     def bootstrap_schedules(self) -> None:
         for kind in ("daily_digest", "customer_scan"):
