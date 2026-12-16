@@ -98,14 +98,24 @@ KW = {
                     r"band\s+karo\s+(messages?|reminders?|msgs?)",
                     # "mujhe message mat bhejo" / "मुझे मैसेज मत भेजो" / "stop reminders"
                     r"(messages?|msgs?|मैसेज|मेसेज|reminders?|रिमाइंडर)\s+(mat|मत|na|ना)\s+(bhej|भेज|kar|कर)",
-                    r"\bstop\b.{0,20}\b(reminders?|messages?|msgs?)\b"],
+                    r"\bstop\b.{0,20}\b(reminders?|messages?|msgs?)\b",
+                    # "koi reminder nahi chahiye", "कोई रिमाइंडर नहीं चाहिए", "offer wala msg mat bhejna"
+                    r"(reminders?|messages?|msgs?|offers?|रिमाइंडर|मैसेज|ऑफ़र)\s+(nahi|नहीं|नको)\s*(chahiye|चाहिए|पाहिजे)?",
+                    r"(msgs?|messages?|मैसेज)\s+mat\s+bhejna"],
     "consent_on": [r"remind", r"yaad dila", r"याद दिला", r"start reminders", r"நினைவூட்டு", r"आठवण"],
     "dispute": [r"galat", r"\bwrong\b", r"गलत", r"ग़लत", r"चूक", r"தவறு", r"maine nahi liya", r"dispute",
                 r"not mine", r"zyada likha", r"தப்பு", r"தப்பா",
-                r"gadbad", r"gadbadi", r"गड़बड़", r"गड़बड़", r"गडबड", r"galti", r"गलती", r"\bmistake\b"],
+                r"gadbad", r"gadbadi", r"गड़बड़", r"गड़बड़", r"गडबड", r"galti", r"गलती", r"\bmistake\b",
+                # "maine kuch nahi kharida", "charged me twice", "300 ज़्यादा लिखा है", "mere naam pe kyun"
+                r"nahi\s+(kharid|khareed|liya|mangaya|mangwaya)", r"नहीं\s+(खरीद|लिया|मंगाया)",
+                r"charged?\s+(me\s+)?(twice|double|extra|more)", r"double\s+(charge|entry)",
+                r"(zyada|jyada|ज़्यादा|ज्यादा|जास्त)\s*(likh|लिख|लिहि)", r"mere naam (pe|par) kyu", r"मेरे नाम (पे|पर) क्यों"],
     "human": [r"owner se baat", r"baat karni", r"baat karao", r"call me", r"talk to (the )?owner", r"दुकानदार से",
-              r"\bhuman\b", r"insaan", r"मालिक", r"बात करा"],
-    "pay_upi": [r"\bupi\b", r"\bpay\b", r"payment", r"pay karna", r"भुगतान", r"link bhejo", r"gpay", r"phonepe", r"paytm"],
+              r"\bhuman\b", r"insaan", r"मालिक", r"बात करा", r"உரிமையாளர", r"முதலாளி", r"பேசணும்", r"பேச வேண்டும்",
+              r"मालकांशी", r"बोलायचं", r"real person", r"\bperson\b.{0,15}\b(talk|speak)|\b(talk|speak)\b.{0,20}\bperson\b",
+              r"इंसान", r"आदमी से बात", r"बात करनी है", r"bhaiya se baat", r"seth se baat"],
+    "pay_upi": [r"\bupi\b", r"\bpay\b", r"payment", r"pay karna", r"भुगतान", r"link bhejo", r"gpay", r"phonepe", r"paytm",
+                r"paise bhejne", r"paisa bhejna", r"\blink do\b", r"payment link", r"पैसे भेजने", r"लिंक भेजो"],
     "statement": [r"khata", r"statement", r"hisaab", r"hisab", r"हिसाब", r"खाता", r"கணக்கு", r"खाते", r"passbook", r"\bentries\b"],
     "balance": [r"balance", r"baaki", r"\bbaki\b", r"kitna dena", r"udhaar kitna", r"बकाया", r"बाकी", r"நிலுவை",
                 r"उधारी", r"\bdue\b", r"\bowe\b", r"கடன்",
@@ -114,7 +124,8 @@ KW = {
                 r"(kitna|kitne|कितना|कितने|how much)\b.{0,30}\b(hua|total|pending|account|bana|due)\b",
                 r"\b(total|pending|account)\b.{0,30}\b(kitna|kitne|how much)\b"],
     "confirm_khata": [r"udhaa?r", r"उधार", r"khate (me|mein)", r"likh (do|lo|dijiye)", r"\bcredit\b", r"கணக்கில்",
-                      r"\bkhata\b", r"कणக்கு", r"கணக்கு", r"கடன்", r"on (my )?account", r"put it on"],
+                      r"\bkhata\b", r"कणக்கு", r"கணக்கு", r"கடன்", r"on (my )?account", r"put it on",
+                      r"\bmy tab\b", r"\bon tab\b", r"account (pe|par|mein)"],
     "yes": [r"^\s*(haan|han|ha|yes|ok|okay|theek|thik|हाँ|हां|हा|हो|ஆம்|சரி|ji|confirm|bhej do|send)" + END],
     "no": [r"^\s*(nahi|nahin|no|नहीं|नही|नाही|இல்லை|வேண்டாம்)" + END],
     "cancel": [r"cancel", r"रद्द", r"mat bhejo", r"ரத்து", r"rehne do", r"rehne dijiye", r"रहने दो", r"chhod do",
@@ -186,7 +197,8 @@ def parse_items(text: str, products: list[dict]) -> list[OrderItem]:
 # letter, and the match must be unique. Common Hinglish words are never "corrected".
 INTENT_WORDS = {"balance", "statement", "hisaab", "payment", "udhaar", "cancel", "remind", "reminder", "reminders",
                 "message", "messages", "wrong", "galat", "owner", "repeat", "dispute", "account", "pending",
-                "confirm", "credit", "total"}
+                "confirm", "credit", "total", "gadbad", "mistake", "human", "insaan", "under", "within", "budget",
+                "pichle", "pichla", "pichli", "dobara", "usual", "mahine", "month"}
 NEVER_FIX = {"bhai", "bhaiya", "kitna", "kitne", "mera", "meri", "mere", "bhejo", "bhej", "karo", "kardo", "dena",
              "chahiye", "chahie", "wala", "wali", "aur", "abhi", "kal", "aaj", "sale", "send", "please", "thanks",
              "dedo", "lena", "liya", "diya", "nahi", "haan", "mujhe", "hamko", "humko", "sabhi", "sab", "ek", "do",
@@ -205,19 +217,40 @@ def _one_edit(a: str, b: str) -> bool:
 
 
 def fix_spelling(text: str, products: list[dict]) -> str:
-    vocab = {w for w in INTENT_WORDS}
+    """Correct one-letter typos of known words. A product name is only corrected when a quantity stands next
+    to it ("1 bred" → "1 bread"), so "pay kana hai" never turns into an onion ("kanda") order."""
+    product_words = set()
     for p in products:
         for a in p["aliases"]:
             if re.fullmatch(r"[a-z]+", a.lower()):
-                vocab.add(a.lower())
+                product_words.add(a.lower())
+    vocab = INTENT_WORDS | product_words
+    toks = re.findall(r"\S+", text.lower().translate(DEVANAGARI_DIGITS))
+    qty_words = set(NUM_WORDS)
+
+    def near_qty(word: str) -> bool:
+        for i, t in enumerate(toks):
+            if re.sub(r"[^a-z]", "", t) == word:
+                for j in (i - 1, i + 1):
+                    if 0 <= j < len(toks) and (re.fullmatch(r"\d+(?:\.\d+)?x?", toks[j]) or toks[j] in qty_words):
+                        return True
+        return False
 
     def fix(m: re.Match) -> str:
         w = m.group(0)
         low = w.lower()
         if len(low) < 4 or low in vocab or low in NEVER_FIX:
             return w
-        cands = {v for v in vocab if len(v) >= 5 and v[0] == low[0] and _one_edit(low, v)}
-        return cands.pop() if len(cands) == 1 else w
+        cands = sorted((v for v in vocab if len(v) >= 5 and v[0] == low[0] and _one_edit(low, v)), key=len)
+        if not cands:
+            return w
+        # "remindr" is one edit from both "remind" and "reminder": a dropped letter is the likelier typo
+        if len(cands) > 1 and not (len(cands[-1]) > len(cands[-2]) and len(cands[-1]) == len(low) + 1):
+            return w
+        c = cands[-1]
+        if c in product_words and c not in INTENT_WORDS and not near_qty(low):
+            return w
+        return c
     return re.sub(r"[A-Za-z]+", fix, text)
 
 
@@ -262,8 +295,9 @@ def understand_rules(text: str, products: list[dict], ctx: dict) -> Understandin
         u.intent, u.dispute_reason = "dispute", text[:200]
     elif _match("human", text):
         u.intent = "human"
-    elif _match("consent_on", text):
-        u.intent = "consent_on"
+    elif _match("consent_on", text) and not re.search(
+            r"\b(band|stop|mat|nahi|nahin|don'?t|do not|never|no more)\b|बंद|मत|नहीं|नको|வேண்டாம்", text, re.I):
+        u.intent = "consent_on"   # never read "remindr band karo" as a request FOR reminders
     elif pending and _match("pay_upi", text):
         u.intent = "pay_upi"
     elif pending and _match("cancel", text):

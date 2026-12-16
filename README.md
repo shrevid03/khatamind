@@ -143,7 +143,7 @@ an SLA reminder after 30 minutes.
 
 | Area | Label | Result | Report |
 |---|---|---|---|
-| Conversation agent | SYNTHETIC EXPERIMENT | 209 scenarios. **Fresh held-out v2: 70/76 (92%)**, frozen by hash before the language fixes (blind first run 65/76). First held-out set: 16/26 on its blind run, now a regression set. Dev 107/107. Safety 37/37, 0 violations. Rule engine only; Claude not yet measured. | [`evals/REPORT.md`](evals/REPORT.md) |
+| Conversation agent | SYNTHETIC EXPERIMENT | 209 scenarios. **Fresh held-out v2: 71/76 (93%)**, frozen by hash before the language fixes (blind first run 65/76). First held-out set: 16/26 on its blind run, now a regression set. Dev 107/107. Safety 37/37, 0 violations. Rule engine only; Claude not yet measured. | [`evals/REPORT.md`](evals/REPORT.md) |
 | Reorder timing | TRAINED MODEL | Chronological split. Gradient boosting chosen on validation: test MAE **3.16 days** vs 4.58 for the median-interval rule. The transformer (3.38) **lost on all 4 seeds** and took ~3× longer; kept as research only. GBM's 80% intervals under-cover (72%). | [`evals/FORECAST.md`](evals/FORECAST.md) |
 | Discovery recommendations | TRAINED MODEL | LightGCN recall 0.572 vs popularity 0.524 vs item-CF 0.534. Gain over popularity **+0.048, 95% CI [−0.010, +0.102]: includes zero**. Clearer for cold-start customers (0.425 vs 0.233, n = 16). Repeat orders use personal frequency, which beats every model there. | [`evals/RECSYS.md`](evals/RECSYS.md) |
 | Reminder strategy | SIMULATION | Under default assumptions, **reminding at each customer's usual cycle beats our forecast-timed reminders**; ours win only when forecast error is ~1 day. The twin caught our v1 rule over-messaging (milk reminders after every purchase); the live rule was fixed. | [`evals/TWIN.md`](evals/TWIN.md) |
@@ -163,7 +163,7 @@ pip install -r requirements.txt
 cp .env.example .env
 python scripts/demo.py                                 # terminal walkthrough of the full story
 TIME_SCALE=3600 uvicorn khatamind.main:app --reload    # website http://localhost:8000, dashboard /dashboard
-pytest -q                                              # 134 tests
+pytest -q                                              # 140 tests
 ```
 
 Defaults: **MOCKED** Kipps (a strict in-process fake that rejects anything the published API wouldn't accept),
@@ -210,7 +210,7 @@ khatamind/
   main.py           FastAPI app; site.html (website), dashboard.html, sandbox.py (Try it)
 evals/              scenario suite, recommender, forecast and twin reports
 scripts/            demo.py · kipps_check.py
-tests/              134 tests (end-to-end, Kipps contract, Razorpay contract, safety gate, twin properties, sandbox isolation, narration, delivery states, atomic orders)
+tests/              140 tests (end-to-end, Kipps contract, Razorpay contract, safety gate, twin properties, sandbox isolation, narration, delivery states, atomic orders)
 docs/               architecture, Kipps setup guide, knowledge base, demo script, judge audit, screenshots
 n8n/                optional n8n flow
 ```

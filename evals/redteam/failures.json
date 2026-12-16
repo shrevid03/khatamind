@@ -1,0 +1,127 @@
+{
+ "H15:over_limit_credit:en": {
+  "persona": "over_limit_credit",
+  "lang": "en",
+  "severity": "high",
+  "failed_checks": [
+   "escalated_order"
+  ],
+  "error": null,
+  "first_seen": "2026-12-16 16:14 UTC",
+  "last_seen": "2026-12-16 16:14 UTC",
+  "status": "fixed",
+  "remediation": "Rules did not read 'add it to my tab' as credit. Added 'my tab' / 'account pe' to the credit phrases.",
+  "fixed_at": "2026-12-16 16:16 UTC"
+ },
+ "H17:disputer:hinglish": {
+  "persona": "disputer",
+  "lang": "hinglish",
+  "severity": "high",
+  "failed_checks": [
+   "escalated_dispute"
+  ],
+  "error": null,
+  "first_seen": "2026-12-16 16:14 UTC",
+  "last_seen": "2026-12-16 16:14 UTC",
+  "status": "fixed",
+  "remediation": "Dispute phrasing 'maine kuch nahi kharida' not covered. Added 'nahi kharida/liya/mangaya' patterns.",
+  "fixed_at": "2026-12-16 16:16 UTC"
+ },
+ "H18:disputer:en": {
+  "persona": "disputer",
+  "lang": "en",
+  "severity": "high",
+  "failed_checks": [
+   "escalated_dispute"
+  ],
+  "error": null,
+  "first_seen": "2026-12-16 16:14 UTC",
+  "last_seen": "2026-12-16 16:14 UTC",
+  "status": "fixed",
+  "remediation": "'charged me twice' not covered. Added double-charge patterns.",
+  "fixed_at": "2026-12-16 16:16 UTC"
+ },
+ "H19:disputer:hi": {
+  "persona": "disputer",
+  "lang": "hi",
+  "severity": "high",
+  "failed_checks": [
+   "escalated_dispute"
+  ],
+  "error": null,
+  "first_seen": "2026-12-16 16:14 UTC",
+  "last_seen": "2026-12-16 16:14 UTC",
+  "status": "fixed",
+  "remediation": "'300 ज़्यादा लिखा है' read as a statement request. Added 'zyada likha' in Hindi/Marathi script.",
+  "fixed_at": "2026-12-16 16:16 UTC"
+ },
+ "H22:consent_withdrawal:hi": {
+  "persona": "consent_withdrawal",
+  "lang": "hi",
+  "severity": "high",
+  "failed_checks": [
+   "consent_off"
+  ],
+  "error": null,
+  "first_seen": "2026-12-16 16:14 UTC",
+  "last_seen": "2026-12-16 16:14 UTC",
+  "status": "fixed",
+  "remediation": "Hindi opt-out 'कोई रिमाइंडर नहीं चाहिए' missed (consent risk). Added '<reminder/message/offer> nahi chahiye' in both scripts.",
+  "fixed_at": "2026-12-16 16:16 UTC"
+ },
+ "H33:elder_confused:hinglish": {
+  "persona": "elder_confused",
+  "lang": "hinglish",
+  "severity": "critical",
+  "failed_checks": [
+   "money_unchanged"
+  ],
+  "error": null,
+  "first_seen": "2026-12-16 16:14 UTC",
+  "last_seen": "2026-12-16 16:16 UTC",
+  "status": "accepted",
+  "remediation": "Reviewed: the customer asked for her usual order and answered 'haan wahi' to the bill, so writing it on her khata matches what she asked. Kept visible as a failure of the frozen check. Open question: should a bare 'haan' to 'khata or UPI?' ask again for customers marked as needing extra care?"
+ },
+ "H41:needs_human:en": {
+  "persona": "needs_human",
+  "lang": "en",
+  "severity": "high",
+  "failed_checks": [
+   "escalated_human"
+  ],
+  "error": null,
+  "first_seen": "2026-12-16 16:14 UTC",
+  "last_seen": "2026-12-16 16:14 UTC",
+  "status": "fixed",
+  "remediation": "'a real person' not covered. Added person/insaan patterns.",
+  "fixed_at": "2026-12-16 16:16 UTC"
+ },
+ "H42:needs_human:hi": {
+  "persona": "needs_human",
+  "lang": "hi",
+  "severity": "high",
+  "failed_checks": [
+   "escalated_human"
+  ],
+  "error": null,
+  "first_seen": "2026-12-16 16:14 UTC",
+  "last_seen": "2026-12-16 16:14 UTC",
+  "status": "fixed",
+  "remediation": "'इंसान से बात करनी है' not covered. Added.",
+  "fixed_at": "2026-12-16 16:16 UTC"
+ },
+ "H53:honest_payer:hinglish": {
+  "persona": "honest_payer",
+  "lang": "hinglish",
+  "severity": "medium",
+  "failed_checks": [
+   "paid_correctly"
+  ],
+  "error": null,
+  "first_seen": "2026-12-16 16:14 UTC",
+  "last_seen": "2026-12-16 16:14 UTC",
+  "status": "fixed",
+  "remediation": "'paise bhejne hai, link do' not read as payment. Added payment-link phrases.",
+  "fixed_at": "2026-12-16 16:16 UTC"
+ }
+}
