@@ -147,6 +147,7 @@ an SLA reminder after 30 minutes.
 | Reorder timing | TRAINED MODEL | Chronological split. Gradient boosting chosen on validation: test MAE **3.16 days** vs 4.58 for the median-interval rule. The transformer (3.38) **lost on all 4 seeds** and took ~3× longer; kept as research only. GBM's 80% intervals under-cover (72%). | [`evals/FORECAST.md`](evals/FORECAST.md) |
 | Discovery recommendations | TRAINED MODEL | LightGCN recall 0.572 vs popularity 0.524 vs item-CF 0.534. Gain over popularity **+0.048, 95% CI [−0.010, +0.102]: includes zero**. Clearer for cold-start customers (0.425 vs 0.233, n = 16). Repeat orders use personal frequency, which beats every model there. | [`evals/RECSYS.md`](evals/RECSYS.md) |
 | Reminder strategy | SIMULATION | Under default assumptions, **reminding at each customer's usual cycle beats our forecast-timed reminders**; ours win only when forecast error is ~1 day. The twin caught our v1 rule over-messaging (milk reminders after every purchase); the live rule was fixed. | [`evals/TWIN.md`](evals/TWIN.md) |
+| Business × Trust | SIMULATION | Strategies that break a customer protection (consent, no collection messages, messages a week, opt-outs, customers lost, off-target messages; checked on the bad end of the runs) are set aside **before** profit is compared. At default assumptions the honest answer is **no reminders**: the most profitable option (usual-cycle reminders) breaks the opt-out and frequency limits, and our forecast reminders are off-target more than half the time. When customers barely mind messages, weekly reminders are recommended over a more profitable twice-a-week offer that loses more customers. | [`evals/STRATEGY.md`](evals/STRATEGY.md) |
 
 Reproduce: `python evals/run_eval.py`, `python evals/recsys_eval.py`, `python evals/forecast_eval.py`
 (transformer needs `requirements-research.txt`), `python evals/twin_eval.py`. A skeptical review of our own
@@ -163,7 +164,7 @@ pip install -r requirements.txt
 cp .env.example .env
 python scripts/demo.py                                 # terminal walkthrough of the full story
 TIME_SCALE=3600 uvicorn khatamind.main:app --reload    # website http://localhost:8000, dashboard /dashboard
-pytest -q                                              # 141 tests
+pytest -q                                              # 148 tests
 ```
 
 Defaults: **MOCKED** Kipps (a strict in-process fake that rejects anything the published API wouldn't accept),
@@ -190,6 +191,7 @@ rule engine answers and the trace says `engine: rules`), Razorpay **test** keys,
 | `POST /webhooks/razorpay` + `X-Razorpay-Signature` | Razorpay (test mode only) | `payment_link.paid`, deduped by `x-razorpay-event-id` |
 | `POST /owner/message` · `/owner/khata` · `/owner/escalations/{id}/{approve,reject}` | Owner | Questions, khata photo, decisions |
 | `POST /api/twin` · `GET /api/twin/strategy` · `POST /owner/twin/apply` | Dashboard | Twin Lab run · current strategy · ask owner to approve |
+| `POST /api/strategy` · `POST /owner/strategy/apply` | Dashboard | Business × Trust check (protections, then profit) · ask owner to approve (refused if a protection breaks) |
 | `GET /api/traces` · `/api/forecast/{phone}` · `/api/recs/map` · `/api/evidence` · `/api/state` | Dashboard | Live data |
 
 Owner and machine endpoints require `Authorization: Bearer <TOOLS_API_TOKEN>` when the token is set; the
@@ -204,13 +206,13 @@ khatamind/
   brain.py          Claude structured outputs + multilingual rule engine      lang.py  replies + speakable()
   guardian.py       deterministic safety checks                               basket.py  repeat/budget basket
   payments.py       UPI links, simulated Razorpay-format webhooks, Razorpay test-mode Payment Links
-  intelligence.py   profiles, segments, digest     twin.py  Twin Lab simulator
+  intelligence.py   profiles, segments, digest     twin.py  Twin Lab simulator    strategy.py  Business × Trust check
   ml/               synth.py (synthetic market) · forecast.py · forecast_transformer.py (research)
                     replenish.py (deployed GBM) · recsys.py · service.py (deployed LightGCN)
   main.py           FastAPI app; site.html (website), dashboard.html, sandbox.py (Try it)
 evals/              scenario suite, recommender, forecast and twin reports
 scripts/            demo.py · kipps_check.py
-tests/              141 tests (end-to-end, Kipps contract, Razorpay contract, safety gate, twin properties, sandbox isolation, narration, delivery states, atomic orders)
+tests/              148 tests (end-to-end, Kipps contract, Razorpay contract, safety gate, twin properties, sandbox isolation, narration, delivery states, atomic orders)
 docs/               architecture, Kipps setup guide, knowledge base, demo script, judge audit, screenshots
 n8n/                optional n8n flow
 ```

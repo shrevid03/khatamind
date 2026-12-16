@@ -113,14 +113,21 @@ def _run_once(strategy: str, c: Conditions, seed: int) -> dict:
     Z = rng.standard_normal((c.days, N, P), dtype=np.float32)
     revenue = profit = msgs = stockouts = lost = 0.0
     optouts_from_msgs = 0
+    irrelevant = 0                                                  # messages sent when nothing was (nearly) due
+    to_non_consenting = 0                                           # must stay 0 in every strategy
+    week_msgs = np.zeros(N)
+    max_week_msgs = 0
     disc = c.discount if strategy == "discount" else 0.0
     for t in range(c.days):
         if t % 7 == 0:
             used[:] = 0
+            week_msgs[:] = 0
         reachable = consent & ~opted & ~churned
         # ---------------- who gets a message today, and is it about something that is due?
         if strategy == "broadcast":
             send = reachable & (t % 7 == 0)
+        elif strategy == "broadcast_2x":                 # strategy check only: Monday and Thursday offers
+            send = reachable & (t % 7 in (0, 3))
         elif strategy == "fixed_weekly":
             send = reachable & ((t - week_offset) % 7 == 0)
         elif strategy == "history_cycle":
@@ -144,6 +151,10 @@ def _run_once(strategy: str, c: Conditions, seed: int) -> dict:
             near = np.abs(due - t) <= 1.5          # a message helps only if the staple is (nearly) due
             if strategy.startswith("khatamind"):
                 near &= want                       # the message names only the staples it predicts
+            irrelevant += int((send & ~near.any(1)).sum())
+            to_non_consenting += int((send & ~consent).sum())
+            week_msgs += send
+            max_week_msgs = max(max_week_msgs, int(week_msgs.max()))
             relevant_until = np.where(send[:, None] & near, t + 2, relevant_until)
             fatigue = fatigue + send * 0.15 * c.fatigue_sensitivity * np.where(near.any(1), 0.5, 1.0)
             p_opt = 0.002 + 0.08 * fatigue ** 2
@@ -188,7 +199,9 @@ def _run_once(strategy: str, c: Conditions, seed: int) -> dict:
     cost = msgs * c.msg_cost
     return {"revenue": revenue, "gross_profit": profit, "message_cost": cost, "net_profit": profit - cost,
             "messages": msgs, "opt_outs": optouts_from_msgs, "churned": int(churned.sum()),
-            "stockouts": stockouts, "sales_lost_to_other_shops": lost}
+            "stockouts": stockouts, "sales_lost_to_other_shops": lost,
+            "reachable": int(consent.sum()), "irrelevant_messages": irrelevant, "max_messages_one_week": max_week_msgs,
+            "messages_to_non_consenting": to_non_consenting}
 
 
 def run_lab(c: Conditions | None = None, strategies: list[str] | None = None) -> dict:

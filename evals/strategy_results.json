@@ -1,0 +1,6890 @@
+[
+ {
+  "scenario": "Default assumptions",
+  "overrides": {},
+  "limits_name": "Default limits",
+  "limits": {
+   "max_msgs_per_week": 2.0,
+   "max_optout_pct": 5.0,
+   "max_extra_lost_pp": 5.0,
+   "max_irrelevant_pct": 50.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "9 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "history_cycle",
+   "why_not": [
+    "Messages per customer per week",
+    "Customers who opt out"
+   ],
+   "profit_given_up": 1061.7,
+   "people_protected_per_100": 7.78
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 587.38,
+     "p5": -938.8,
+     "p95": 1625.92
+    },
+    "win_share": 0.8,
+    "people_lost_per_100": {
+     "mean": 16.22,
+     "p5": 12.64,
+     "p95": 19.76
+    },
+    "irrelevant_pct": {
+     "mean": 19.44,
+     "p5": 17.71,
+     "p95": 21.99
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -585.27,
+     "p5": -2703.37,
+     "p95": 1833.06
+    },
+    "win_share": 0.4,
+    "people_lost_per_100": {
+     "mean": 48.73,
+     "p5": 43.86,
+     "p95": 56.34
+    },
+    "irrelevant_pct": {
+     "mean": 17.98,
+     "p5": 16.28,
+     "p95": 20.27
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1022.64,
+     "p5": -487.47,
+     "p95": 2416.29
+    },
+    "win_share": 0.85,
+    "people_lost_per_100": {
+     "mean": 15.07,
+     "p5": 11.1,
+     "p95": 19.06
+    },
+    "irrelevant_pct": {
+     "mean": 18.63,
+     "p5": 16.54,
+     "p95": 21.28
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 1061.74,
+     "p5": -65.66,
+     "p95": 1821.48
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.78,
+     "p5": 5.3,
+     "p95": 10.7
+    },
+    "irrelevant_pct": {
+     "mean": 15.14,
+     "p5": 13.27,
+     "p95": 17.24
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1868.44,
+     "p5": -3245.45,
+     "p95": -706.01
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 17.96,
+     "p5": 15.36,
+     "p95": 21.28
+    },
+    "irrelevant_pct": {
+     "mean": 58.2,
+     "p5": 56.36,
+     "p95": 60.17
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1055.91,
+     "p5": -2117.55,
+     "p95": -227.2
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 10.52,
+     "p5": 7.21,
+     "p95": 14.02
+    },
+    "irrelevant_pct": {
+     "mean": 55.01,
+     "p5": 53.32,
+     "p95": 57.76
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -813.35,
+     "p5": -1953.13,
+     "p95": 233.13
+    },
+    "win_share": 0.15,
+    "people_lost_per_100": {
+     "mean": 8.41,
+     "p5": 6.65,
+     "p95": 11.78
+    },
+    "irrelevant_pct": {
+     "mean": 55.02,
+     "p5": 52.91,
+     "p95": 57.25
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -458.94,
+     "p5": -1324.88,
+     "p95": 216.2
+    },
+    "win_share": 0.2,
+    "people_lost_per_100": {
+     "mean": 5.74,
+     "p5": 3.6,
+     "p95": 8.84
+    },
+    "irrelevant_pct": {
+     "mean": 53.99,
+     "p5": 50.75,
+     "p95": 56.91
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -4949.25,
+     "p5": -6689.28,
+     "p95": -2991.2
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 53.17,
+     "p5": 44.77,
+     "p95": 59.28
+    },
+    "irrelevant_pct": {
+     "mean": 40.68,
+     "p5": 38.97,
+     "p95": 42.33
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Default assumptions",
+  "overrides": {},
+  "limits_name": "Looser (3 a week, 8% opt-outs, 8 pp lost, 65% off-target)",
+  "limits": {
+   "max_msgs_per_week": 3.0,
+   "max_optout_pct": 8.0,
+   "max_extra_lost_pp": 8.0,
+   "max_irrelevant_pct": 65.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "5 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "history_cycle",
+   "why_not": [
+    "beats sending nothing in only 90% of runs"
+   ],
+   "profit_given_up": 1061.7,
+   "people_protected_per_100": 7.78
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 587.38,
+     "p5": -938.8,
+     "p95": 1625.92
+    },
+    "win_share": 0.8,
+    "people_lost_per_100": {
+     "mean": 16.22,
+     "p5": 12.64,
+     "p95": 19.76
+    },
+    "irrelevant_pct": {
+     "mean": 19.44,
+     "p5": 17.71,
+     "p95": 21.99
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -585.27,
+     "p5": -2703.37,
+     "p95": 1833.06
+    },
+    "win_share": 0.4,
+    "people_lost_per_100": {
+     "mean": 48.73,
+     "p5": 43.86,
+     "p95": 56.34
+    },
+    "irrelevant_pct": {
+     "mean": 17.98,
+     "p5": 16.28,
+     "p95": 20.27
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 1022.64,
+     "p5": -487.47,
+     "p95": 2416.29
+    },
+    "win_share": 0.85,
+    "people_lost_per_100": {
+     "mean": 15.07,
+     "p5": 11.1,
+     "p95": 19.06
+    },
+    "irrelevant_pct": {
+     "mean": 18.63,
+     "p5": 16.54,
+     "p95": 21.28
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1061.74,
+     "p5": -65.66,
+     "p95": 1821.48
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.78,
+     "p5": 5.3,
+     "p95": 10.7
+    },
+    "irrelevant_pct": {
+     "mean": 15.14,
+     "p5": 13.27,
+     "p95": 17.24
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": -1868.44,
+     "p5": -3245.45,
+     "p95": -706.01
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 17.96,
+     "p5": 15.36,
+     "p95": 21.28
+    },
+    "irrelevant_pct": {
+     "mean": 58.2,
+     "p5": 56.36,
+     "p95": 60.17
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -1055.91,
+     "p5": -2117.55,
+     "p95": -227.2
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 10.52,
+     "p5": 7.21,
+     "p95": 14.02
+    },
+    "irrelevant_pct": {
+     "mean": 55.01,
+     "p5": 53.32,
+     "p95": 57.76
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -813.35,
+     "p5": -1953.13,
+     "p95": 233.13
+    },
+    "win_share": 0.15,
+    "people_lost_per_100": {
+     "mean": 8.41,
+     "p5": 6.65,
+     "p95": 11.78
+    },
+    "irrelevant_pct": {
+     "mean": 55.02,
+     "p5": 52.91,
+     "p95": 57.25
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -458.94,
+     "p5": -1324.88,
+     "p95": 216.2
+    },
+    "win_share": 0.2,
+    "people_lost_per_100": {
+     "mean": 5.74,
+     "p5": 3.6,
+     "p95": 8.84
+    },
+    "irrelevant_pct": {
+     "mean": 53.99,
+     "p5": 50.75,
+     "p95": 56.91
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -4949.25,
+     "p5": -6689.28,
+     "p95": -2991.2
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 53.17,
+     "p5": 44.77,
+     "p95": 59.28
+    },
+    "irrelevant_pct": {
+     "mean": 40.68,
+     "p5": 38.97,
+     "p95": 42.33
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Default assumptions",
+  "overrides": {},
+  "limits_name": "Stricter (1 a week, 3% opt-outs, 3 pp lost, 35% off-target)",
+  "limits": {
+   "max_msgs_per_week": 1.0,
+   "max_optout_pct": 3.0,
+   "max_extra_lost_pp": 3.0,
+   "max_irrelevant_pct": 35.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "9 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "history_cycle",
+   "why_not": [
+    "Messages per customer per week",
+    "Customers who opt out",
+    "Extra customers lost vs sending nothing"
+   ],
+   "profit_given_up": 1061.7,
+   "people_protected_per_100": 7.78
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 587.38,
+     "p5": -938.8,
+     "p95": 1625.92
+    },
+    "win_share": 0.8,
+    "people_lost_per_100": {
+     "mean": 16.22,
+     "p5": 12.64,
+     "p95": 19.76
+    },
+    "irrelevant_pct": {
+     "mean": 19.44,
+     "p5": 17.71,
+     "p95": 21.99
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -585.27,
+     "p5": -2703.37,
+     "p95": 1833.06
+    },
+    "win_share": 0.4,
+    "people_lost_per_100": {
+     "mean": 48.73,
+     "p5": 43.86,
+     "p95": 56.34
+    },
+    "irrelevant_pct": {
+     "mean": 17.98,
+     "p5": 16.28,
+     "p95": 20.27
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1022.64,
+     "p5": -487.47,
+     "p95": 2416.29
+    },
+    "win_share": 0.85,
+    "people_lost_per_100": {
+     "mean": 15.07,
+     "p5": 11.1,
+     "p95": 19.06
+    },
+    "irrelevant_pct": {
+     "mean": 18.63,
+     "p5": 16.54,
+     "p95": 21.28
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1061.74,
+     "p5": -65.66,
+     "p95": 1821.48
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.78,
+     "p5": 5.3,
+     "p95": 10.7
+    },
+    "irrelevant_pct": {
+     "mean": 15.14,
+     "p5": 13.27,
+     "p95": 17.24
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1868.44,
+     "p5": -3245.45,
+     "p95": -706.01
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 17.96,
+     "p5": 15.36,
+     "p95": 21.28
+    },
+    "irrelevant_pct": {
+     "mean": 58.2,
+     "p5": 56.36,
+     "p95": 60.17
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1055.91,
+     "p5": -2117.55,
+     "p95": -227.2
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 10.52,
+     "p5": 7.21,
+     "p95": 14.02
+    },
+    "irrelevant_pct": {
+     "mean": 55.01,
+     "p5": 53.32,
+     "p95": 57.76
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -813.35,
+     "p5": -1953.13,
+     "p95": 233.13
+    },
+    "win_share": 0.15,
+    "people_lost_per_100": {
+     "mean": 8.41,
+     "p5": 6.65,
+     "p95": 11.78
+    },
+    "irrelevant_pct": {
+     "mean": 55.02,
+     "p5": 52.91,
+     "p95": 57.25
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -458.94,
+     "p5": -1324.88,
+     "p95": 216.2
+    },
+    "win_share": 0.2,
+    "people_lost_per_100": {
+     "mean": 5.74,
+     "p5": 3.6,
+     "p95": 8.84
+    },
+    "irrelevant_pct": {
+     "mean": 53.99,
+     "p5": 50.75,
+     "p95": 56.91
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -4949.25,
+     "p5": -6689.28,
+     "p95": -2991.2
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 53.17,
+     "p5": 44.77,
+     "p95": 59.28
+    },
+    "irrelevant_pct": {
+     "mean": 40.68,
+     "p5": 38.97,
+     "p95": 42.33
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Forecast error 1 day (better than measured)",
+  "overrides": {
+   "forecast_mae": 1.0
+  },
+  "limits_name": "Default limits",
+  "limits": {
+   "max_msgs_per_week": 2.0,
+   "max_optout_pct": 5.0,
+   "max_extra_lost_pp": 5.0,
+   "max_irrelevant_pct": 50.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "8 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "khatamind",
+   "why_not": [
+    "Customers who opt out"
+   ],
+   "profit_given_up": 1572.0,
+   "people_protected_per_100": 9.6
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 587.38,
+     "p5": -938.8,
+     "p95": 1625.92
+    },
+    "win_share": 0.8,
+    "people_lost_per_100": {
+     "mean": 16.22,
+     "p5": 12.64,
+     "p95": 19.76
+    },
+    "irrelevant_pct": {
+     "mean": 19.44,
+     "p5": 17.71,
+     "p95": 21.99
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -585.27,
+     "p5": -2703.37,
+     "p95": 1833.06
+    },
+    "win_share": 0.4,
+    "people_lost_per_100": {
+     "mean": 48.73,
+     "p5": 43.86,
+     "p95": 56.34
+    },
+    "irrelevant_pct": {
+     "mean": 17.98,
+     "p5": 16.28,
+     "p95": 20.27
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1022.64,
+     "p5": -487.47,
+     "p95": 2416.29
+    },
+    "win_share": 0.85,
+    "people_lost_per_100": {
+     "mean": 15.07,
+     "p5": 11.1,
+     "p95": 19.06
+    },
+    "irrelevant_pct": {
+     "mean": 18.63,
+     "p5": 16.54,
+     "p95": 21.28
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 1061.74,
+     "p5": -65.66,
+     "p95": 1821.48
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.78,
+     "p5": 5.3,
+     "p95": 10.7
+    },
+    "irrelevant_pct": {
+     "mean": 15.14,
+     "p5": 13.27,
+     "p95": 17.24
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1471.39,
+     "p5": 393.8,
+     "p95": 2697.76
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 14.84,
+     "p5": 11.59,
+     "p95": 17.02
+    },
+    "irrelevant_pct": {
+     "mean": 19.39,
+     "p5": 18.52,
+     "p95": 20.21
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 1571.99,
+     "p5": 175.38,
+     "p95": 2706.85
+    },
+    "win_share": 0.95,
+    "people_lost_per_100": {
+     "mean": 9.6,
+     "p5": 7.68,
+     "p95": 10.8
+    },
+    "irrelevant_pct": {
+     "mean": 18.49,
+     "p5": 17.35,
+     "p95": 19.78
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 1385.63,
+     "p5": -191.73,
+     "p95": 2607.77
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.08,
+     "p5": 4.79,
+     "p95": 9.1
+    },
+    "irrelevant_pct": {
+     "mean": 19.32,
+     "p5": 17.85,
+     "p95": 20.43
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1214.3,
+     "p5": -163.72,
+     "p95": 2206.36
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 5.03,
+     "p5": 2.97,
+     "p95": 7.25
+    },
+    "irrelevant_pct": {
+     "mean": 19.46,
+     "p5": 17.52,
+     "p95": 21.19
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -2374.43,
+     "p5": -3979.11,
+     "p95": -767.94
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 54.73,
+     "p5": 48.99,
+     "p95": 59.39
+    },
+    "irrelevant_pct": {
+     "mean": 10.43,
+     "p5": 9.65,
+     "p95": 10.9
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Forecast error 1 day (better than measured)",
+  "overrides": {
+   "forecast_mae": 1.0
+  },
+  "limits_name": "Looser (3 a week, 8% opt-outs, 8 pp lost, 65% off-target)",
+  "limits": {
+   "max_msgs_per_week": 3.0,
+   "max_optout_pct": 8.0,
+   "max_extra_lost_pp": 8.0,
+   "max_irrelevant_pct": 65.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "khatamind",
+  "steps": [
+   "5 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "1 beat sending nothing in at least 95% of paired runs; 'KhataMind forecast, ≥7 days apart (current rule)' earns the most of those."
+  ],
+  "tradeoff": null,
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 587.38,
+     "p5": -938.8,
+     "p95": 1625.92
+    },
+    "win_share": 0.8,
+    "people_lost_per_100": {
+     "mean": 16.22,
+     "p5": 12.64,
+     "p95": 19.76
+    },
+    "irrelevant_pct": {
+     "mean": 19.44,
+     "p5": 17.71,
+     "p95": 21.99
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -585.27,
+     "p5": -2703.37,
+     "p95": 1833.06
+    },
+    "win_share": 0.4,
+    "people_lost_per_100": {
+     "mean": 48.73,
+     "p5": 43.86,
+     "p95": 56.34
+    },
+    "irrelevant_pct": {
+     "mean": 17.98,
+     "p5": 16.28,
+     "p95": 20.27
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 1022.64,
+     "p5": -487.47,
+     "p95": 2416.29
+    },
+    "win_share": 0.85,
+    "people_lost_per_100": {
+     "mean": 15.07,
+     "p5": 11.1,
+     "p95": 19.06
+    },
+    "irrelevant_pct": {
+     "mean": 18.63,
+     "p5": 16.54,
+     "p95": 21.28
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1061.74,
+     "p5": -65.66,
+     "p95": 1821.48
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.78,
+     "p5": 5.3,
+     "p95": 10.7
+    },
+    "irrelevant_pct": {
+     "mean": 15.14,
+     "p5": 13.27,
+     "p95": 17.24
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 1471.39,
+     "p5": 393.8,
+     "p95": 2697.76
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 14.84,
+     "p5": 11.59,
+     "p95": 17.02
+    },
+    "irrelevant_pct": {
+     "mean": 19.39,
+     "p5": 18.52,
+     "p95": 20.21
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1571.99,
+     "p5": 175.38,
+     "p95": 2706.85
+    },
+    "win_share": 0.95,
+    "people_lost_per_100": {
+     "mean": 9.6,
+     "p5": 7.68,
+     "p95": 10.8
+    },
+    "irrelevant_pct": {
+     "mean": 18.49,
+     "p5": 17.35,
+     "p95": 19.78
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1385.63,
+     "p5": -191.73,
+     "p95": 2607.77
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.08,
+     "p5": 4.79,
+     "p95": 9.1
+    },
+    "irrelevant_pct": {
+     "mean": 19.32,
+     "p5": 17.85,
+     "p95": 20.43
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1214.3,
+     "p5": -163.72,
+     "p95": 2206.36
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 5.03,
+     "p5": 2.97,
+     "p95": 7.25
+    },
+    "irrelevant_pct": {
+     "mean": 19.46,
+     "p5": 17.52,
+     "p95": 21.19
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -2374.43,
+     "p5": -3979.11,
+     "p95": -767.94
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 54.73,
+     "p5": 48.99,
+     "p95": 59.39
+    },
+    "irrelevant_pct": {
+     "mean": 10.43,
+     "p5": 9.65,
+     "p95": 10.9
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Forecast error 1 day (better than measured)",
+  "overrides": {
+   "forecast_mae": 1.0
+  },
+  "limits_name": "Stricter (1 a week, 3% opt-outs, 3 pp lost, 35% off-target)",
+  "limits": {
+   "max_msgs_per_week": 1.0,
+   "max_optout_pct": 3.0,
+   "max_extra_lost_pp": 3.0,
+   "max_irrelevant_pct": 35.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "9 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "khatamind",
+   "why_not": [
+    "Customers who opt out",
+    "Extra customers lost vs sending nothing"
+   ],
+   "profit_given_up": 1572.0,
+   "people_protected_per_100": 9.6
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 587.38,
+     "p5": -938.8,
+     "p95": 1625.92
+    },
+    "win_share": 0.8,
+    "people_lost_per_100": {
+     "mean": 16.22,
+     "p5": 12.64,
+     "p95": 19.76
+    },
+    "irrelevant_pct": {
+     "mean": 19.44,
+     "p5": 17.71,
+     "p95": 21.99
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -585.27,
+     "p5": -2703.37,
+     "p95": 1833.06
+    },
+    "win_share": 0.4,
+    "people_lost_per_100": {
+     "mean": 48.73,
+     "p5": 43.86,
+     "p95": 56.34
+    },
+    "irrelevant_pct": {
+     "mean": 17.98,
+     "p5": 16.28,
+     "p95": 20.27
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1022.64,
+     "p5": -487.47,
+     "p95": 2416.29
+    },
+    "win_share": 0.85,
+    "people_lost_per_100": {
+     "mean": 15.07,
+     "p5": 11.1,
+     "p95": 19.06
+    },
+    "irrelevant_pct": {
+     "mean": 18.63,
+     "p5": 16.54,
+     "p95": 21.28
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1061.74,
+     "p5": -65.66,
+     "p95": 1821.48
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.78,
+     "p5": 5.3,
+     "p95": 10.7
+    },
+    "irrelevant_pct": {
+     "mean": 15.14,
+     "p5": 13.27,
+     "p95": 17.24
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1471.39,
+     "p5": 393.8,
+     "p95": 2697.76
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 14.84,
+     "p5": 11.59,
+     "p95": 17.02
+    },
+    "irrelevant_pct": {
+     "mean": 19.39,
+     "p5": 18.52,
+     "p95": 20.21
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1571.99,
+     "p5": 175.38,
+     "p95": 2706.85
+    },
+    "win_share": 0.95,
+    "people_lost_per_100": {
+     "mean": 9.6,
+     "p5": 7.68,
+     "p95": 10.8
+    },
+    "irrelevant_pct": {
+     "mean": 18.49,
+     "p5": 17.35,
+     "p95": 19.78
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1385.63,
+     "p5": -191.73,
+     "p95": 2607.77
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.08,
+     "p5": 4.79,
+     "p95": 9.1
+    },
+    "irrelevant_pct": {
+     "mean": 19.32,
+     "p5": 17.85,
+     "p95": 20.43
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1214.3,
+     "p5": -163.72,
+     "p95": 2206.36
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 5.03,
+     "p5": 2.97,
+     "p95": 7.25
+    },
+    "irrelevant_pct": {
+     "mean": 19.46,
+     "p5": 17.52,
+     "p95": 21.19
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -2374.43,
+     "p5": -3979.11,
+     "p95": -767.94
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 54.73,
+     "p5": 48.99,
+     "p95": 59.39
+    },
+    "irrelevant_pct": {
+     "mean": 10.43,
+     "p5": 9.65,
+     "p95": 10.9
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Forecast error 8 days (much worse)",
+  "overrides": {
+   "forecast_mae": 8.0
+  },
+  "limits_name": "Default limits",
+  "limits": {
+   "max_msgs_per_week": 2.0,
+   "max_optout_pct": 5.0,
+   "max_extra_lost_pp": 5.0,
+   "max_irrelevant_pct": 50.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "9 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "history_cycle",
+   "why_not": [
+    "Messages per customer per week",
+    "Customers who opt out"
+   ],
+   "profit_given_up": 1061.7,
+   "people_protected_per_100": 7.78
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 587.38,
+     "p5": -938.8,
+     "p95": 1625.92
+    },
+    "win_share": 0.8,
+    "people_lost_per_100": {
+     "mean": 16.22,
+     "p5": 12.64,
+     "p95": 19.76
+    },
+    "irrelevant_pct": {
+     "mean": 19.44,
+     "p5": 17.71,
+     "p95": 21.99
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -585.27,
+     "p5": -2703.37,
+     "p95": 1833.06
+    },
+    "win_share": 0.4,
+    "people_lost_per_100": {
+     "mean": 48.73,
+     "p5": 43.86,
+     "p95": 56.34
+    },
+    "irrelevant_pct": {
+     "mean": 17.98,
+     "p5": 16.28,
+     "p95": 20.27
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1022.64,
+     "p5": -487.47,
+     "p95": 2416.29
+    },
+    "win_share": 0.85,
+    "people_lost_per_100": {
+     "mean": 15.07,
+     "p5": 11.1,
+     "p95": 19.06
+    },
+    "irrelevant_pct": {
+     "mean": 18.63,
+     "p5": 16.54,
+     "p95": 21.28
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 1061.74,
+     "p5": -65.66,
+     "p95": 1821.48
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.78,
+     "p5": 5.3,
+     "p95": 10.7
+    },
+    "irrelevant_pct": {
+     "mean": 15.14,
+     "p5": 13.27,
+     "p95": 17.24
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -2362.81,
+     "p5": -3484.54,
+     "p95": -990.21
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 14.82,
+     "p5": 11.13,
+     "p95": 18.9
+    },
+    "irrelevant_pct": {
+     "mean": 75.35,
+     "p5": 73.88,
+     "p95": 76.75
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1676.37,
+     "p5": -2811.96,
+     "p95": -764.58
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 9.61,
+     "p5": 5.81,
+     "p95": 12.75
+    },
+    "irrelevant_pct": {
+     "mean": 73.27,
+     "p5": 71.03,
+     "p95": 75.34
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1410.72,
+     "p5": -2804.81,
+     "p95": -445.82
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 7.36,
+     "p5": 4.57,
+     "p95": 9.54
+    },
+    "irrelevant_pct": {
+     "mean": 72.99,
+     "p5": 69.88,
+     "p95": 75.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1161.82,
+     "p5": -1867.09,
+     "p95": -252.73
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 5.8,
+     "p5": 4.16,
+     "p95": 7.87
+    },
+    "irrelevant_pct": {
+     "mean": 72.65,
+     "p5": 70.73,
+     "p95": 74.36
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -4550.6,
+     "p5": -6390.53,
+     "p95": -3097.07
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 40.23,
+     "p5": 35.07,
+     "p95": 46.86
+    },
+    "irrelevant_pct": {
+     "mean": 58.46,
+     "p5": 55.58,
+     "p95": 60.73
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Forecast error 8 days (much worse)",
+  "overrides": {
+   "forecast_mae": 8.0
+  },
+  "limits_name": "Looser (3 a week, 8% opt-outs, 8 pp lost, 65% off-target)",
+  "limits": {
+   "max_msgs_per_week": 3.0,
+   "max_optout_pct": 8.0,
+   "max_extra_lost_pp": 8.0,
+   "max_irrelevant_pct": 65.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "8 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "history_cycle",
+   "why_not": [
+    "beats sending nothing in only 90% of runs"
+   ],
+   "profit_given_up": 1061.7,
+   "people_protected_per_100": 7.78
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 587.38,
+     "p5": -938.8,
+     "p95": 1625.92
+    },
+    "win_share": 0.8,
+    "people_lost_per_100": {
+     "mean": 16.22,
+     "p5": 12.64,
+     "p95": 19.76
+    },
+    "irrelevant_pct": {
+     "mean": 19.44,
+     "p5": 17.71,
+     "p95": 21.99
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -585.27,
+     "p5": -2703.37,
+     "p95": 1833.06
+    },
+    "win_share": 0.4,
+    "people_lost_per_100": {
+     "mean": 48.73,
+     "p5": 43.86,
+     "p95": 56.34
+    },
+    "irrelevant_pct": {
+     "mean": 17.98,
+     "p5": 16.28,
+     "p95": 20.27
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 1022.64,
+     "p5": -487.47,
+     "p95": 2416.29
+    },
+    "win_share": 0.85,
+    "people_lost_per_100": {
+     "mean": 15.07,
+     "p5": 11.1,
+     "p95": 19.06
+    },
+    "irrelevant_pct": {
+     "mean": 18.63,
+     "p5": 16.54,
+     "p95": 21.28
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1061.74,
+     "p5": -65.66,
+     "p95": 1821.48
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.78,
+     "p5": 5.3,
+     "p95": 10.7
+    },
+    "irrelevant_pct": {
+     "mean": 15.14,
+     "p5": 13.27,
+     "p95": 17.24
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -2362.81,
+     "p5": -3484.54,
+     "p95": -990.21
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 14.82,
+     "p5": 11.13,
+     "p95": 18.9
+    },
+    "irrelevant_pct": {
+     "mean": 75.35,
+     "p5": 73.88,
+     "p95": 76.75
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1676.37,
+     "p5": -2811.96,
+     "p95": -764.58
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 9.61,
+     "p5": 5.81,
+     "p95": 12.75
+    },
+    "irrelevant_pct": {
+     "mean": 73.27,
+     "p5": 71.03,
+     "p95": 75.34
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1410.72,
+     "p5": -2804.81,
+     "p95": -445.82
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 7.36,
+     "p5": 4.57,
+     "p95": 9.54
+    },
+    "irrelevant_pct": {
+     "mean": 72.99,
+     "p5": 69.88,
+     "p95": 75.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1161.82,
+     "p5": -1867.09,
+     "p95": -252.73
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 5.8,
+     "p5": 4.16,
+     "p95": 7.87
+    },
+    "irrelevant_pct": {
+     "mean": 72.65,
+     "p5": 70.73,
+     "p95": 74.36
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -4550.6,
+     "p5": -6390.53,
+     "p95": -3097.07
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 40.23,
+     "p5": 35.07,
+     "p95": 46.86
+    },
+    "irrelevant_pct": {
+     "mean": 58.46,
+     "p5": 55.58,
+     "p95": 60.73
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Forecast error 8 days (much worse)",
+  "overrides": {
+   "forecast_mae": 8.0
+  },
+  "limits_name": "Stricter (1 a week, 3% opt-outs, 3 pp lost, 35% off-target)",
+  "limits": {
+   "max_msgs_per_week": 1.0,
+   "max_optout_pct": 3.0,
+   "max_extra_lost_pp": 3.0,
+   "max_irrelevant_pct": 35.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "9 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "history_cycle",
+   "why_not": [
+    "Messages per customer per week",
+    "Customers who opt out",
+    "Extra customers lost vs sending nothing"
+   ],
+   "profit_given_up": 1061.7,
+   "people_protected_per_100": 7.78
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 587.38,
+     "p5": -938.8,
+     "p95": 1625.92
+    },
+    "win_share": 0.8,
+    "people_lost_per_100": {
+     "mean": 16.22,
+     "p5": 12.64,
+     "p95": 19.76
+    },
+    "irrelevant_pct": {
+     "mean": 19.44,
+     "p5": 17.71,
+     "p95": 21.99
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -585.27,
+     "p5": -2703.37,
+     "p95": 1833.06
+    },
+    "win_share": 0.4,
+    "people_lost_per_100": {
+     "mean": 48.73,
+     "p5": 43.86,
+     "p95": 56.34
+    },
+    "irrelevant_pct": {
+     "mean": 17.98,
+     "p5": 16.28,
+     "p95": 20.27
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1022.64,
+     "p5": -487.47,
+     "p95": 2416.29
+    },
+    "win_share": 0.85,
+    "people_lost_per_100": {
+     "mean": 15.07,
+     "p5": 11.1,
+     "p95": 19.06
+    },
+    "irrelevant_pct": {
+     "mean": 18.63,
+     "p5": 16.54,
+     "p95": 21.28
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 1061.74,
+     "p5": -65.66,
+     "p95": 1821.48
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.78,
+     "p5": 5.3,
+     "p95": 10.7
+    },
+    "irrelevant_pct": {
+     "mean": 15.14,
+     "p5": 13.27,
+     "p95": 17.24
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -2362.81,
+     "p5": -3484.54,
+     "p95": -990.21
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 14.82,
+     "p5": 11.13,
+     "p95": 18.9
+    },
+    "irrelevant_pct": {
+     "mean": 75.35,
+     "p5": 73.88,
+     "p95": 76.75
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1676.37,
+     "p5": -2811.96,
+     "p95": -764.58
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 9.61,
+     "p5": 5.81,
+     "p95": 12.75
+    },
+    "irrelevant_pct": {
+     "mean": 73.27,
+     "p5": 71.03,
+     "p95": 75.34
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1410.72,
+     "p5": -2804.81,
+     "p95": -445.82
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 7.36,
+     "p5": 4.57,
+     "p95": 9.54
+    },
+    "irrelevant_pct": {
+     "mean": 72.99,
+     "p5": 69.88,
+     "p95": 75.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1161.82,
+     "p5": -1867.09,
+     "p95": -252.73
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 5.8,
+     "p5": 4.16,
+     "p95": 7.87
+    },
+    "irrelevant_pct": {
+     "mean": 72.65,
+     "p5": 70.73,
+     "p95": 74.36
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -4550.6,
+     "p5": -6390.53,
+     "p95": -3097.07
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 40.23,
+     "p5": 35.07,
+     "p95": 46.86
+    },
+    "irrelevant_pct": {
+     "mean": 58.46,
+     "p5": 55.58,
+     "p95": 60.73
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Customers barely mind messages (fatigue 0.1)",
+  "overrides": {
+   "fatigue_sensitivity": 0.1
+  },
+  "limits_name": "Default limits",
+  "limits": {
+   "max_msgs_per_week": 2.0,
+   "max_optout_pct": 5.0,
+   "max_extra_lost_pp": 5.0,
+   "max_irrelevant_pct": 50.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "fixed_weekly",
+  "steps": [
+   "7 of 12 strategies break a customer protection and are set aside.",
+   "3 more pass but the live app cannot run them yet.",
+   "1 beat sending nothing in at least 95% of paired runs; 'Weekly reminder (own weekday)' earns the most of those."
+  ],
+  "tradeoff": {
+   "most_profitable": "broadcast_2x",
+   "why_not": [
+    "Customers who opt out"
+   ],
+   "profit_given_up": 3937.6,
+   "people_protected_per_100": 4.75
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 4146.11,
+     "p5": 2395.81,
+     "p95": 5309.28
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 3.5,
+     "p5": 1.46,
+     "p95": 5.15
+    },
+    "irrelevant_pct": {
+     "mean": 19.48,
+     "p5": 17.78,
+     "p95": 22.15
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 8243.62,
+     "p5": 6278.21,
+     "p95": 10059.51
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 7.77,
+     "p5": 4.45,
+     "p95": 10.5
+    },
+    "irrelevant_pct": {
+     "mean": 18.27,
+     "p5": 16.9,
+     "p95": 20.58
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 4306.03,
+     "p5": 3041.04,
+     "p95": 5470.65
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 3.02,
+     "p5": 1.44,
+     "p95": 4.43
+    },
+    "irrelevant_pct": {
+     "mean": 18.82,
+     "p5": 16.57,
+     "p95": 21.93
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week"
+    ],
+    "net_gain": {
+     "mean": 2937.05,
+     "p5": 2038.68,
+     "p95": 3772.92
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 1.92,
+     "p5": 0.0,
+     "p95": 3.87
+    },
+    "irrelevant_pct": {
+     "mean": 15.03,
+     "p5": 13.32,
+     "p95": 17.15
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 1066.14,
+     "p5": 177.42,
+     "p95": 1723.55
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 2.94,
+     "p5": 1.46,
+     "p95": 4.35
+    },
+    "irrelevant_pct": {
+     "mean": 58.17,
+     "p5": 56.25,
+     "p95": 59.77
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 1139.09,
+     "p5": 488.76,
+     "p95": 1843.01
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 1.98,
+     "p5": 0.49,
+     "p95": 3.89
+    },
+    "irrelevant_pct": {
+     "mean": 55.02,
+     "p5": 53.62,
+     "p95": 57.83
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 924.2,
+     "p5": 234.27,
+     "p95": 1454.55
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 1.41,
+     "p5": 0.48,
+     "p95": 2.52
+    },
+    "irrelevant_pct": {
+     "mean": 55.06,
+     "p5": 53.05,
+     "p95": 57.41
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 784.64,
+     "p5": 233.74,
+     "p95": 1165.21
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 1.29,
+     "p5": 0.0,
+     "p95": 2.5
+    },
+    "irrelevant_pct": {
+     "mean": 54.09,
+     "p5": 51.23,
+     "p95": 57.15
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 630.29,
+     "p5": -532.59,
+     "p95": 1664.52
+    },
+    "win_share": 0.8,
+    "people_lost_per_100": {
+     "mean": 6.86,
+     "p5": 4.47,
+     "p95": 10.16
+    },
+    "irrelevant_pct": {
+     "mean": 38.9,
+     "p5": 37.27,
+     "p95": 40.36
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Customers barely mind messages (fatigue 0.1)",
+  "overrides": {
+   "fatigue_sensitivity": 0.1
+  },
+  "limits_name": "Looser (3 a week, 8% opt-outs, 8 pp lost, 65% off-target)",
+  "limits": {
+   "max_msgs_per_week": 3.0,
+   "max_optout_pct": 8.0,
+   "max_extra_lost_pp": 8.0,
+   "max_irrelevant_pct": 65.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "fixed_weekly",
+  "steps": [
+   "2 of 12 strategies break a customer protection and are set aside.",
+   "3 more pass but the live app cannot run them yet.",
+   "6 beat sending nothing in at least 95% of paired runs; 'Weekly reminder (own weekday)' earns the most of those."
+  ],
+  "tradeoff": {
+   "most_profitable": "broadcast_2x",
+   "why_not": [
+    "Customers who opt out"
+   ],
+   "profit_given_up": 3937.6,
+   "people_protected_per_100": 4.75
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 4146.11,
+     "p5": 2395.81,
+     "p95": 5309.28
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 3.5,
+     "p5": 1.46,
+     "p95": 5.15
+    },
+    "irrelevant_pct": {
+     "mean": 19.48,
+     "p5": 17.78,
+     "p95": 22.15
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 8243.62,
+     "p5": 6278.21,
+     "p95": 10059.51
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 7.77,
+     "p5": 4.45,
+     "p95": 10.5
+    },
+    "irrelevant_pct": {
+     "mean": 18.27,
+     "p5": 16.9,
+     "p95": 20.58
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 4306.03,
+     "p5": 3041.04,
+     "p95": 5470.65
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 3.02,
+     "p5": 1.44,
+     "p95": 4.43
+    },
+    "irrelevant_pct": {
+     "mean": 18.82,
+     "p5": 16.57,
+     "p95": 21.93
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "history_cycle",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 2937.05,
+     "p5": 2038.68,
+     "p95": 3772.92
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 1.92,
+     "p5": 0.0,
+     "p95": 3.87
+    },
+    "irrelevant_pct": {
+     "mean": 15.03,
+     "p5": 13.32,
+     "p95": 17.15
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1066.14,
+     "p5": 177.42,
+     "p95": 1723.55
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 2.94,
+     "p5": 1.46,
+     "p95": 4.35
+    },
+    "irrelevant_pct": {
+     "mean": 58.17,
+     "p5": 56.25,
+     "p95": 59.77
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1139.09,
+     "p5": 488.76,
+     "p95": 1843.01
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 1.98,
+     "p5": 0.49,
+     "p95": 3.89
+    },
+    "irrelevant_pct": {
+     "mean": 55.02,
+     "p5": 53.62,
+     "p95": 57.83
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 924.2,
+     "p5": 234.27,
+     "p95": 1454.55
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 1.41,
+     "p5": 0.48,
+     "p95": 2.52
+    },
+    "irrelevant_pct": {
+     "mean": 55.06,
+     "p5": 53.05,
+     "p95": 57.41
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 784.64,
+     "p5": 233.74,
+     "p95": 1165.21
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 1.29,
+     "p5": 0.0,
+     "p95": 2.5
+    },
+    "irrelevant_pct": {
+     "mean": 54.09,
+     "p5": 51.23,
+     "p95": 57.15
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week"
+    ],
+    "net_gain": {
+     "mean": 630.29,
+     "p5": -532.59,
+     "p95": 1664.52
+    },
+    "win_share": 0.8,
+    "people_lost_per_100": {
+     "mean": 6.86,
+     "p5": 4.47,
+     "p95": 10.16
+    },
+    "irrelevant_pct": {
+     "mean": 38.9,
+     "p5": 37.27,
+     "p95": 40.36
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Customers barely mind messages (fatigue 0.1)",
+  "overrides": {
+   "fatigue_sensitivity": 0.1
+  },
+  "limits_name": "Stricter (1 a week, 3% opt-outs, 3 pp lost, 35% off-target)",
+  "limits": {
+   "max_msgs_per_week": 1.0,
+   "max_optout_pct": 3.0,
+   "max_extra_lost_pp": 3.0,
+   "max_irrelevant_pct": 35.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "9 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "broadcast_2x",
+   "why_not": [
+    "Messages per customer per week",
+    "Customers who opt out"
+   ],
+   "profit_given_up": 8243.6,
+   "people_protected_per_100": 7.77
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 4146.11,
+     "p5": 2395.81,
+     "p95": 5309.28
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 3.5,
+     "p5": 1.46,
+     "p95": 5.15
+    },
+    "irrelevant_pct": {
+     "mean": 19.48,
+     "p5": 17.78,
+     "p95": 22.15
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 8243.62,
+     "p5": 6278.21,
+     "p95": 10059.51
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 7.77,
+     "p5": 4.45,
+     "p95": 10.5
+    },
+    "irrelevant_pct": {
+     "mean": 18.27,
+     "p5": 16.9,
+     "p95": 20.58
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 4306.03,
+     "p5": 3041.04,
+     "p95": 5470.65
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 3.02,
+     "p5": 1.44,
+     "p95": 4.43
+    },
+    "irrelevant_pct": {
+     "mean": 18.82,
+     "p5": 16.57,
+     "p95": 21.93
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 2937.05,
+     "p5": 2038.68,
+     "p95": 3772.92
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 1.92,
+     "p5": 0.0,
+     "p95": 3.87
+    },
+    "irrelevant_pct": {
+     "mean": 15.03,
+     "p5": 13.32,
+     "p95": 17.15
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 1066.14,
+     "p5": 177.42,
+     "p95": 1723.55
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 2.94,
+     "p5": 1.46,
+     "p95": 4.35
+    },
+    "irrelevant_pct": {
+     "mean": 58.17,
+     "p5": 56.25,
+     "p95": 59.77
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 1139.09,
+     "p5": 488.76,
+     "p95": 1843.01
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 1.98,
+     "p5": 0.49,
+     "p95": 3.89
+    },
+    "irrelevant_pct": {
+     "mean": 55.02,
+     "p5": 53.62,
+     "p95": 57.83
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 924.2,
+     "p5": 234.27,
+     "p95": 1454.55
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 1.41,
+     "p5": 0.48,
+     "p95": 2.52
+    },
+    "irrelevant_pct": {
+     "mean": 55.06,
+     "p5": 53.05,
+     "p95": 57.41
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 784.64,
+     "p5": 233.74,
+     "p95": 1165.21
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 1.29,
+     "p5": 0.0,
+     "p95": 2.5
+    },
+    "irrelevant_pct": {
+     "mean": 54.09,
+     "p5": 51.23,
+     "p95": 57.15
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 630.29,
+     "p5": -532.59,
+     "p95": 1664.52
+    },
+    "win_share": 0.8,
+    "people_lost_per_100": {
+     "mean": 6.86,
+     "p5": 4.47,
+     "p95": 10.16
+    },
+    "irrelevant_pct": {
+     "mean": 38.9,
+     "p5": 37.27,
+     "p95": 40.36
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Cheap messages, low fatigue",
+  "overrides": {
+   "msg_cost": 0.1,
+   "fatigue_sensitivity": 0.3
+  },
+  "limits_name": "Default limits",
+  "limits": {
+   "max_msgs_per_week": 2.0,
+   "max_optout_pct": 5.0,
+   "max_extra_lost_pp": 5.0,
+   "max_irrelevant_pct": 50.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "fixed_weekly",
+  "steps": [
+   "8 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "1 beat sending nothing in at least 95% of paired runs; 'Weekly reminder (own weekday)' earns the most of those."
+  ],
+  "tradeoff": {
+   "most_profitable": "broadcast_2x",
+   "why_not": [
+    "Customers who opt out"
+   ],
+   "profit_given_up": 4373.8,
+   "people_protected_per_100": 8.69
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 5129.28,
+     "p5": 3562.07,
+     "p95": 6719.85
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 5.53,
+     "p5": 2.91,
+     "p95": 7.78
+    },
+    "irrelevant_pct": {
+     "mean": 19.49,
+     "p5": 17.69,
+     "p95": 22.33
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 9835.02,
+     "p5": 7491.74,
+     "p95": 12017.65
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 13.47,
+     "p5": 10.23,
+     "p95": 16.15
+    },
+    "irrelevant_pct": {
+     "mean": 18.32,
+     "p5": 16.86,
+     "p95": 20.51
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 5461.21,
+     "p5": 4331.12,
+     "p95": 6653.6
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 4.78,
+     "p5": 2.85,
+     "p95": 6.64
+    },
+    "irrelevant_pct": {
+     "mean": 18.8,
+     "p5": 16.53,
+     "p95": 21.93
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week"
+    ],
+    "net_gain": {
+     "mean": 3566.13,
+     "p5": 2491.26,
+     "p95": 4400.09
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 3.18,
+     "p5": 0.49,
+     "p95": 4.95
+    },
+    "irrelevant_pct": {
+     "mean": 15.04,
+     "p5": 13.09,
+     "p95": 17.07
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 1911.06,
+     "p5": 756.71,
+     "p95": 3156.81
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 5.22,
+     "p5": 3.32,
+     "p95": 6.84
+    },
+    "irrelevant_pct": {
+     "mean": 58.15,
+     "p5": 56.37,
+     "p95": 59.7
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 1714.02,
+     "p5": 936.17,
+     "p95": 2465.06
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 3.54,
+     "p5": 1.94,
+     "p95": 4.71
+    },
+    "irrelevant_pct": {
+     "mean": 55.04,
+     "p5": 53.63,
+     "p95": 57.65
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 1437.27,
+     "p5": 488.68,
+     "p95": 2155.03
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 2.82,
+     "p5": 1.49,
+     "p95": 3.95
+    },
+    "irrelevant_pct": {
+     "mean": 55.05,
+     "p5": 53.01,
+     "p95": 57.25
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 1130.56,
+     "p5": 520.74,
+     "p95": 1547.26
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 2.37,
+     "p5": 0.94,
+     "p95": 3.87
+    },
+    "irrelevant_pct": {
+     "mean": 54.08,
+     "p5": 51.32,
+     "p95": 57.26
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 2372.27,
+     "p5": 1211.87,
+     "p95": 3486.52
+    },
+    "win_share": 0.95,
+    "people_lost_per_100": {
+     "mean": 14.72,
+     "p5": 11.64,
+     "p95": 18.23
+    },
+    "irrelevant_pct": {
+     "mean": 39.16,
+     "p5": 37.74,
+     "p95": 40.72
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Cheap messages, low fatigue",
+  "overrides": {
+   "msg_cost": 0.1,
+   "fatigue_sensitivity": 0.3
+  },
+  "limits_name": "Looser (3 a week, 8% opt-outs, 8 pp lost, 65% off-target)",
+  "limits": {
+   "max_msgs_per_week": 3.0,
+   "max_optout_pct": 8.0,
+   "max_extra_lost_pp": 8.0,
+   "max_irrelevant_pct": 65.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "fixed_weekly",
+  "steps": [
+   "2 of 12 strategies break a customer protection and are set aside.",
+   "3 more pass but the live app cannot run them yet.",
+   "6 beat sending nothing in at least 95% of paired runs; 'Weekly reminder (own weekday)' earns the most of those."
+  ],
+  "tradeoff": {
+   "most_profitable": "broadcast_2x",
+   "why_not": [
+    "Customers who opt out"
+   ],
+   "profit_given_up": 4373.8,
+   "people_protected_per_100": 8.69
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 5129.28,
+     "p5": 3562.07,
+     "p95": 6719.85
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 5.53,
+     "p5": 2.91,
+     "p95": 7.78
+    },
+    "irrelevant_pct": {
+     "mean": 19.49,
+     "p5": 17.69,
+     "p95": 22.33
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 9835.02,
+     "p5": 7491.74,
+     "p95": 12017.65
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 13.47,
+     "p5": 10.23,
+     "p95": 16.15
+    },
+    "irrelevant_pct": {
+     "mean": 18.32,
+     "p5": 16.86,
+     "p95": 20.51
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 5461.21,
+     "p5": 4331.12,
+     "p95": 6653.6
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 4.78,
+     "p5": 2.85,
+     "p95": 6.64
+    },
+    "irrelevant_pct": {
+     "mean": 18.8,
+     "p5": 16.53,
+     "p95": 21.93
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "history_cycle",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 3566.13,
+     "p5": 2491.26,
+     "p95": 4400.09
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 3.18,
+     "p5": 0.49,
+     "p95": 4.95
+    },
+    "irrelevant_pct": {
+     "mean": 15.04,
+     "p5": 13.09,
+     "p95": 17.07
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1911.06,
+     "p5": 756.71,
+     "p95": 3156.81
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 5.22,
+     "p5": 3.32,
+     "p95": 6.84
+    },
+    "irrelevant_pct": {
+     "mean": 58.15,
+     "p5": 56.37,
+     "p95": 59.7
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1714.02,
+     "p5": 936.17,
+     "p95": 2465.06
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 3.54,
+     "p5": 1.94,
+     "p95": 4.71
+    },
+    "irrelevant_pct": {
+     "mean": 55.04,
+     "p5": 53.63,
+     "p95": 57.65
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1437.27,
+     "p5": 488.68,
+     "p95": 2155.03
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 2.82,
+     "p5": 1.49,
+     "p95": 3.95
+    },
+    "irrelevant_pct": {
+     "mean": 55.05,
+     "p5": 53.01,
+     "p95": 57.25
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 1130.56,
+     "p5": 520.74,
+     "p95": 1547.26
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 2.37,
+     "p5": 0.94,
+     "p95": 3.87
+    },
+    "irrelevant_pct": {
+     "mean": 54.08,
+     "p5": 51.32,
+     "p95": 57.26
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 2372.27,
+     "p5": 1211.87,
+     "p95": 3486.52
+    },
+    "win_share": 0.95,
+    "people_lost_per_100": {
+     "mean": 14.72,
+     "p5": 11.64,
+     "p95": 18.23
+    },
+    "irrelevant_pct": {
+     "mean": 39.16,
+     "p5": 37.74,
+     "p95": 40.72
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Cheap messages, low fatigue",
+  "overrides": {
+   "msg_cost": 0.1,
+   "fatigue_sensitivity": 0.3
+  },
+  "limits_name": "Stricter (1 a week, 3% opt-outs, 3 pp lost, 35% off-target)",
+  "limits": {
+   "max_msgs_per_week": 1.0,
+   "max_optout_pct": 3.0,
+   "max_extra_lost_pp": 3.0,
+   "max_irrelevant_pct": 35.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "9 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "broadcast_2x",
+   "why_not": [
+    "Messages per customer per week",
+    "Customers who opt out",
+    "Extra customers lost vs sending nothing"
+   ],
+   "profit_given_up": 9835.0,
+   "people_protected_per_100": 13.47
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 5129.28,
+     "p5": 3562.07,
+     "p95": 6719.85
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 5.53,
+     "p5": 2.91,
+     "p95": 7.78
+    },
+    "irrelevant_pct": {
+     "mean": 19.49,
+     "p5": 17.69,
+     "p95": 22.33
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 9835.02,
+     "p5": 7491.74,
+     "p95": 12017.65
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 13.47,
+     "p5": 10.23,
+     "p95": 16.15
+    },
+    "irrelevant_pct": {
+     "mean": 18.32,
+     "p5": 16.86,
+     "p95": 20.51
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 5461.21,
+     "p5": 4331.12,
+     "p95": 6653.6
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 4.78,
+     "p5": 2.85,
+     "p95": 6.64
+    },
+    "irrelevant_pct": {
+     "mean": 18.8,
+     "p5": 16.53,
+     "p95": 21.93
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 3566.13,
+     "p5": 2491.26,
+     "p95": 4400.09
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 3.18,
+     "p5": 0.49,
+     "p95": 4.95
+    },
+    "irrelevant_pct": {
+     "mean": 15.04,
+     "p5": 13.09,
+     "p95": 17.07
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 1911.06,
+     "p5": 756.71,
+     "p95": 3156.81
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 5.22,
+     "p5": 3.32,
+     "p95": 6.84
+    },
+    "irrelevant_pct": {
+     "mean": 58.15,
+     "p5": 56.37,
+     "p95": 59.7
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 1714.02,
+     "p5": 936.17,
+     "p95": 2465.06
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 3.54,
+     "p5": 1.94,
+     "p95": 4.71
+    },
+    "irrelevant_pct": {
+     "mean": 55.04,
+     "p5": 53.63,
+     "p95": 57.65
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 1437.27,
+     "p5": 488.68,
+     "p95": 2155.03
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 2.82,
+     "p5": 1.49,
+     "p95": 3.95
+    },
+    "irrelevant_pct": {
+     "mean": 55.05,
+     "p5": 53.01,
+     "p95": 57.25
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 1130.56,
+     "p5": 520.74,
+     "p95": 1547.26
+    },
+    "win_share": 1.0,
+    "people_lost_per_100": {
+     "mean": 2.37,
+     "p5": 0.94,
+     "p95": 3.87
+    },
+    "irrelevant_pct": {
+     "mean": 54.08,
+     "p5": 51.32,
+     "p95": 57.26
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": 2372.27,
+     "p5": 1211.87,
+     "p95": 3486.52
+    },
+    "win_share": 0.95,
+    "people_lost_per_100": {
+     "mean": 14.72,
+     "p5": 11.64,
+     "p95": 18.23
+    },
+    "irrelevant_pct": {
+     "mean": 39.16,
+     "p5": 37.74,
+     "p95": 40.72
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Stock at 70% of demand",
+  "overrides": {
+   "stock_level": 0.7
+  },
+  "limits_name": "Default limits",
+  "limits": {
+   "max_msgs_per_week": 2.0,
+   "max_optout_pct": 5.0,
+   "max_extra_lost_pp": 5.0,
+   "max_irrelevant_pct": 50.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "9 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "history_cycle",
+   "why_not": [
+    "Messages per customer per week",
+    "Customers who opt out"
+   ],
+   "profit_given_up": 561.4,
+   "people_protected_per_100": 7.8
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -55.48,
+     "p5": -1108.84,
+     "p95": 922.28
+    },
+    "win_share": 0.5,
+    "people_lost_per_100": {
+     "mean": 16.07,
+     "p5": 12.64,
+     "p95": 19.74
+    },
+    "irrelevant_pct": {
+     "mean": 19.24,
+     "p5": 17.55,
+     "p95": 21.29
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -1361.14,
+     "p5": -3236.43,
+     "p95": 157.09
+    },
+    "win_share": 0.1,
+    "people_lost_per_100": {
+     "mean": 48.78,
+     "p5": 43.81,
+     "p95": 56.34
+    },
+    "irrelevant_pct": {
+     "mean": 17.85,
+     "p5": 16.26,
+     "p95": 20.14
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 277.96,
+     "p5": -986.63,
+     "p95": 1491.94
+    },
+    "win_share": 0.7,
+    "people_lost_per_100": {
+     "mean": 15.12,
+     "p5": 11.1,
+     "p95": 19.06
+    },
+    "irrelevant_pct": {
+     "mean": 18.59,
+     "p5": 16.43,
+     "p95": 21.42
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 561.4,
+     "p5": -425.48,
+     "p95": 1389.65
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.8,
+     "p5": 5.3,
+     "p95": 10.7
+    },
+    "irrelevant_pct": {
+     "mean": 15.03,
+     "p5": 13.37,
+     "p95": 16.48
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -2058.97,
+     "p5": -2775.77,
+     "p95": -1115.81
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 17.96,
+     "p5": 14.9,
+     "p95": 20.94
+    },
+    "irrelevant_pct": {
+     "mean": 58.33,
+     "p5": 56.58,
+     "p95": 60.02
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1224.74,
+     "p5": -1942.24,
+     "p95": -590.16
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 10.42,
+     "p5": 7.62,
+     "p95": 13.27
+    },
+    "irrelevant_pct": {
+     "mean": 55.14,
+     "p5": 53.68,
+     "p95": 57.42
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -998.53,
+     "p5": -1746.1,
+     "p95": -214.81
+    },
+    "win_share": 0.05,
+    "people_lost_per_100": {
+     "mean": 8.33,
+     "p5": 6.2,
+     "p95": 11.34
+    },
+    "irrelevant_pct": {
+     "mean": 54.96,
+     "p5": 52.68,
+     "p95": 56.68
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -597.07,
+     "p5": -1322.41,
+     "p95": 67.66
+    },
+    "win_share": 0.1,
+    "people_lost_per_100": {
+     "mean": 5.69,
+     "p5": 3.6,
+     "p95": 8.84
+    },
+    "irrelevant_pct": {
+     "mean": 54.26,
+     "p5": 52.05,
+     "p95": 56.65
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -4584.81,
+     "p5": -6220.01,
+     "p95": -2926.91
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 52.38,
+     "p5": 44.72,
+     "p95": 58.22
+    },
+    "irrelevant_pct": {
+     "mean": 40.58,
+     "p5": 38.62,
+     "p95": 42.43
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -29912.83,
+     "p5": -31400.05,
+     "p95": -27662.09
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -68521.46,
+     "p5": -71215.39,
+     "p95": -65412.41
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Stock at 70% of demand",
+  "overrides": {
+   "stock_level": 0.7
+  },
+  "limits_name": "Looser (3 a week, 8% opt-outs, 8 pp lost, 65% off-target)",
+  "limits": {
+   "max_msgs_per_week": 3.0,
+   "max_optout_pct": 8.0,
+   "max_extra_lost_pp": 8.0,
+   "max_irrelevant_pct": 65.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "5 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "history_cycle",
+   "why_not": [
+    "beats sending nothing in only 90% of runs"
+   ],
+   "profit_given_up": 561.4,
+   "people_protected_per_100": 7.8
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": -55.48,
+     "p5": -1108.84,
+     "p95": 922.28
+    },
+    "win_share": 0.5,
+    "people_lost_per_100": {
+     "mean": 16.07,
+     "p5": 12.64,
+     "p95": 19.74
+    },
+    "irrelevant_pct": {
+     "mean": 19.24,
+     "p5": 17.55,
+     "p95": 21.29
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -1361.14,
+     "p5": -3236.43,
+     "p95": 157.09
+    },
+    "win_share": 0.1,
+    "people_lost_per_100": {
+     "mean": 48.78,
+     "p5": 43.81,
+     "p95": 56.34
+    },
+    "irrelevant_pct": {
+     "mean": 17.85,
+     "p5": 16.26,
+     "p95": 20.14
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": 277.96,
+     "p5": -986.63,
+     "p95": 1491.94
+    },
+    "win_share": 0.7,
+    "people_lost_per_100": {
+     "mean": 15.12,
+     "p5": 11.1,
+     "p95": 19.06
+    },
+    "irrelevant_pct": {
+     "mean": 18.59,
+     "p5": 16.43,
+     "p95": 21.42
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 561.4,
+     "p5": -425.48,
+     "p95": 1389.65
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.8,
+     "p5": 5.3,
+     "p95": 10.7
+    },
+    "irrelevant_pct": {
+     "mean": 15.03,
+     "p5": 13.37,
+     "p95": 16.48
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": -2058.97,
+     "p5": -2775.77,
+     "p95": -1115.81
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 17.96,
+     "p5": 14.9,
+     "p95": 20.94
+    },
+    "irrelevant_pct": {
+     "mean": 58.33,
+     "p5": 56.58,
+     "p95": 60.02
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -1224.74,
+     "p5": -1942.24,
+     "p95": -590.16
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 10.42,
+     "p5": 7.62,
+     "p95": 13.27
+    },
+    "irrelevant_pct": {
+     "mean": 55.14,
+     "p5": 53.68,
+     "p95": 57.42
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -998.53,
+     "p5": -1746.1,
+     "p95": -214.81
+    },
+    "win_share": 0.05,
+    "people_lost_per_100": {
+     "mean": 8.33,
+     "p5": 6.2,
+     "p95": 11.34
+    },
+    "irrelevant_pct": {
+     "mean": 54.96,
+     "p5": 52.68,
+     "p95": 56.68
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -597.07,
+     "p5": -1322.41,
+     "p95": 67.66
+    },
+    "win_share": 0.1,
+    "people_lost_per_100": {
+     "mean": 5.69,
+     "p5": 3.6,
+     "p95": 8.84
+    },
+    "irrelevant_pct": {
+     "mean": 54.26,
+     "p5": 52.05,
+     "p95": 56.65
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -4584.81,
+     "p5": -6220.01,
+     "p95": -2926.91
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 52.38,
+     "p5": 44.72,
+     "p95": 58.22
+    },
+    "irrelevant_pct": {
+     "mean": 40.58,
+     "p5": 38.62,
+     "p95": 42.43
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -29912.83,
+     "p5": -31400.05,
+     "p95": -27662.09
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -68521.46,
+     "p5": -71215.39,
+     "p95": -65412.41
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Stock at 70% of demand",
+  "overrides": {
+   "stock_level": 0.7
+  },
+  "limits_name": "Stricter (1 a week, 3% opt-outs, 3 pp lost, 35% off-target)",
+  "limits": {
+   "max_msgs_per_week": 1.0,
+   "max_optout_pct": 3.0,
+   "max_extra_lost_pp": 3.0,
+   "max_irrelevant_pct": 35.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "9 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": {
+   "most_profitable": "history_cycle",
+   "why_not": [
+    "Messages per customer per week",
+    "Customers who opt out",
+    "Extra customers lost vs sending nothing"
+   ],
+   "profit_given_up": 561.4,
+   "people_protected_per_100": 7.8
+  },
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -55.48,
+     "p5": -1108.84,
+     "p95": 922.28
+    },
+    "win_share": 0.5,
+    "people_lost_per_100": {
+     "mean": 16.07,
+     "p5": 12.64,
+     "p95": 19.74
+    },
+    "irrelevant_pct": {
+     "mean": 19.24,
+     "p5": 17.55,
+     "p95": 21.29
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -1361.14,
+     "p5": -3236.43,
+     "p95": 157.09
+    },
+    "win_share": 0.1,
+    "people_lost_per_100": {
+     "mean": 48.78,
+     "p5": 43.81,
+     "p95": 56.34
+    },
+    "irrelevant_pct": {
+     "mean": 17.85,
+     "p5": 16.26,
+     "p95": 20.14
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 277.96,
+     "p5": -986.63,
+     "p95": 1491.94
+    },
+    "win_share": 0.7,
+    "people_lost_per_100": {
+     "mean": 15.12,
+     "p5": 11.1,
+     "p95": 19.06
+    },
+    "irrelevant_pct": {
+     "mean": 18.59,
+     "p5": 16.43,
+     "p95": 21.42
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": 561.4,
+     "p5": -425.48,
+     "p95": 1389.65
+    },
+    "win_share": 0.9,
+    "people_lost_per_100": {
+     "mean": 7.8,
+     "p5": 5.3,
+     "p95": 10.7
+    },
+    "irrelevant_pct": {
+     "mean": 15.03,
+     "p5": 13.37,
+     "p95": 16.48
+    },
+    "pareto": true,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -2058.97,
+     "p5": -2775.77,
+     "p95": -1115.81
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 17.96,
+     "p5": 14.9,
+     "p95": 20.94
+    },
+    "irrelevant_pct": {
+     "mean": 58.33,
+     "p5": 56.58,
+     "p95": 60.02
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1224.74,
+     "p5": -1942.24,
+     "p95": -590.16
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 10.42,
+     "p5": 7.62,
+     "p95": 13.27
+    },
+    "irrelevant_pct": {
+     "mean": 55.14,
+     "p5": 53.68,
+     "p95": 57.42
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -998.53,
+     "p5": -1746.1,
+     "p95": -214.81
+    },
+    "win_share": 0.05,
+    "people_lost_per_100": {
+     "mean": 8.33,
+     "p5": 6.2,
+     "p95": 11.34
+    },
+    "irrelevant_pct": {
+     "mean": 54.96,
+     "p5": 52.68,
+     "p95": 56.68
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -597.07,
+     "p5": -1322.41,
+     "p95": 67.66
+    },
+    "win_share": 0.1,
+    "people_lost_per_100": {
+     "mean": 5.69,
+     "p5": 3.6,
+     "p95": 8.84
+    },
+    "irrelevant_pct": {
+     "mean": 54.26,
+     "p5": 52.05,
+     "p95": 56.65
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -4584.81,
+     "p5": -6220.01,
+     "p95": -2926.91
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 52.38,
+     "p5": 44.72,
+     "p95": 58.22
+    },
+    "irrelevant_pct": {
+     "mean": 40.58,
+     "p5": 38.62,
+     "p95": 42.43
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -29912.83,
+     "p5": -31400.05,
+     "p95": -27662.09
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -68521.46,
+     "p5": -71215.39,
+     "p95": -65412.41
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Reminders barely help (uplift 0.05)",
+  "overrides": {
+   "uplift": 0.05
+  },
+  "limits_name": "Default limits",
+  "limits": {
+   "max_msgs_per_week": 2.0,
+   "max_optout_pct": 5.0,
+   "max_extra_lost_pp": 5.0,
+   "max_irrelevant_pct": 50.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "9 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": null,
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -3214.66,
+     "p5": -4572.31,
+     "p95": -2419.95
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 16.29,
+     "p5": 12.64,
+     "p95": 20.22
+    },
+    "irrelevant_pct": {
+     "mean": 19.5,
+     "p5": 17.88,
+     "p95": 22.06
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -5977.5,
+     "p5": -8190.27,
+     "p95": -3907.86
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 48.83,
+     "p5": 43.19,
+     "p95": 56.37
+    },
+    "irrelevant_pct": {
+     "mean": 18.34,
+     "p5": 16.74,
+     "p95": 20.38
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -2827.81,
+     "p5": -4206.64,
+     "p95": -1916.27
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 15.09,
+     "p5": 11.56,
+     "p95": 18.76
+    },
+    "irrelevant_pct": {
+     "mean": 18.63,
+     "p5": 16.3,
+     "p95": 21.01
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": -1667.48,
+     "p5": -2499.2,
+     "p95": -959.69
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 7.78,
+     "p5": 5.32,
+     "p95": 10.26
+    },
+    "irrelevant_pct": {
+     "mean": 15.01,
+     "p5": 13.22,
+     "p95": 16.77
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -3599.41,
+     "p5": -4677.67,
+     "p95": -2310.46
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 17.64,
+     "p5": 14.88,
+     "p95": 20.7
+    },
+    "irrelevant_pct": {
+     "mean": 58.07,
+     "p5": 56.39,
+     "p95": 59.33
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -2615.03,
+     "p5": -3459.29,
+     "p95": -1910.6
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 10.35,
+     "p5": 7.19,
+     "p95": 14.23
+    },
+    "irrelevant_pct": {
+     "mean": 54.92,
+     "p5": 52.98,
+     "p95": 57.84
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -2208.18,
+     "p5": -3440.14,
+     "p95": -1334.78
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 8.44,
+     "p5": 7.04,
+     "p95": 11.78
+    },
+    "irrelevant_pct": {
+     "mean": 54.89,
+     "p5": 52.91,
+     "p95": 57.39
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1614.23,
+     "p5": -2637.09,
+     "p95": -983.79
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 5.74,
+     "p5": 3.62,
+     "p95": 8.7
+    },
+    "irrelevant_pct": {
+     "mean": 53.94,
+     "p5": 50.2,
+     "p95": 57.17
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -6625.51,
+     "p5": -8096.62,
+     "p95": -4857.88
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 51.24,
+     "p5": 44.99,
+     "p95": 58.39
+    },
+    "irrelevant_pct": {
+     "mean": 40.68,
+     "p5": 39.41,
+     "p95": 42.04
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Reminders barely help (uplift 0.05)",
+  "overrides": {
+   "uplift": 0.05
+  },
+  "limits_name": "Looser (3 a week, 8% opt-outs, 8 pp lost, 65% off-target)",
+  "limits": {
+   "max_msgs_per_week": 3.0,
+   "max_optout_pct": 8.0,
+   "max_extra_lost_pp": 8.0,
+   "max_irrelevant_pct": 65.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "5 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": null,
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": -3214.66,
+     "p5": -4572.31,
+     "p95": -2419.95
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 16.29,
+     "p5": 12.64,
+     "p95": 20.22
+    },
+    "irrelevant_pct": {
+     "mean": 19.5,
+     "p5": 17.88,
+     "p95": 22.06
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -5977.5,
+     "p5": -8190.27,
+     "p95": -3907.86
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 48.83,
+     "p5": 43.19,
+     "p95": 56.37
+    },
+    "irrelevant_pct": {
+     "mean": 18.34,
+     "p5": 16.74,
+     "p95": 20.38
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": -2827.81,
+     "p5": -4206.64,
+     "p95": -1916.27
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 15.09,
+     "p5": 11.56,
+     "p95": 18.76
+    },
+    "irrelevant_pct": {
+     "mean": 18.63,
+     "p5": 16.3,
+     "p95": 21.01
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -1667.48,
+     "p5": -2499.2,
+     "p95": -959.69
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 7.78,
+     "p5": 5.32,
+     "p95": 10.26
+    },
+    "irrelevant_pct": {
+     "mean": 15.01,
+     "p5": 13.22,
+     "p95": 16.77
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out"
+    ],
+    "net_gain": {
+     "mean": -3599.41,
+     "p5": -4677.67,
+     "p95": -2310.46
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 17.64,
+     "p5": 14.88,
+     "p95": 20.7
+    },
+    "irrelevant_pct": {
+     "mean": 58.07,
+     "p5": 56.39,
+     "p95": 59.33
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -2615.03,
+     "p5": -3459.29,
+     "p95": -1910.6
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 10.35,
+     "p5": 7.19,
+     "p95": 14.23
+    },
+    "irrelevant_pct": {
+     "mean": 54.92,
+     "p5": 52.98,
+     "p95": 57.84
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -2208.18,
+     "p5": -3440.14,
+     "p95": -1334.78
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 8.44,
+     "p5": 7.04,
+     "p95": 11.78
+    },
+    "irrelevant_pct": {
+     "mean": 54.89,
+     "p5": 52.91,
+     "p95": 57.39
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -1614.23,
+     "p5": -2637.09,
+     "p95": -983.79
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 5.74,
+     "p5": 3.62,
+     "p95": 8.7
+    },
+    "irrelevant_pct": {
+     "mean": 53.94,
+     "p5": 50.2,
+     "p95": 57.17
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -6625.51,
+     "p5": -8096.62,
+     "p95": -4857.88
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 51.24,
+     "p5": 44.99,
+     "p95": 58.39
+    },
+    "irrelevant_pct": {
+     "mean": 40.68,
+     "p5": 39.41,
+     "p95": 42.04
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ },
+ {
+  "scenario": "Reminders barely help (uplift 0.05)",
+  "overrides": {
+   "uplift": 0.05
+  },
+  "limits_name": "Stricter (1 a week, 3% opt-outs, 3 pp lost, 35% off-target)",
+  "limits": {
+   "max_msgs_per_week": 1.0,
+   "max_optout_pct": 3.0,
+   "max_extra_lost_pp": 3.0,
+   "max_irrelevant_pct": 35.0,
+   "min_win_share": 0.95
+  },
+  "recommended": "none",
+  "steps": [
+   "9 of 12 strategies break a customer protection and are set aside.",
+   "2 more pass but the live app cannot run them yet.",
+   "None of the remaining strategies beats sending nothing in at least 95% of paired runs, so the safe recommendation is no reorder reminders."
+  ],
+  "tradeoff": null,
+  "rows": [
+   {
+    "id": "none",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "win_share": null,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": true,
+    "pareto_within_limits": true
+   },
+   {
+    "id": "broadcast",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -3214.66,
+     "p5": -4572.31,
+     "p95": -2419.95
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 16.29,
+     "p5": 12.64,
+     "p95": 20.22
+    },
+    "irrelevant_pct": {
+     "mean": 19.5,
+     "p5": 17.88,
+     "p95": 22.06
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "broadcast_2x",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -5977.5,
+     "p5": -8190.27,
+     "p95": -3907.86
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 48.83,
+     "p5": 43.19,
+     "p95": 56.37
+    },
+    "irrelevant_pct": {
+     "mean": 18.34,
+     "p5": 16.74,
+     "p95": 20.38
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "fixed_weekly",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -2827.81,
+     "p5": -4206.64,
+     "p95": -1916.27
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 15.09,
+     "p5": 11.56,
+     "p95": 18.76
+    },
+    "irrelevant_pct": {
+     "mean": 18.63,
+     "p5": 16.3,
+     "p95": 21.01
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "history_cycle",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing"
+    ],
+    "net_gain": {
+     "mean": -1667.48,
+     "p5": -2499.2,
+     "p95": -959.69
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 7.78,
+     "p5": 5.32,
+     "p95": 10.26
+    },
+    "irrelevant_pct": {
+     "mean": 15.01,
+     "p5": 13.22,
+     "p95": 16.77
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap4",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -3599.41,
+     "p5": -4677.67,
+     "p95": -2310.46
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 17.64,
+     "p5": 14.88,
+     "p95": 20.7
+    },
+    "irrelevant_pct": {
+     "mean": 58.07,
+     "p5": 56.39,
+     "p95": 59.33
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -2615.03,
+     "p5": -3459.29,
+     "p95": -1910.6
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 10.35,
+     "p5": 7.19,
+     "p95": 14.23
+    },
+    "irrelevant_pct": {
+     "mean": 54.92,
+     "p5": 52.98,
+     "p95": 57.84
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap10",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -2208.18,
+     "p5": -3440.14,
+     "p95": -1334.78
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 8.44,
+     "p5": 7.04,
+     "p95": 11.78
+    },
+    "irrelevant_pct": {
+     "mean": 54.89,
+     "p5": 52.91,
+     "p95": 57.39
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_gap14",
+    "feasible": false,
+    "blocked_by": [
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -1614.23,
+     "p5": -2637.09,
+     "p95": -983.79
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 5.74,
+     "p5": 3.62,
+     "p95": 8.7
+    },
+    "irrelevant_pct": {
+     "mean": 53.94,
+     "p5": 50.2,
+     "p95": 57.17
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "khatamind_v1",
+    "feasible": false,
+    "blocked_by": [
+     "Messages per customer per week",
+     "Customers who opt out",
+     "Extra customers lost vs sending nothing",
+     "Messages about nothing they needed"
+    ],
+    "net_gain": {
+     "mean": -6625.51,
+     "p5": -8096.62,
+     "p95": -4857.88
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 51.24,
+     "p5": 44.99,
+     "p95": 58.39
+    },
+    "irrelevant_pct": {
+     "mean": 40.68,
+     "p5": 39.41,
+     "p95": 42.04
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount5",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -28214.54,
+     "p5": -29313.8,
+     "p95": -26627.54
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   },
+   {
+    "id": "discount10",
+    "feasible": true,
+    "blocked_by": [],
+    "net_gain": {
+     "mean": -69130.09,
+     "p5": -71685.08,
+     "p95": -65850.39
+    },
+    "win_share": 0.0,
+    "people_lost_per_100": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "irrelevant_pct": {
+     "mean": 0.0,
+     "p5": 0.0,
+     "p95": 0.0
+    },
+    "pareto": false,
+    "pareto_within_limits": false
+   }
+  ]
+ }
+]

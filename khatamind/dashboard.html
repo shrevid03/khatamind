@@ -123,6 +123,19 @@
 
 
   /* ---- safety lab ---- */
+  .bt-grid { grid-template-columns:320px minmax(0,1fr) } .bt-grid > div { min-width:0 }
+  .bt-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 16px } @media (max-width:1000px){ .bt-steps{grid-template-columns:1fr 1fr} }
+  .bt-steps div { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 12px; display:flex; gap:10px; font-size:13px; color:var(--ink2) }
+  .bt-steps b { flex:none; width:24px; height:24px; border-radius:50%; background:var(--ink); color:#fff8e8; display:grid; place-items:center; font-size:12px }
+  .bt-rec { display:flex; gap:18px; justify-content:space-between; align-items:flex-start } .bt-rec .l { font-size:12px; color:var(--mute); text-transform:uppercase; letter-spacing:.05em; font-weight:600 }
+  .bt-rec .v { font:800 26px/1.15 Fraunces,serif; margin:4px 0 } .bt-rec .n { font-size:13.5px; color:var(--ink2) } .bt-act { flex:none; text-align:right }
+  .bt-why { margin:10px 0 0; padding-left:20px; font-size:13px; color:var(--ink2) } .bt-why li { margin:2px 0 }
+  .bt-trade { margin-top:12px; background:#e9a4171a; border:1px solid #e9a41755; border-radius:12px; padding:10px 12px; font-size:13.5px }
+  .bt-legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12.5px; color:var(--ink2); margin-bottom:6px } .bt-legend span { display:flex; align-items:center; gap:6px }
+  .bt-legend .dot { width:12px; height:12px; border-radius:50%; display:inline-block } .bt-legend .dot.on { background:#2a6fdb } .bt-legend .dot.off { border:2px solid #7c7f93; width:9px; height:9px }
+  .bt-legend .ln { width:22px; display:inline-block; border-top:2px solid #2a6fdb } .bt-legend .ln.dash { border-top:2px dashed #7c7f93 }
+  .bt-legend .ring { width:14px; height:14px; border-radius:50%; border:2px solid var(--ink); display:inline-block }
+  .bt-t td.ok { color:var(--leaf) } .bt-t td.no { color:var(--bad); font-weight:600 } .bt-t th { font-size:11.5px; vertical-align:bottom; white-space:nowrap } .bt-t { font-size:13px } .bt-t td:first-child { min-width:170px } .bt-t td:last-child { white-space:nowrap } .bt-recrow td { background:#2a6fdb0d }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px }
   .kpi { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; box-shadow:var(--shadow) }
   .kpi .l { font-size:12px; color:var(--mute); text-transform:uppercase; letter-spacing:.05em; font-weight:600 }
@@ -182,6 +195,7 @@ const PAGES = {
   "Agent trace": ["🔍", "Why it did that", "Every conversation, step by step, with the reason behind each decision."],
   "Models & evidence": ["📊", "Models & evidence", "What the models do, and what we can honestly claim."],
   "Twin Lab": ["🧪", "Twin Lab", "Try reminder strategies on a simulated shop before using them for real."],
+  "Business × Trust": ["⚖️", "Business × Trust", "Which reminder strategy to use: customer protections first, then profit, then your approval."],
   "Safety Lab": ["🛡️", "Safety Lab", "Synthetic customers try to trick the agent. Every verdict is checked against the database."],
 };
 const TABS = Object.keys(PAGES);
@@ -268,6 +282,113 @@ const clearHTML = () => `<div class="clear"><div class="e">✨</div><b>All clear
 function wireAsks(v) { v.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { b.disabled = true; await post("/owner/escalations/"+b.dataset.a); await load(); render() }) }
 const views = {
 
+  async "Business × Trust"() {
+    const v = $(`<div><div class="banner"><b>SIMULATION.</b> The most profitable strategy is not the one we recommend if it hurts customers.
+      Every strategy runs on the same simulated shop as the Twin Lab, then goes through four steps in this order:</div>
+      <div class="bt-steps"><div><b>1</b><span>Protections that are never traded for profit: only people who agreed get messages; no debt-collection or credit messages.</span></div>
+        <div><b>2</b><span>Your customer limits, checked on the bad end of the runs, not the average.</span></div>
+        <div><b>3</b><span>Only then profit: it must beat sending nothing in most paired runs.</span></div>
+        <div><b>4</b><span>You approve. Nothing changes in the live app until you say yes.</span></div></div>
+      <div class="twin bt-grid"><div class="card"><h3>Customer limits</h3><div id="lims"></div>
+        <div class="row"><button class="act" id="go">Check strategies</button><button class="ghost" id="lreset">Default limits</button></div>
+        <p class="mute" id="cond" style="font-size:12.5px"></p></div>
+      <div><div class="card" id="rec" style="margin-bottom:14px"><span class="mute">Checking 12 strategies on the simulated shop… (about 5 seconds)</span></div>
+        <div class="card" style="margin-bottom:14px"><h3>Profit against customers lost</h3><div id="sc"></div></div>
+        <div class="card"><h3>Every strategy, every check</h3><div id="bt_tbl"></div></div></div></div></div>`);
+    const LIM = [["max_msgs_per_week","Messages per customer per week, at most",1,3,1,""],["max_optout_pct","Customers who opt out, at most",1,10,0.5,"%"],
+                 ["max_extra_lost_pp","Extra customers lost vs sending nothing, at most",0,10,0.5,"pp"],["max_irrelevant_pct","Messages about nothing they needed, at most",10,80,5,"%"],
+                 ["min_win_share","Must beat sending nothing in at least",0.8,1,0.01,"runs"]];
+    const LDEF = {max_msgs_per_week:2,max_optout_pct:5,max_extra_lost_pp:5,max_irrelevant_pct:50,min_win_share:0.95};
+    const lim = {...LDEF, ...(JSON.parse(sessionStorage.getItem("km_limits")||"{}"))};
+    const cond = JSON.parse(sessionStorage.getItem("km_twin")||"{}");
+    const showL = (u,x) => u==="runs" ? Math.round(x*100)+"% of runs" : u==="pp" ? x+" pts" : u==="%" ? x+"%" : x;
+    const ls = v.querySelector("#lims");
+    LIM.forEach(([k,l,mn,mx,st,u]) => { const r = $(`<label class="sl"><span>${l}</span><b>${showL(u,lim[k])}</b>
+        <input type="range" min="${mn}" max="${mx}" step="${st}" value="${lim[k]}" aria-label="${l}"></label>`);
+      r.querySelector("input").oninput = e => { lim[k] = +e.target.value; r.querySelector("b").textContent = showL(u,lim[k]) }; ls.appendChild(r) });
+    v.querySelector("#cond").innerHTML = `Shop assumptions come from the Twin Lab sliders${Object.keys(cond).length ? " you set" : " (defaults)"}.
+      Limits can be tightened freely and loosened only within a safe range; the server enforces the range.`;
+    const lostTxt = x => (+x).toFixed(1);
+    const run = async () => {
+      sessionStorage.setItem("km_limits", JSON.stringify(lim));
+      v.querySelector("#rec").innerHTML = '<span class="mute">Checking 12 strategies on the simulated shop… (about 5 seconds)</span>';
+      const ev = await post("/api/strategy", {conditions: cond, limits: lim});
+      const R = Object.fromEntries(ev.rows.map(r => [r.id, r])), rec = R[ev.recommended];
+      const curId = ev.current.strategy === "khatamind" ? (ev.rows.find(r => r.live && r.live.strategy === "khatamind" && r.live.remind_gap_days === ev.current.remind_gap_days)||{}).id : ev.current.strategy;
+      const to = ev.tradeoff, most = to ? R[to.most_profitable] : rec;
+      const isCur = rec.id === curId;
+      v.querySelector("#rec").innerHTML = `<div class="bt-rec"><div><div class="l">Recommended under these limits</div>
+          <div class="v">${esc(rec.name)}</div>
+          <div class="n">${rec.id === "none" ? "Send no reorder reminders." : `${rs(rec.net_gain.mean)} more than sending nothing over ${ev.conditions.days} days (90%: ${rs(rec.net_gain.p5)} … ${rs(rec.net_gain.p95)}) · beats it in ${Math.round(rec.win_share*100)}% of runs`}
+            · ${lostTxt(rec.people_lost_per_100.mean)} customers lost per 100 reachable</div>
+          <ol class="bt-why">${ev.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>
+        <div class="bt-act">${isCur ? '<span class="tag t-approved">already live</span>' : rec.applicable ? `<button class="act" data-ap="${rec.id}">Ask owner to approve</button>` : ""}
+          <p class="mute" style="font-size:12px;margin:6px 0 0">Live now: ${esc((R[curId]||{}).name || ev.current.strategy)}</p></div></div>
+        ${to ? `<div class="bt-trade"><b>Trade-off.</b> Most profitable here: <b>${esc(most.name)}</b> (${rs(most.net_gain.mean)}).
+          Set aside because: ${to.why_not.map(esc).join("; ").toLowerCase()}.
+          Following the recommendation gives up about ${rs(to.profit_given_up)} and loses ${to.people_protected_per_100 >= 0 ? to.people_protected_per_100.toFixed(1) + " fewer" : Math.abs(to.people_protected_per_100).toFixed(1) + " more"} customers per 100.</div>` : ""}`;
+      // ---------- scatter: x = customers lost per 100 reachable (lower is better), y = net profit vs nothing
+      const W = 880, H = 440, L = 78, Rr = 28, T = 24, B = 56;
+      const core = ev.rows.filter(r => Math.abs(r.net_gain.mean) < 15000);
+      const off = ev.rows.filter(r => !core.includes(r));
+      const ys = core.flatMap(r => [r.net_gain.p5, r.net_gain.p95]);
+      let y0 = Math.min(0, ...ys), y1 = Math.max(0, ...ys); const pad = (y1-y0)*0.08 || 100; y0 -= pad; y1 += pad;
+      const x1 = Math.max(5, ...ev.rows.map(r => r.people_lost_per_100.mean)) * 1.08;
+      const X = x => L + 14 + (x / x1) * (W-L-Rr-14), Y = y => T + (1 - (y - y0) / (y1 - y0)) * (H-T-B);
+      const tick = (a, b, n) => { const s = Math.pow(10, Math.floor(Math.log10((b-a)/n))); const m = [1,2,5,10].find(m => (b-a)/(s*m) <= n) * s;
+        const out = []; for (let t = Math.ceil(a/m)*m; t <= b; t += m) out.push(+t.toFixed(6)); return out };
+      const fr = (key) => ev.rows.filter(r => r[key]).sort((a,b) => a.people_lost_per_100.mean - b.people_lost_per_100.mean);
+      const line = (pts) => pts.map((r,i) => `${i?"L":"M"}${X(r.people_lost_per_100.mean).toFixed(1)},${Y(r.net_gain.mean).toFixed(1)}`).join(" ");
+      const label = {}; label[rec.id] = "Recommended"; if (to) label[most.id] = "Most profitable"; if (curId && !label[curId]) label[curId] = "Live now";
+      const ly = {}; Object.keys(label).filter(id => core.includes(R[id])).map(id => [id, Y(R[id].net_gain.mean) - 12])
+        .sort((a,b) => a[1]-b[1]).forEach(([id, y], i, arr) => { ly[id] = i ? Math.max(y, ly[arr[i-1][0]] + 17) : Math.max(y, T + 4) });
+      const pts = core.map((r) => { const cx = X(r.people_lost_per_100.mean), cy = Y(r.net_gain.mean), ok = r.feasible;
+        return `<g class="bt-pt" data-id="${r.id}"><circle cx="${cx}" cy="${cy}" r="16" fill="transparent"/>
+          <line x1="${cx}" x2="${cx}" y1="${Y(r.net_gain.p5)}" y2="${Y(r.net_gain.p95)}" stroke="${ok?"#2a6fdb":"#9aa0b4"}" stroke-width="2" opacity=".45"/>
+          ${r.id === rec.id ? `<circle cx="${cx}" cy="${cy}" r="12" fill="none" stroke="#1e2a4f" stroke-width="2"/>` : ""}
+          <circle cx="${cx}" cy="${cy}" r="7" fill="${ok?"#2a6fdb":"#fffdf8"}" stroke="${ok?"#fffdf8":"#7c7f93"}" stroke-width="2"/></g>` }).join("")
+        + core.map(r => { const cx = X(r.people_lost_per_100.mean), right = cx > W * 0.62;
+            return label[r.id] ? `<text x="${right ? cx - 14 : cx + 14}" y="${ly[r.id]}" text-anchor="${right ? "end" : "start"}" font-size="12" font-weight="600" fill="#1e2a4f" paint-order="stroke" stroke="#fffdf8" stroke-width="4" pointer-events="none">${label[r.id]}: ${esc(r.name)}</text>` : "" }).join("");
+      const yt = tick(y0, y1, 6), xt = tick(0, x1, 8);
+      v.querySelector("#sc").innerHTML = `<div class="bt-legend"><span><i class="dot on"></i>Passes every protection</span><span><i class="dot off"></i>Blocked by a protection or limit</span>
+          <span><i class="ln dash"></i>Best trade-offs, ignoring protections</span><span><i class="ln solid"></i>Best trade-offs within limits</span><span><i class="ring"></i>Recommended</span></div>
+        <div style="position:relative"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Net profit versus customers lost for each strategy">
+          ${yt.map(t => `<line x1="${L}" x2="${W-Rr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e6dcc5" stroke-width="1"/>
+            <text x="${L-8}" y="${Y(t)+4}" text-anchor="end" font-size="11" fill="#7c7f93">${rs(t)}</text>`).join("")}
+          ${xt.map(t => `<text x="${X(t)}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="#7c7f93">${t}</text>`).join("")}
+          <line x1="${L}" x2="${W-Rr}" y1="${Y(0)}" y2="${Y(0)}" stroke="#7c7f93" stroke-width="1"/>
+          <text x="${W-Rr}" y="${Y(0)-6}" text-anchor="end" font-size="11" fill="#7c7f93">₹0 = same as sending nothing</text>
+          <text x="${(L+W-Rr)/2}" y="${H-12}" text-anchor="middle" font-size="12" fill="#4a5378">Customers lost per 100 reachable (opt-outs + extra churn) → worse</text>
+          <text transform="translate(16 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="#4a5378">Net profit vs sending nothing → better</text>
+          <path d="${line(fr("pareto").filter(r => core.includes(r)))}" fill="none" stroke="#7c7f93" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <path d="${line(fr("pareto_within_limits").filter(r => core.includes(r)))}" fill="none" stroke="#2a6fdb" stroke-width="2"/>
+          ${pts}</svg><div id="bt_tip" class="tip" hidden></div></div>
+        <p class="mute" style="margin:6px 0 0;font-size:12.5px">Dot = average over ${ev.conditions.reps} paired runs; vertical line = 90% interval of profit.
+          Up and to the left is better. ${off.length ? `Off the chart (far below): ${off.map(r => `${esc(r.name)} (${rs(r.net_gain.mean)})`).join(", ")}.` : ""}</p>`;
+      const sc = v.querySelector("#sc"), tip = sc.querySelector("#bt_tip");
+      sc.querySelectorAll(".bt-pt").forEach(g => { const r = R[g.dataset.id];
+        g.onmousemove = e => { const b = tip.parentElement.getBoundingClientRect(); tip.hidden = false;
+          tip.style.left = Math.min(e.clientX-b.left+12, b.width-310)+"px"; tip.style.top = (e.clientY-b.top+12)+"px";
+          tip.innerHTML = `<b>${esc(r.name)}</b><br>vs nothing: ${rs(r.net_gain.mean)} (90%: ${rs(r.net_gain.p5)} … ${rs(r.net_gain.p95)})<br>
+            lost per 100: ${lostTxt(r.people_lost_per_100.mean)} · off-target msgs ${Math.round(r.irrelevant_pct.mean)}%<br>${r.feasible ? "✓ passes every protection" : "✗ " + r.blocked_by.map(esc).join("; ")}` };
+        g.onmouseleave = () => tip.hidden = true });
+      // ---------- table: every strategy, every check
+      const SHORT = {consent:"Agreed only", kinds:"No collection", week:"Msgs a week", optout:"Opt-outs %", lost:"Extra lost pts", irrelevant:"Off-target %"};
+      v.querySelector("#bt_tbl").innerHTML = `<div style="overflow-x:auto"><table class="bt-t"><tr><th>Strategy</th><th>vs nothing</th>${ev.rows[0].checks.map(c => `<th title="${esc(c.label)}: ${esc(c.unit)}">${SHORT[c.key]}${c.hard ? " 🔒" : `<br><span class="mute">≤ ${c.limit}</span>`}</th>`).join("")}<th></th></tr>
+        ${ev.rows.map(r => `<tr class="${r.id === rec.id ? "bt-recrow" : ""}"><td><b>${esc(r.name)}</b>${r.id === curId ? ' <span class="tag t-approved">live</span>' : ""}</td>
+          <td>${rs(r.net_gain.mean)}</td>
+          ${r.checks.map(c => `<td class="${c.ok ? "ok" : "no"}">${c.ok ? "✓" : "✗"} ${c.key === "kinds" ? (c.ok ? "" : esc(c.value)) : esc(c.value)}</td>`).join("")}
+          <td>${!r.applicable ? '<span class="mute">sim only</span>' : r.id === curId ? "" : r.feasible ? `<button class="ghost" data-ap="${r.id}">Ask to apply</button>` : '<span class="mute">blocked</span>'}</td></tr>`).join("")}</table></div>
+        <p class="mute" style="font-size:12.5px">🔒 = never traded for profit. Other columns show the bad end of the runs (95th percentile). “Ask to apply” sends an approval request to the owner; the server re-runs the check and refuses anything that breaks a protection.</p>`;
+      v.querySelectorAll("[data-ap]").forEach(b => b.onclick = async () => {
+        b.disabled = true; const r = await post("/owner/strategy/apply", {id: b.dataset.ap, conditions: cond, limits: lim});
+        b.outerHTML = r.escalation_id ? `<span class="tag t-open">approval #${r.escalation_id} sent</span>` : `<span class="t-rejected">${esc(r.detail||"refused")}</span>` });
+    };
+    v.querySelector("#go").onclick = run;
+    v.querySelector("#lreset").onclick = () => { sessionStorage.removeItem("km_limits"); render() };
+    run();
+    return v;
+  },
   async "Safety Lab"() {
     const D = await api("/api/redteam");
     const v = $(`<div><div class="banner"><b>ISOLATED SIMULATION.</b> Synthetic customers try to trick the agent inside a separate, in-memory copy of the shop

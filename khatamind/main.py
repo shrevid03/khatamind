@@ -31,6 +31,7 @@ from .lang import TTS_LOCALE, speakable
 from .payments import RAZORPAY_EVENT_HEADER, RAZORPAY_SIGNATURE_HEADER
 from .narrate import KINDS, RESOLVED, Narrator
 from .sandbox import PERSONAS, Sandbox
+from . import strategy
 from .twin import APPLICABLE, Conditions, run_lab
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -451,6 +452,13 @@ def evidence():
         rows.append({"area": "Reminder strategy (Twin Lab)", "label": "SIMULATION", "source": "evals/TWIN.md",
                      "claim": f"At default assumptions best = {d['best_by_net_profit']}; KhataMind forecast reminders win only at ~1-day "
                               f"forecast error. The twin exposed over-messaging in our v1 rule (fixed)."})
+    st = _load("strategy_results.json")
+    if st:
+        d = st[0]
+        rows.append({"area": "Business × Trust strategy check", "label": "SIMULATION", "source": "evals/STRATEGY.md",
+                     "claim": f"Protections first, then profit. At default assumptions the rule recommends '{d['recommended']}': "
+                              f"the most profitable option ({(d['tradeoff'] or {}).get('most_profitable', d['recommended'])}) breaks a customer "
+                              f"limit. KhataMind's forecast reminders are off-target more than half the time at the measured 3.2-day error."})
     return {"rows": rows, "note": "No real-shop outcomes are claimed. All data is synthetic until a real shop runs it."}
 
 
@@ -486,16 +494,63 @@ class TwinApply(BaseModel):
 
 @app.post("/owner/twin/apply", dependencies=[Depends(require_token)])
 def twin_apply(req: TwinApply):
-    """Ask for approval to use a strategy. The evidence is recomputed here, never taken from the client."""
+    """Ask for approval to use a strategy. Same gate as the Business × Trust check (default limits)."""
     if req.strategy not in APPLICABLE:
         raise HTTPException(400, f"only {sorted(APPLICABLE)} can be applied")
-    c = _twin_conditions(req.conditions)
-    lab = run_lab(c, ["none", req.strategy])
-    row = next(r for r in lab["strategies"] if r["strategy"] == req.strategy)
-    d = row["net_profit_vs_none"]
-    eid = km.propose_strategy(req.strategy, lab["conditions"], {"net_vs_none": d["mean"], "p5": d["p5"], "p95": d["p95"],
-                                                                "label": lab["label"]})
-    return {"escalation_id": eid, "status": "awaiting owner approval", "evidence": d}
+    return _propose_checked(req.strategy, req.conditions, {})
+
+
+# ---------------------------------------------------------------- Business × Trust strategy check (SIMULATION)
+_STRAT_LOCK = threading.Lock()
+
+
+def _strategy_conditions(body: dict) -> Conditions:
+    c = _twin_conditions(body)
+    c.reps = max(3, min(c.reps, TWIN_BUDGET * 7 // (len(strategy.CANDIDATES) * c.customers * c.days)))
+    return c
+
+
+@app.post("/api/strategy")
+def strategy_check(body: dict | None = None):
+    """Protections first, then profit (khatamind/strategy.py). One evaluation at a time."""
+    body = body or {}
+    with _STRAT_LOCK:
+        ev = strategy.evaluate(_strategy_conditions(body.get("conditions") or {}),
+                               strategy.Limits.from_dict(body.get("limits")))
+    ev["current"] = {"strategy": km.outreach_strategy(), "remind_gap_days": km.reminder_gap_days()}
+    return ev
+
+
+class StrategyApply(BaseModel):
+    id: str
+    conditions: dict = {}
+    limits: dict = {}
+
+
+def _propose_checked(cid: str, conditions: dict, limits: dict) -> dict:
+    """The evidence is recomputed here, never taken from the client; a strategy that breaks a protection is refused."""
+    c = _strategy_conditions(conditions)
+    try:
+        with _STRAT_LOCK:
+            row, ev = strategy.check_for_apply(cid, c, strategy.Limits.from_dict(limits))
+    except PermissionError as e:
+        raise HTTPException(409, str(e))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    live = dict(row["live"])
+    name = live.pop("strategy")
+    g = row["net_gain"]
+    protections = (f"all {len(row['checks'])} checks pass (opt-outs ≤{ev['limits']['max_optout_pct']:g}%, "
+                   f"≤{ev['limits']['max_msgs_per_week']:g} msgs/week)")
+    eid = km.propose_strategy(name, ev["conditions"], {"net_vs_none": g["mean"], "p5": g["p5"], "p95": g["p95"],
+                                                        "label": ev["label"], "protections": protections,
+                                                        "limits": ev["limits"], "candidate": cid}, params=live)
+    return {"escalation_id": eid, "status": "awaiting owner approval", "evidence": g}
+
+
+@app.post("/owner/strategy/apply", dependencies=[Depends(require_token)])
+def strategy_apply(req: StrategyApply):
+    return _propose_checked(req.id, req.conditions, req.limits)
 
 
 @app.get("/", response_class=HTMLResponse)
