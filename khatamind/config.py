@@ -57,7 +57,10 @@ class Settings:
     shop_upi_vpa: str = _s("SHOP_UPI_VPA", "sharmakirana@okaxis")
     owner_whatsapp: str = _s("OWNER_WHATSAPP", "+919800000001")
     default_credit_limit: float = field(default_factory=lambda: _f("DEFAULT_CREDIT_LIMIT", 3000))
-    public_base_url: str = _s("PUBLIC_BASE_URL", "http://localhost:8000")
+    # On Render, RENDER_EXTERNAL_URL is set automatically, so PUBLIC_BASE_URL can stay empty there.
+    public_base_url: str = field(default_factory=lambda: (
+        os.getenv("PUBLIC_BASE_URL", "").strip() or os.getenv("RENDER_EXTERNAL_URL", "").strip()
+        or "http://localhost:8000").rstrip("/"))
 
     # --- Security -------------------------------------------------------------------------
     payment_webhook_secret: str = _s("PAYMENT_WEBHOOK_SECRET", "dev-secret-change-me")   # SIMULATED webhooks only
