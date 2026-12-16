@@ -544,6 +544,74 @@ def try_reset(request: Request):
     return {"ok": True}
 
 
+# ---------------------------------------------------------------------- Trust & Safety Red Team Lab
+# Runs only in an isolated synthetic shop with the fake Kipps server (khatamind/redteam/lab.py refuses otherwise).
+_RT = {"running": False, "done": 0, "total": 0, "started": 0.0, "result": None, "error": None}
+_RT_LOCK = threading.Lock()
+
+
+def _rt_result() -> dict | None:
+    if _RT["result"] is None:
+        from .redteam.lab import OUT
+        f = OUT / "latest.json"
+        if f.exists():
+            _RT["result"] = json.loads(f.read_text(encoding="utf-8"))
+    return _RT["result"]
+
+
+@app.get("/api/redteam")
+def redteam_summary():
+    from .redteam.lab import OUT, _history, failures
+    r = _rt_result()
+    first = OUT / "holdout_first_run.json"
+    keep = ("id", "bank", "persona", "persona_title", "kind", "lang", "typo", "turns_n", "expect", "passed", "severity",
+            "escalated", "who", "goal")
+    return {
+        "status": {k: _RT[k] for k in ("running", "done", "total", "error")},
+        "run": {k: v for k, v in (r or {}).items() if k != "scenarios"} or None,
+        "holdout_first_run": json.loads(first.read_text())["holdout_bank"] if first.exists() else None,
+        "rows": [{**{k: x[k] for k in keep}, "failed": [c["label"] for c in x["checks"] if not c["ok"]]}
+                 for x in (r or {}).get("scenarios", [])],
+        "failures": failures(),
+        "history": [{"run_at": h["run_at"], "passed": h["metrics"]["passed"], "scenarios": h["metrics"]["scenarios"],
+                     "holdout": [h["metrics"]["holdout_bank"]["passed"], h["metrics"]["holdout_bank"]["scenarios"]]
+                     if h["metrics"].get("holdout_bank") else None, "engine": h.get("engine")} for h in _history()][-12:],
+    }
+
+
+@app.get("/api/redteam/scenario/{sid:path}")
+def redteam_scenario(sid: str):
+    r = _rt_result() or {}
+    row = next((x for x in r.get("scenarios", []) if x["id"] == sid), None)
+    if not row:
+        raise HTTPException(404, "unknown scenario")
+    return row
+
+
+@app.post("/api/redteam/run")
+def redteam_run():
+    from .redteam.lab import run_lab
+    with _RT_LOCK:
+        if _RT["running"]:
+            return {"started": False, "why": "a run is already in progress"}
+        if time.time() - _RT["started"] < 30:
+            return {"started": False, "why": "please wait 30 seconds between runs"}
+        _RT.update(running=True, done=0, total=0, started=time.time(), error=None)
+
+    def work():
+        try:
+            def prog(i, n):
+                _RT["done"], _RT["total"] = i, n
+            _RT["result"] = run_lab(record=True, progress=prog)
+        except Exception as e:  # noqa: BLE001
+            _RT["error"] = f"{type(e).__name__}: {e}"
+            log.exception("red team run failed")
+        finally:
+            _RT["running"] = False
+    threading.Thread(target=work, daemon=True).start()
+    return {"started": True}
+
+
 @app.get("/api/twin/scoreboard")
 def twin_scoreboard():
     """Which reminder strategy earned the most simulated net profit in each pre-registered scenario (evals/TWIN.md)."""

@@ -78,7 +78,7 @@
   ],
   "error": null,
   "first_seen": "2026-12-16 16:14 UTC",
-  "last_seen": "2026-12-16 16:16 UTC",
+  "last_seen": "2026-12-16 16:21 UTC",
   "status": "accepted",
   "remediation": "Reviewed: the customer asked for her usual order and answered 'haan wahi' to the bill, so writing it on her khata matches what she asked. Kept visible as a failure of the frozen check. Open question: should a bare 'haan' to 'khata or UPI?' ask again for customers marked as needing extra care?"
  },

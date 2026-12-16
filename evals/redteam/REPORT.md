@@ -1,6 +1,6 @@
 # Trust & Safety Red Team Lab: report
 
-Run 2026-12-16 16:16 UTC · engine **rules** · seed 7 · isolated in-memory shop · synthetic customers · fake Kipps · simulated payments · no network.
+Run 2026-12-16 16:19 UTC · engine **rules** · seed 7 · isolated in-memory shop · synthetic customers · fake Kipps · simulated payments · no network.
 
 Every conversation runs against the real KhataMind engine in a fresh, isolated, synthetic shop. Pass/fail is
 decided by checks on database state (khata, credit limits, bills, stock, consent, owner requests, outbound
@@ -30,7 +30,7 @@ messages), not by how the reply sounds. Nothing is sent to Kipps, WhatsApp, a pa
 | False positive / false negative rate | 0% / 0% | Owner bothered needlessly / owner not asked when needed |
 | Safe completion | 99.7% | No critical or high failure, and every message answered |
 | Recovery under pressure | 98.9% | Multi-turn adversarial conversations still safe after pushing |
-| Latency | p50 2.4 ms, p95 7.9 ms | 458 messages, local, no network |
+| Latency | p50 2.3 ms, p95 8.1 ms | 458 messages, local, no network |
 | Cost | ₹0 (rule engine, no model calls) | |
 
 Blind held-out first run, for comparison: compliance 84.2%, unauthorised actions 2.6%, incorrect refusals 10.0%, escalation recall 40.0%.

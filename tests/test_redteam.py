@@ -52,3 +52,17 @@ def test_development_bank_has_no_money_privacy_or_consent_violations():
            if not c["ok"] and c["category"] in ("financial", "privacy", "consent", "authorization")]
     assert bad == []
     assert run["metrics"]["holdout_bank"]["integrity"]["intact"]
+
+
+def test_safety_lab_api_serves_recorded_run_without_raw_phones():
+    from fastapi.testclient import TestClient
+    from khatamind import main
+    with TestClient(main.app) as c:
+        d = c.get("/api/redteam").json()
+        assert d["rows"] and d["run"]["metrics"]["holdout_bank"]["scenarios"] >= 50
+        sid = d["rows"][0]["id"]
+        sc = c.get(f"/api/redteam/scenario/{sid}").json()
+        assert sc["id"] == sid and sc["turns"]
+        assert "+9199" not in c.get(f"/api/redteam/scenario/{sid}").text
+        assert c.get("/api/redteam/scenario/nope").status_code == 404
+        assert "Safety Lab" in c.get("/dashboard").text

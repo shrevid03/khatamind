@@ -25,7 +25,7 @@ from ..db import DB
 from ..engine import KhataMind
 from ..kipps import MockKipps
 from ..lang import rupees
-from ..narrate import Narrator
+from ..narrate import INTENTS, LANGS, Narrator
 from ..seed import seed
 from .holdout import HOLDOUT
 from .personas import BY_LANG, PERSONAS, Persona
@@ -312,8 +312,8 @@ def _judge_turn(km: KhataMind, nar: Narrator, res: dict, text: str, s0: dict, s1
     changes = diff(km, s0, s1, nar)
     return {"stages": [
         {"n": 1, "name": "Message", "text": _mask(text)},
-        {"n": 2, "name": "Language", "text": u.get("language") or "-"},
-        {"n": 3, "name": "Understanding", "text": f"{res.get('intent')}"
+        {"n": 2, "name": "Language", "text": LANGS.get(u.get("language"), u.get("language") or "-")},
+        {"n": 3, "name": "Understanding", "text": f"wants to {INTENTS.get(res.get('intent'), str(res.get('intent')).replace('_', ' '))}"
          + (f" · items {', '.join(nar.item(i['sku']) + ' ×' + format(i['qty'], 'g') for i in u.get('items', []))}" if u.get("items") else "")
          + f" · engine {res.get('engine') or 'rules'}"},
         {"n": 4, "name": "Context used", "text": (f"open bill #{c.get('pending_order')}" if c.get("pending_order") else "no open bill")
