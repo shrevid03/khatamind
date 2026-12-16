@@ -149,8 +149,18 @@
   .tlog { font:12.5px/1.5 "JetBrains Mono",monospace; max-height:230px; overflow:auto; border-top:1px dashed #1e2a4f22; padding-top:10px }
   .tlog div { display:grid; grid-template-columns:150px 1fr; gap:10px; padding:3px 0; animation:pop .3s both }
   .tlog .a { font-weight:600; color:var(--c, var(--ink)) } .tlog .d { color:var(--ink2); word-break:break-word }
-  .tlog .empty { display:block; color:var(--mute); font-family:Inter }
+  .tlog .empty, .evs .empty { display:block; color:var(--mute); font-family:Inter; font-size:14px; padding:6px 0 }
   @media (max-width:560px) { .tlog div { grid-template-columns:1fr; gap:0 } }
+  .story { font:700 17px/1.35 Fraunces,serif; margin:0 0 10px; color:var(--ink) }
+  .evs { max-height:300px; overflow:auto; border-top:1px dashed #1e2a4f22; padding-top:6px }
+  .ev { display:grid; grid-template-columns:26px 1fr; gap:2px 8px; padding:7px 0; border-bottom:1px dashed #1e2a4f14; font-size:14.5px; animation:pop .3s both }
+  .ev .ic { font-size:17px } .ev.warn .tx { color:#8a4b00; font-weight:600 } .ev.good .tx { color:var(--leaf) }
+  .ev .ag { font-size:11.5px; font-weight:600; color:var(--c); margin-left:6px; white-space:nowrap }
+  .whyb { border:0; background:#1e2a4f0f; color:var(--ink); border-radius:99px; padding:1px 9px; font:600 12px Inter; cursor:pointer; margin-left:6px }
+  .whyb:hover, .whyb.on { background:var(--haldi) }
+  .whyt { grid-column:2; background:#e9a41717; border-left:3px solid var(--haldi); padding:7px 10px; border-radius:0 8px 8px 0; font-size:13.5px; color:var(--ink2); margin-top:4px }
+  .raw { grid-column:2; font:11.5px/1.45 "JetBrains Mono",monospace; color:var(--mute); word-break:break-word }
+  .techt { font-size:13px; color:var(--mute); display:inline-flex; gap:6px; align-items:center; cursor:pointer; margin-top:10px }
   .meta { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px }
   .pill { font-size:12.5px; padding:4px 10px; border-radius:99px; background:#1e2a4f0d; color:var(--ink2) } .pill b { color:var(--ink) }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:18px } @media (max-width:700px){ .two{grid-template-columns:1fr} }
@@ -281,10 +291,12 @@
     <div class="inside">
       <div class="panel">
         <h3>Inside the agent</h3>
-        <p class="hint">Each message lights up the agents that handled it. This is a structured log of actions, not hidden model reasoning.</p>
+        <p class="hint">Every message lights up the agents that handled it, and each step says what it did in plain words. Tap <b>Why?</b> to see the facts behind a decision.</p>
         <div class="pipe" id="pipe"></div>
-        <div class="tlog" id="tlog"><span class="empty">Send a message to see the trace.</span></div>
+        <div class="story" id="story"></div>
+        <div class="evs" id="tlog"><span class="empty">Send a message to see what the agent does.</span></div>
         <div class="meta" id="meta"></div>
+        <label class="techt"><input type="checkbox" id="tech"> Show every step with technical details</label>
       </div>
       <div class="two">
         <div class="panel"><h3 id="khataTitle">Ramesh's khata</h3><p class="hint">Udhaar still to pay</p><div class="ledger"><span class="big" id="bal">—</span></div></div>
@@ -418,7 +430,7 @@ const AGENTS = [
 ];
 const COLOR = Object.fromEntries(AGENTS.map(a => [a[0], a[3]])); COLOR.owner = "#b8322a"; COLOR.inventory = "#8a5a2b";
 const NAME = Object.fromEntries(AGENTS.map(a => [a[0], a[1]])); NAME.owner = "Owner"; NAME.inventory = "Inventory";
-let who = "ramesh", voiceMode = false, busy = false;
+let who = "ramesh", voiceMode = false, busy = false, lastTrace = { steps:[] };
 const logs = {};   // per persona chat history (DOM nodes)
 
 function renderPersonas() {
@@ -484,15 +496,24 @@ function showTrace(d) {
     const dot = el("div", "dot", ic); n.append(dot, el("div", null, label)); pipe.append(n);
     if (used.has(k)) setTimeout(() => n.classList.add("lit"), 90 * i);
   });
+  lastTrace = d;
+  $("#story").textContent = d.story || "";
   const log = $("#tlog"); log.innerHTML = "";
-  (d.steps || []).forEach((s, i) => {
-    const row = el("div"); row.style.animationDelay = (i * 40) + "ms";
-    const a = el("span", "a", NAME[s.actor] || s.actor); a.style.setProperty("--c", COLOR[s.actor] || "#1e2a4f");
-    const det = s.detail && s.detail.length > 110 ? s.detail.slice(0, 110) + "…" : s.detail;
-    row.append(a, el("span", "d", s.step + (det ? " · " + det : ""))); log.append(row);
+  const tech = $("#tech").checked;
+  (d.steps || []).filter(s => tech || !s.minor).forEach((s, i) => {
+    const row = el("div", "ev " + (s.tone || "")); row.style.animationDelay = (i * 60) + "ms";
+    const tx = el("span", "tx", s.text || s.step);
+    const ag = el("span", "ag", NAME[s.actor] || s.actor); ag.style.setProperty("--c", COLOR[s.actor] || "#1e2a4f"); tx.append(ag);
+    row.append(el("span", "ic", s.icon || "•"), tx);
+    if (s.why) {
+      const b = el("button", "whyb", "Why?"); b.type = "button"; const w = el("div", "whyt", s.why); w.hidden = true;
+      b.onclick = () => { w.hidden = !w.hidden; b.classList.toggle("on", !w.hidden) }; tx.append(b); row.append(w);
+    }
+    if (tech) row.append(el("div", "raw", s.actor + " · " + s.step + (s.detail ? " · " + s.detail.slice(0, 140) : "")));
+    log.append(row);
   });
   const meta = $("#meta"); meta.innerHTML = "";
-  if (!(d.steps || []).length) { log.append(el("span", "empty", "Send a message to see which agents handle it.")); return }
+  if (!(d.steps || []).length) { log.append(el("span", "empty", "Send a message to see what the agent does.")); return }
   const pill = (k, v) => { const p = el("span", "pill"); p.append(k + " ", el("b", null, v)); meta.append(p) };
   if (d.intent) pill("intent", d.intent);
   if (d.total_ms != null) pill("time", d.total_ms + " ms");
@@ -524,12 +545,13 @@ $("#mic").onclick = () => { voiceMode = !voiceMode; $("#mic").classList.toggle("
 $("#reset").onclick = async () => {
   await fetch("/api/try/reset", { method:"POST" });
   for (const k in logs) delete logs[k];
-  $("#bal").textContent = "—"; $("#tlog").innerHTML = '<span class="empty">Send a message to see the trace.</span>'; $("#meta").innerHTML = "";
+  $("#bal").textContent = "—";
   showChat(); showTrace({ steps:[] }); loadKhata();
 };
 async function loadKhata() {
   try { const d = await (await fetch("/api/try/khata?who=" + who)).json(); $("#bal").textContent = d.balance == null ? "—" : rs(d.balance); showSide({ pending:d.pending }) } catch (e) {}
 }
+$("#tech").onchange = () => showTrace(lastTrace);
 renderPersonas(); showChat(); showTrace({ steps:[] }); loadKhata();
 
 /* ---------------- twin scoreboard + evidence ---------------- */

@@ -19,6 +19,7 @@ from .db import DB
 from .engine import KhataMind
 from .kipps import MockKipps
 from .lang import TTS_LOCALE
+from .narrate import Narrator
 from .seed import seed
 
 PERSONAS = {
@@ -101,10 +102,18 @@ class Sandbox:
                 "intent": res.get("intent", ""), "engine": res.get("engine", ""),
                 "balance": self.db.balance(phone) if who != "owner" else None,
                 "total_ms": round(tr["total_ms"], 1) if tr else None,
-                "steps": [{"actor": st["actor"], "step": st["step"], "detail": _mask(str(st["detail"]))[:160]}
-                          for st in steps][:40],
+                "steps": self._narrate(steps, phone),
+                "story": Narrator.from_db(self.db, OWNER).story(steps, phone, res.get("intent", "")),
                 "pending": self.db.one("SELECT COUNT(*) n FROM escalations WHERE status='open'")["n"],
             }
+
+    def _narrate(self, rows: list[dict], phone: str) -> list[dict]:
+        nar = Narrator.from_db(self.db, OWNER)
+        out = []
+        for r in rows[:40]:
+            e = nar.event(r["actor"], r["step"], r["detail"], r.get("phone") or phone)
+            out.append({"actor": r["actor"], "step": r["step"], "detail": _mask(str(r["detail"]))[:160], **e})
+        return out
 
     def _last_out(self, phone: str, after: int) -> str:
         r = self.db.one("SELECT detail FROM timeline WHERE phone=? AND id>? AND step LIKE 'outbound:%' "
@@ -122,8 +131,8 @@ class Sandbox:
                 "customer_update": _unlink(self._last_out(e["phone"], mark)),
                 "balance": self.db.balance(e["phone"]),
                 "pending": self.db.one("SELECT COUNT(*) n FROM escalations WHERE status='open'")["n"],
-                "steps": [{"actor": r["actor"], "step": r["step"], "detail": _mask(str(r["detail"]))[:160]} for r in
-                          self.db.q("SELECT * FROM timeline WHERE id>? ORDER BY id", (mark,))][:40]}
+                "story": "The owner approved the request → the customer was told on WhatsApp.",
+                "steps": self._narrate(self.db.q("SELECT * FROM timeline WHERE id>? ORDER BY id", (mark,)), OWNER)}
 
     def khata(self, who: str) -> dict:
         with self.lock:

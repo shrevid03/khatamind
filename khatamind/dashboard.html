@@ -44,6 +44,14 @@
   .sg { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); margin:12px 0 4px }
   .sl { display:grid; grid-template-columns:1fr auto; gap:2px 8px; font-size:13px; margin-bottom:6px } .sl input { grid-column:1/3; padding:0 }
   .tip { position:absolute; background:#1d2433; color:#fff; padding:6px 9px; border-radius:8px; font-size:12px; pointer-events:none; max-width:300px; z-index:5 }
+  .ev { display:grid; grid-template-columns:28px 1fr auto; gap:4px 10px; padding:8px 4px; border-bottom:1px dashed var(--line); align-items:start }
+  .ev .ic { font-size:17px; line-height:1.3 } .ev .tx { font-size:14px } .ev .tm { color:var(--mute); font-size:12px; white-space:nowrap }
+  .ev.warn .tx { color:#8a4b00; font-weight:500 } .ev.good .tx { color:var(--accent) } .ev.bad .tx { color:var(--bad); font-weight:600 }
+  .whyb { border:0; background:#1e2a4f0d; color:var(--ink); border-radius:99px; padding:1px 9px; font:600 11.5px Inter,sans-serif; cursor:pointer; margin-left:6px }
+  .whyb:hover { background:#1e2a4f1f }
+  .whyt { grid-column:2/4; background:#e9a41714; border-left:3px solid #e9a417; padding:6px 10px; border-radius:0 8px 8px 0; font-size:13px; color:#3d4566 }
+  .raw { grid-column:2/4; font:11.5px/1.45 ui-monospace,monospace; color:var(--mute); white-space:pre-wrap; word-break:break-word }
+  .story { font:600 15px Fraunces,Georgia,serif; margin:2px 0 10px } .techt { font-size:12.5px; color:var(--mute); display:inline-flex; gap:6px; align-items:center; cursor:pointer }
 </style>
 </head>
 <body>
@@ -88,12 +96,19 @@ const AGENT_COLOURS = {"Inbound":"#2563eb","Context agent":"#7c3aed","Language &
   "Khata ledger":"#4338ca","WhatsApp agent (Kipps)":"#16a34a","KhataMind":"#475569","Owner":"#9333ea"};
 function pretty(d) { try { const j = JSON.parse(d); return Object.entries(j).filter(([k,v])=>v!==null && v!=="" && !(Array.isArray(v)&&!v.length))
   .map(([k,v])=>k+": "+(typeof v==="object"?JSON.stringify(v):v)).join("\n") } catch { return d } }
+let TECH = localStorage.getItem("km_tech") === "1";
+function techToggle() { return `<label class="techt"><input type="checkbox" ${TECH?"checked":""} onchange="TECH=this.checked;localStorage.setItem('km_tech',TECH?'1':'0');render()"> Show technical details</label>` }
+function evHTML(e, time) {
+  if (e.minor && !TECH) return "";
+  const why = e.why ? `<button class="whyb" onclick="const w=this.closest('.ev').querySelector('.whyt');w.hidden=!w.hidden">Why?</button>` : "";
+  return `<div class="ev ${e.tone||""}"><span class="ic">${e.icon||"•"}</span><span class="tx">${esc(e.text)}${why}</span><span class="tm">${time||""}</span>
+    ${e.why ? `<div class="whyt" hidden>${esc(e.why)}</div>` : ""}${TECH ? `<div class="raw">${esc(e.actor)} · ${esc(e.step)}${e.detail ? "\n"+esc(pretty(e.detail)).slice(0,500) : ""}</div>` : ""}</div>`;
+}
 function traceHTML(t) {
   if (!t) return `<p class="mute">No agent run yet. Send a message to see every step.</p>`;
-  return `<div style="margin-bottom:8px"><span class="tag">${esc(t.channel)}</span> <b>${esc(t.intent||"-")}</b> <span class="mute">· ${esc(t.engine||"")} · ${t.total_ms} ms total · ${t.steps.length} steps · ${esc(t.phone)} · ${ago(t.ts)} ago</span></div>
-    <div class="mute" style="margin-bottom:8px">“${esc(t.input).slice(0,160)}”</div>
-    <div class="trace">${t.steps.map(s=>`<div class="tstep" style="--c:${AGENT_COLOURS[s.agent]||"#64748b"}"><span class="ms">+${s.t_ms} ms</span>
-      <span><span class="ag">${esc(s.agent)}</span><br><span class="mute">${esc(s.step)}</span></span><pre>${esc(pretty(s.detail)).slice(0,600)}</pre></div>`).join("")}</div>`;
+  return `<div class="story">${esc(t.story||"")}</div>
+    <div class="mute" style="margin-bottom:8px">${esc(t.who||"")} wrote “${esc(t.input).slice(0,160)}” · handled in ${Math.round(t.total_ms)} ms · ${ago(t.ts)} ago</div>
+    <div>${t.steps.map(s=>evHTML(s, TECH ? "+"+s.t_ms+" ms" : `<span style="color:${AGENT_COLOURS[s.agent]||"#64748b"}">${esc(s.agent)}</span>`)).join("")}</div>`;
 }
 let traceSel = null;
 const views = {
@@ -108,10 +123,10 @@ const views = {
       Customers, khata and history are generated. Kipps: <b>${S.mock_kipps ? "MOCKED (strict local fake)" : "live API"}</b> ·
       Payments: <b>${esc((S.payments||{}).label || "")}</b> · Labels used everywhere: REAL, TRAINED MODEL, SYNTHETIC, SIMULATION, MOCKED (see PROJECT_STATUS.md).</div>
       <div class="grid">${k.map(([l,x])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${x}</div></div>`).join("")}</div>
-      <div class="two" style="margin-top:14px"><div class="card"><h3>Scheduled follow-ups</h3><table><tr><th>Due</th><th>Job</th><th>Customer</th></tr>
-      ${S.jobs.map(j=>`<tr><td>${Math.max(0,Math.round((j.due_at-Date.now()/1000)/60))} min</td><td>${j.kind}</td><td>${esc(j.phone)}</td></tr>`).join("")}</table>
+      <div class="two" style="margin-top:14px"><div class="card"><h3>Coming up next</h3><p class="mute" style="margin-top:-6px">Follow-ups the agent has planned. Each one is rechecked by the Guardian before it goes out.</p><table><tr><th>When</th><th>What</th><th>For</th></tr>
+      ${S.jobs.map(j=>{const m=Math.max(0,Math.round((j.due_at-Date.now()/1000)/60)); return `<tr><td>${m<1?"now":m<60?"in "+m+" min":m<2880?"in "+Math.round(m/60)+" h":"in "+Math.round(m/1440)+" days"}</td><td>${esc(j.label)}</td><td>${esc(j.who)}</td></tr>`}).join("")}</table>
       <div class="row"><button class="ghost" onclick="ff(24)">⏩ Fast-forward 24h</button><button class="ghost" onclick="ff(48)">⏩ 48h</button><button class="ghost" onclick="ff(24*7)">⏩ 7 days</button></div></div>
-      <div class="card"><h3>Latest activity</h3><div class="feed">${S.timeline.slice(0,14).map(t=>`<div><span class="tag">${t.actor}</span> <b>${esc(t.step)}</b> <span class="mute">${esc(t.phone)} · ${ago(t.ts)}</span><pre>${esc(t.detail).slice(0,220)}</pre></div>`).join("")}</div></div></div></div>`);
+      <div class="card"><h3>What the agent just did</h3><p class="mute" style="margin-top:-6px">Newest first. Tap <b>Why?</b> to see the reason. ${techToggle()}</p><div class="feed">${S.timeline.filter(t=>TECH||!t.minor).slice(0,18).map(t=>evHTML(t, ago(t.ts)+" ago")).join("")}</div></div></div></div>`);
     return v;
   },
   async WhatsApp() {
@@ -146,8 +161,8 @@ const views = {
     const T = await api("/api/traces?limit=40");
     traceSel = T.find(t=>t.id===traceSel)?.id || T[0]?.id;
     const v = $(`<div class="two" style="grid-template-columns:340px 1fr"><div class="card"><h3>Recent agent runs</h3><div class="tlist feed">${T.map(t=>`<div data-t="${t.id}" class="${t.id===traceSel?"on":""}">
-      <b>${esc(t.intent||"-")}</b> <span class="mute">${esc(t.channel)} · ${t.total_ms} ms · ${ago(t.ts)}</span><br><span class="mute">${esc(t.input).slice(0,60)}</span></div>`).join("")}</div></div>
-      <div class="card"><h3>Live agent execution</h3><p class="mute" style="margin-top:-6px">Each row is one recorded step: which agent or tool ran, what it decided and when. Structured decisions only, no model chain-of-thought.</p><div id="td"></div></div></div>`);
+      <b>${esc(t.story||t.intent||"-")}</b><br><span class="mute">“${esc(t.input).slice(0,50)}” · ${ago(t.ts)} ago</span></div>`).join("")}</div></div>
+      <div class="card"><h3>What the agent did, step by step</h3><p class="mute" style="margin-top:-6px">Tap <b>Why?</b> on any step to see the facts behind the decision. Built from the action log only: no hidden model reasoning, no full phone numbers. ${techToggle()}</p><div id="td"></div></div></div>`);
     const show = (id) => { traceSel = id; v.querySelectorAll("[data-t]").forEach(d=>d.className = d.dataset.t===id?"on":""); v.querySelector("#td").innerHTML = traceHTML(T.find(t=>t.id===id)) };
     v.querySelectorAll("[data-t]").forEach(d => d.onclick = () => show(d.dataset.t)); show(traceSel);
     return v;
@@ -321,7 +336,7 @@ async function refreshChats(v) {
 }
 async function ff(h) { await post("/admin/fast-forward", {hours:h}); await load(); render() }
 async function render() { nav(); const view = document.getElementById("view"); view.innerHTML = ""; view.appendChild(await views[tab]()) }
-(async () => { await load(); render(); setInterval(async () => { if (!["WhatsApp","Customers & khata","Agent trace","Twin Lab","Models & evidence"].includes(tab)) { await load(); render() } }, 5000) })();
+(async () => { await load(); render(); setInterval(async () => { if (!["WhatsApp","Customers & khata","Agent trace","Twin Lab","Models & evidence"].includes(tab) && !document.querySelector(".whyt:not([hidden])")) { await load(); render() } }, 5000) })();
 </script>
 </body>
 </html>

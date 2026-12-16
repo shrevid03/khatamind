@@ -64,6 +64,12 @@ watch which agents handled each message. It runs the real engine on an isolated 
 **mocked** Kipps server and no LLM, so visitors never reach WhatsApp, Kipps credits or the live shop
 (`khatamind/sandbox.py`, rate-limited, covered by `tests/test_sandbox.py`). The shop dashboard is at `/dashboard`.
 
+**Explainable by design.** Every step the agent takes is shown as a plain sentence ("Held the order for the
+owner"), and decisions carry a **Why?** with the facts behind them ("balance ₹3,993 + ₹598 > limit ₹3,000; credit
+decisions belong to the owner"). Each conversation gets a one-line story. This is generated from the structured
+action log (`khatamind/narrate.py`): no model chain-of-thought is stored or shown, and phone numbers are replaced
+by first names or masked. Raw step data stays one click away under "Show technical details".
+
 ![KhataMind website](docs/screenshots/website_home.png)
 
 ![Try it: live sandbox with agent trace and owner approval](docs/screenshots/website_try.png)
@@ -155,7 +161,7 @@ pip install -r requirements.txt
 cp .env.example .env
 python scripts/demo.py                                 # terminal walkthrough of the full story
 TIME_SCALE=3600 uvicorn khatamind.main:app --reload    # website http://localhost:8000, dashboard /dashboard
-pytest -q                                              # 69 tests
+pytest -q                                              # 71 tests
 ```
 
 Defaults: **MOCKED** Kipps (a strict in-process fake that rejects anything the published API wouldn't accept),
@@ -202,7 +208,7 @@ khatamind/
   main.py           FastAPI app; site.html (website), dashboard.html, sandbox.py (Try it)
 evals/              scenario suite, recommender, forecast and twin reports
 scripts/            demo.py · kipps_check.py
-tests/              69 tests (end-to-end, Kipps contract, Razorpay contract, safety gate, twin properties, sandbox isolation)
+tests/              71 tests (end-to-end, Kipps contract, Razorpay contract, safety gate, twin properties, sandbox isolation, narration)
 docs/               architecture, Kipps setup guide, knowledge base, demo script, judge audit, screenshots
 n8n/                optional n8n flow
 ```

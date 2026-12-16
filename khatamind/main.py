@@ -29,6 +29,7 @@ from .ml import replenish
 from .seed import seed
 from .lang import TTS_LOCALE, speakable
 from .payments import RAZORPAY_EVENT_HEADER, RAZORPAY_SIGNATURE_HEADER
+from .narrate import KINDS, Narrator
 from .sandbox import PERSONAS, Sandbox
 from .twin import APPLICABLE, Conditions, run_lab
 
@@ -290,6 +291,7 @@ def pay_simulate(ref: str):
 @app.get("/api/state")
 def state():
     m = db.metrics()
+    nar = Narrator.from_db(db, normalize_phone(settings.owner_whatsapp))
     profs = {p.phone: p for p in all_profiles(db)}
     customers = []
     for c in db.customers():
@@ -321,8 +323,9 @@ def state():
         "customers": customers,
         "escalations": db.q("SELECT * FROM escalations ORDER BY status='open' DESC, id DESC LIMIT 30"),
         "orders": db.q("SELECT * FROM orders ORDER BY id DESC LIMIT 20"),
-        "jobs": db.q("SELECT * FROM jobs WHERE status='pending' ORDER BY due_at LIMIT 30"),
-        "timeline": db.timeline(limit=80),
+        "jobs": [{**j, "label": KINDS.get(j["kind"], j["kind"].replace("_", " ")), "who": nar.who(j["phone"])}
+                 for j in db.q("SELECT * FROM jobs WHERE status='pending' ORDER BY due_at LIMIT 30")],
+        "timeline": [{**r, "who": nar.who(r["phone"])} for r in nar.steps(db.timeline(limit=80))],
         "kipps_calls": kipps.events[-40:][::-1],
         "khata_uploads": uploads,
         "products": db.products(),
@@ -371,11 +374,13 @@ def traces(limit: int = 20, phone: str | None = None):
     else:
         rows = db.q("SELECT * FROM traces ORDER BY ts DESC LIMIT ?", (limit,))
     out = []
+    nar = Narrator.from_db(db, normalize_phone(settings.owner_whatsapp))
     for r in rows:
-        steps = json.loads(r["steps"] or "[]")
+        steps = nar.steps(json.loads(r["steps"] or "[]"), r["phone"])
         for st in steps:
             st["agent"] = _agent(st["actor"], st["step"])
-        out.append({**r, "phone": _mask(r["phone"]), "steps": steps,
+        out.append({**r, "phone": _mask(r["phone"]), "steps": steps, "who": nar.who(r["phone"]),
+                    "story": nar.story(steps, r["phone"], r["intent"] or ""),
                     "agents": list(dict.fromkeys(st["agent"] for st in steps))})
     return out
 
