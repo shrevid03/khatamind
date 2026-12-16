@@ -60,8 +60,9 @@ the variables in order; it never puts line breaks in a variable (WhatsApp reject
 | `km_reminder` | MARKETING | `Hi {{1}}, a quick note from {{2}}: {{3}}. Reply STOP to stop these messages.` |
 | `km_welcome` | UTILITY | `Thanks for calling {{1}}! You can order, check your khata balance or pay right here on WhatsApp. Send a text or a voice note in Hindi, English, Tamil or Marathi.` |
 | `km_owner_alert` | UTILITY | `KhataMind alert for {{1}}: {{2}}. Reply here with approve, reject or modify.` |
-| `km_owner_digest` | UTILITY | `Daily summary for {{1}}: {{2}}` |
+| `km_owner_digest` | UTILITY | `Daily summary for {{1}}: {{2}}. Reply "report" any time for the latest numbers.` |
 
+WhatsApp rejects templates that start or end with a variable, so every body ends with fixed text.
 Sample values for review: `Ramesh`, `Sharma Kirana Store`, `Order #12 for Rs 1,407 is confirmed on your khata`.
 If a template stays `PENDING` after Meta approves it, press **Sync with Meta**.
 
