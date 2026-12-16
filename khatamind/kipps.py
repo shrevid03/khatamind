@@ -344,7 +344,7 @@ class KippsClient:
     def trigger_voice_callback(self, phone: str, name: str, context: dict) -> dict:
         if not self.s.voice_campaign_uuid and not self.fake:
             self._log("SKIP", "voice workflow (KIPPS_VOICE_CAMPAIGN_UUID unset)", 0, None)
-            return {}
+            return {"skipped": "voice campaign not configured (KIPPS_VOICE_CAMPAIGN_UUID)"}
         return self.trigger_workflow(self.s.voice_campaign_uuid or str(uuid_mod.UUID(int=99)), phone, name, context)
 
     def workflow_status(self, lead_uuid: str) -> dict:

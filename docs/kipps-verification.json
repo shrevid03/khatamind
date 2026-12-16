@@ -1,0 +1,105 @@
+{
+  "mode": "live",
+  "checked_at": "2026-12-16 15:56:47 UTC",
+  "base_url": "https://backend.kipps.ai",
+  "checks": [
+    {
+      "check": "auth: GET /test/",
+      "capability": "auth",
+      "status": "PASS",
+      "ok": true,
+      "detail": {
+        "message": "Credentials are valid."
+      },
+      "ms": 3805
+    },
+    {
+      "check": "whatsapp: list agents",
+      "capability": "whatsapp_agent",
+      "status": "FAIL",
+      "ok": false,
+      "detail": "RuntimeError: no WhatsApp agents on this account",
+      "ms": 1786
+    },
+    {
+      "check": "whatsapp: required templates",
+      "capability": "whatsapp_templates",
+      "status": "FAIL",
+      "ok": false,
+      "detail": "HTTP 400: {\"error\":\"WhatsApp integration not found.\"}",
+      "ms": 3588
+    },
+    {
+      "check": "whatsapp: template variable names",
+      "capability": "whatsapp_templates",
+      "status": "FAIL",
+      "ok": false,
+      "detail": "RuntimeError: template-fields returned nothing",
+      "ms": 21398
+    },
+    {
+      "check": "contacts: custom fields + tags",
+      "capability": "contacts_schema",
+      "status": "PASS",
+      "ok": true,
+      "detail": "11 custom fields + 13 tags present",
+      "ms": 7049
+    },
+    {
+      "check": "contacts: create, read back, update",
+      "capability": "contacts_crud",
+      "status": "SKIP",
+      "ok": null,
+      "detail": "pass --test-contact",
+      "ms": 0
+    },
+    {
+      "check": "contacts: exact lookup by phone (view-details)",
+      "capability": "contacts_view_details",
+      "status": "SKIP",
+      "ok": null,
+      "detail": "pass --test-contact",
+      "ms": 0
+    },
+    {
+      "check": "contacts: consent audience via filter",
+      "capability": "contacts_filter",
+      "status": "SKIP",
+      "ok": null,
+      "detail": "pass --test-contact",
+      "ms": 0
+    },
+    {
+      "check": "contacts: assignees (owner handoff)",
+      "capability": "contacts_assignee",
+      "status": "PASS",
+      "ok": true,
+      "detail": "1 assignee(s) found (names not recorded)",
+      "ms": 1780
+    },
+    {
+      "check": "whatsapp: conversation by number",
+      "capability": "whatsapp_conversation",
+      "status": "SKIP",
+      "ok": null,
+      "detail": "pass --test-contact",
+      "ms": 0
+    },
+    {
+      "check": "whatsapp: send km_order_update",
+      "capability": "whatsapp_send",
+      "status": "SKIP",
+      "ok": null,
+      "detail": "pass --send and --test-contact",
+      "ms": 0
+    },
+    {
+      "check": "workflow: start voice follow-up",
+      "capability": "voice_workflow",
+      "status": "SKIP",
+      "ok": null,
+      "detail": "pass --voice and --test-contact",
+      "ms": 0
+    }
+  ]
+}

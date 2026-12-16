@@ -1,6 +1,6 @@
 # KhataMind: project status (honest audit)
 
-Last updated: 16 Dec 2026 (after reading the official Kipps docs). This file is kept deliberately blunt so a judge can see exactly what is
+Last updated: 16 Dec 2026, evening (P0 reliability fixes + fresh live Kipps check). This file is kept deliberately blunt so a judge can see exactly what is
 real, what is trained, what is synthetic and what is mocked. Every row names its evidence.
 
 ## Labels
@@ -21,24 +21,27 @@ real, what is trained, what is synthetic and what is mocked. Every row names its
 How Kipps rows are verified: `tests/test_kipps_contract.py` runs the real `KippsClient` HTTP code against a strict
 fake that only serves paths in Kipps' published OpenAPI schema and rejects malformed bodies (12 tests). That makes
 a row **IMPLEMENTED, UNVERIFIED** at best. A row becomes **REAL + VERIFIED** only when
-`scripts/kipps_check.py` records a live PASS in `docs/kipps-verification.json`. So far the only live evidence is
-that `GET https://backend.kipps.ai/test/` exists and answers 401 without a key.
+`scripts/kipps_check.py` records a live PASS in `docs/kipps-verification.json`. Live run on 16 Dec 2026 (no test
+contact, no messages sent): **auth PASS, custom fields + tags PASS, assignees PASS**; WhatsApp agent and templates
+FAIL with `WhatsApp integration not found` because the business number is not connected in Kipps yet.
 
 | Capability | Status | Evidence / what is missing |
 |---|---|---|
-| Auth `Authorization: Api-Key <key>` + `GET /test/` | IMPLEMENTED, UNVERIFIED | Format from docs.kipps.ai/developer-api. **BLOCKED** on the API key. |
-| Contacts: create / search / update, 11 custom fields, 13 tags | IMPLEMENTED, UNVERIFIED | Contract-tested. Open question: `custom_fields` keyed by name or id (`KIPPS_CUSTOM_FIELD_KEY`, checker detects it). |
+| Auth `Authorization: Api-Key <key>` + `GET /test/` | REAL + VERIFIED | Live PASS, `docs/kipps-verification.json`. |
+| Contacts schema: 11 custom fields, 13 tags | REAL + VERIFIED | Live PASS: created on the account and read back. |
+| Contacts: create / search / update with custom fields | IMPLEMENTED, UNVERIFIED | Contract-tested. Needs one run with `--test-contact` (her own number). Open question: `custom_fields` keyed by name or id. |
 | Consent audience for festival offers via `POST /contacts/contacts/filter/` | IMPLEMENTED, UNVERIFIED | Kipps filters `reminder_consent = true` server-side; Guardian still checks each person. Falls back to local consent if Kipps is down. |
-| Owner handoff: `needs-owner` tag + owner as contact assignee | IMPLEMENTED, UNVERIFIED | Plus the native **Assign to Human Agent** function in the agent (dashboard config, Step 5 of the setup guide). |
+| Owner handoff: `needs-owner` tag + owner as contact assignee | IMPLEMENTED, UNVERIFIED (assignee list live PASS) | Plus the native **Assign to Human Agent** function in the agent (dashboard config, Step 5 of the setup guide). |
 | Missed call → contact (`/contacts/from-call/`) and welcome template | IMPLEMENTED, UNVERIFIED | |
-| WhatsApp templates via `send-template` (6 `km_*` templates, variables in order, no line breaks) | IMPLEMENTED, UNVERIFIED | Needs approved templates; variable names are read from `template-fields`. |
+| WhatsApp templates via `send-template` (6 `km_*` templates, variables in order, no line breaks) | BLOCKED | Live check: `WhatsApp integration not found`. Needs the number connected in Kipps and the templates approved by Meta. |
+| Message delivery states | REAL + VERIFIED (local) | Outbox: queued → attempted → accepted / retrying (2, 4, 8 min) / failed after 4 tries / cancelled (send limit, duplicate). Only `accepted` (Kipps answered 2xx) counts as sent or as a follow-up. Kipps exposes no delivery receipts, so **"delivered" is never claimed**. Dashboard lists messages that didn't go out. Tests: `tests/test_p0_fixes.py`. |
 | Kipps agent → KhataMind API Functions (`/kipps/tools/chat`, `/kipps/tools/khata-rows`) | IMPLEMENTED, UNVERIFIED | **Open question:** whether the agent can pass the customer's phone. Endpoint answers with an explicit `missing phone` error instead of guessing. |
 | Voice-note input | IMPLEMENTED, UNVERIFIED | Kipps transcribes voice notes natively (AI tab), then calls `khatamind_chat` with text. |
 | Audio receipts / spoken replies | IMPLEMENTED, UNVERIFIED (config) | Templates cannot carry audio (headers: text, image, video, document), so the receipt template says "reply 'suno' to hear it". That reply opens a live chat; KhataMind returns `reply_as_voice` and a clean `voice_text` (no emoji, links or ids; ₹ spoken in the customer's language) for the agent's TTS voice reply. **Open question:** whether the agent can choose a voice reply per message or only mirrors voice notes. Dashboard has a browser-voice "listen" fallback. Tested offline. |
 | Voice / missed-call follow-up workflow (`/campaign/webhook/{uuid}/inbound/`) | IMPLEMENTED, UNVERIFIED | Needs a workflow campaign UUID. |
 | In-process fake Kipps server | MOCKED | `kipps_fake.py`. Dashboard header says "Kipps: mock" when it is in use. |
 | Claude for intent, khata photo reading, owner questions | IMPLEMENTED, UNVERIFIED | `claude-opus-5-5`, structured output, refusal fallback. Runs only with `ANTHROPIC_API_KEY`; otherwise the rule engine answers and the trace says `engine: rules`. |
-| Rule-based language/intent engine (hi, Hinglish, en, ta, mr) | REAL + VERIFIED | Unit tests; measured by the evaluation suite. |
+| Rule-based language/intent engine (hi, Hinglish, en, ta, mr) | REAL + VERIFIED | Unit tests; measured by the evaluation suite. 16 Dec: found that every Hindi, Marathi and Tamil "yes"/"no" (हाँ, नहीं, ஆம்…) was ignored, because Python's `\b` treats Indic vowel signs as non-letters. Fixed for all scripts, with tests. |
 | UPI payment links + QR | REAL + VERIFIED (link format) | Standard `upi://pay` deep link and QR. No money moves in the demo. |
 | Payment confirmation, simulated | SIMULATED | "Simulate payment (no money moves)" button sends a webhook in Razorpay's `payment_link.paid` format, marked `simulated: true`, signed with the local secret, to `/webhooks/payment`. Ledger source `simulated`. It cannot confirm a Razorpay link. |
 | Razorpay test mode (Payment Links + webhook) | IMPLEMENTED, UNVERIFIED | `POST /v1/payment_links/` (paise, unique `reference_id`) and `/webhooks/razorpay` (`X-Razorpay-Signature`, dedupe by `x-razorpay-event-id`), checked against the documented contract with a fake. Test keys only; live keys refused. Needs your test keys and a public HTTPS URL (Razorpay blocks ngrok for webhooks, so Render). |
@@ -51,7 +54,8 @@ that `GET https://backend.kipps.ai/test/` exists and answers 401 without a key.
 |---|---|---|
 | Budget basket ("last month's order, no sugar, under ₹1,500") | REAL + VERIFIED | `khatamind/basket.py`; test turns a ₹2,536 order into a ₹1,407 basket with every change explained. |
 | Guardian (credit limit, duplicates, disputes, consent, quiet hours, frequency cap, payment checks) | REAL + VERIFIED | `khatamind/guardian.py`; deterministic rules, unit tested. |
-| Human handoff: approve / reject / modify with automatic resume | REAL + VERIFIED | Tests cover approve, reject, modify, SLA reminder and conflicting decisions. |
+| Human handoff: approve / reject / modify with automatic resume | REAL + VERIFIED | Tests cover approve, reject, modify, SLA reminder and conflicting decisions. When the owner **modifies** an order it is re-priced from today's price list, stock-checked, and sent back to the customer; nothing is charged until the customer says yes, and the owner's approval covers only that exact total and payment mode. Approvals older than a day, or for an order that changed meanwhile, are not applied. |
+| Atomic orders | REAL + VERIFIED (local) | Order claim, stock deduction, khata entry and payment link run in one database transaction. Stock is deducted only if enough is left (never negative); each order is charged once even with 8 concurrent confirmations; a payment-link failure rolls everything back. Tests: `tests/test_p0_fixes.py`. |
 | Waitlist → restock alert, abandoned-cart reminder, post-order feedback | REAL + VERIFIED | Tests in `tests/test_khatamind.py`. |
 | Missed-call acquisition, reorder nudges, festival campaign (consent-gated), daily sales-manager digest | REAL + VERIFIED (local) | Scheduler jobs; delivery to real WhatsApp depends on the Kipps rows above. |
 | Live agent-execution trace | REAL + VERIFIED | Every message, owner command, khata upload, webhook and scheduled job writes a step-by-step trace (`/api/traces`, dashboard "Agent trace"). Structured decisions only; phone numbers masked. |
@@ -75,6 +79,6 @@ labels them so. No real customer data is in the repository.
 
 ## Blockers
 
-1. **Kipps API key + WhatsApp agent UUID + approved templates.** Every "IMPLEMENTED, UNVERIFIED" Kipps row moves to verified (or gets fixed) the same day these arrive.
-2. **Anthropic API key** (optional). Without it the rule engine runs; the Claude path stays unverified.
-3. **Public GitHub repo** `khatamind` (has to be created by the account owner).
+1. **WhatsApp number connected in Kipps + 6 approved `km_*` templates.** Live check says `WhatsApp integration not found`.
+2. **Her own test number** for `--test-contact` (contact CRUD, filter, conversation) and the send allowlist. Only 1,000 Kipps credits: live sends go only to the allowlist and the owner, capped at 25 a day.
+3. **Anthropic API key** (optional). Without it the rule engine runs; the Claude path stays unverified.

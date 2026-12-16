@@ -338,6 +338,10 @@ def test_owner_modify_order(km):
     before = km.db.balance(SUNITA)
     out = km.handle_owner_message(f"modify {esc['id']} ghee 1")
     assert "modified" in out["reply"]
+    assert km.db.balance(SUNITA) == before          # nothing charged until the customer agrees
+    asked = [m["text"] for m in km.kipps.sent if m["to"] == SUNITA][-1]
+    assert "330" in asked and "हाँ" in asked         # new total + how to confirm, in her language
+    say(km, SUNITA, "हाँ")
     assert km.db.balance(SUNITA) == before + 330
 
 

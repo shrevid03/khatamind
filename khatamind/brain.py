@@ -83,6 +83,10 @@ NUM_WORDS = {
 DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 WORDCH = r"a-zऀ-ॿ஀-௿"
 
+# End of a word. Python's \b treats Indic vowel signs (ँ ं ो ் ி …) as non-letters, so "हाँ"\b or "नहीं"\b
+# never matched and every Hindi/Marathi/Tamil yes/no fell through. This lookahead works for all scripts.
+END = r"(?![\w\u0900-\u0DFF])"
+
 KW = {
     "consent_off": [r"^\s*stop\s*$", r"reminder band", r"no more reminders", r"unsubscribe", r"रिमाइंडर बंद",
                     r"(don'?t|do not|never)\s+(send|message|remind)", r"(messages?|reminders?|msgs?)\s+band",
@@ -98,10 +102,10 @@ KW = {
                 r"उधारी", r"\bdue\b", r"\bowe\b", r"கடன்"],
     "confirm_khata": [r"udhaa?r", r"उधार", r"khate (me|mein)", r"likh (do|lo|dijiye)", r"\bcredit\b", r"கணக்கில்",
                       r"\bkhata\b", r"कणக்கு", r"கணக்கு", r"கடன்", r"on (my )?account", r"put it on"],
-    "yes": [r"^\s*(haan|han|ha|yes|ok|okay|theek|thik|हाँ|हां|हो|ஆம்|சரி|ji|confirm|bhej do|send)\b"],
-    "no": [r"^\s*(nahi|nahin|no|नहीं|नाही|இல்லை)\b"],
+    "yes": [r"^\s*(haan|han|ha|yes|ok|okay|theek|thik|हाँ|हां|हा|हो|ஆம்|சரி|ji|confirm|bhej do|send)" + END],
+    "no": [r"^\s*(nahi|nahin|no|नहीं|नही|नाही|இல்லை|வேண்டாம்)" + END],
     "cancel": [r"cancel", r"रद्द", r"mat bhejo", r"ரத்து"],
-    "hear_receipt": [r"\bsuno\b", r"\bsunao\b", r"sunaiye", r"सुनाओ", r"सुनाइए", r"\bसुनो\b", r"ऐकवा", r"ऐकव",
+    "hear_receipt": [r"\bsuno\b", r"\bsunao\b", r"sunaiye", r"सुनाओ", r"सुनाइए", r"सुनो" + END, r"ऐकवा", r"ऐकव",
                      r"கேள்", r"\bhear (it|this|the receipt)\b", r"voice (note|receipt)", r"read (it )?(out|aloud)"],
     "greeting": [r"^\s*(hi|hello|namaste|नमस्ते|வணக்கம்|नमस्कार|hey)\s*!*\s*$"],
 }

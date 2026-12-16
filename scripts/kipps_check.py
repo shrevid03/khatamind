@@ -154,7 +154,8 @@ def main() -> None:
         return f"{len(phones)} consented contacts"
     r.run("contacts: consent audience via filter", audience, "contacts_filter")
 
-    r.run("contacts: assignees (owner handoff)", lambda: [x["name"] for x in k.assignees()][:5], "contacts_assignee")
+    r.run("contacts: assignees (owner handoff)", lambda: f"{len(k.assignees())} assignee(s) found (names not recorded)",
+          "contacts_assignee")
 
     def conversation():
         need_phone()

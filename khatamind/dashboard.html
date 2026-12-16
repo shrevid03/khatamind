@@ -208,6 +208,12 @@ function pretty(d) { try { const j = JSON.parse(d); return Object.entries(j).fil
   .map(([k,v])=>k+": "+(typeof v==="object"?JSON.stringify(v):v)).join("\n") } catch { return d } }
 let TECH = localStorage.getItem("km_tech") === "1";
 function techToggle() { return `<label class="techt"><input type="checkbox" ${TECH?"checked":""} onchange="TECH=this.checked;localStorage.setItem('km_tech',TECH?'1':'0');render()"> Show technical details</label>` }
+function deliveryPill(){ const c=(S.delivery||{}).counts||{}; const bad=(c.failed||0), wait=(c.retrying||0);
+  return `<span title="Accepted = Kipps took the message. WhatsApp delivery receipts are not available through the Kipps API, so we never claim 'delivered'.">WhatsApp messages accepted <b>${c.accepted||0}</b>${wait?` · retrying <b>${wait}</b>`:""}${bad?` · <b style="color:var(--kumkum)">failed ${bad}</b>`:""}</span>` }
+function deliveryProblems(){ const P=(S.delivery||{}).problems||[]; if(!P.length) return "";
+  const word={retrying:"Will retry",failed:"Failed",cancelled:"Not sent"};
+  return `<div class="card" style="margin-top:18px"><h3>Messages that didn't go out</h3><p class="sub">Nothing here counts as a follow-up. Failed sends are retried up to 4 times; "not sent" means a rule stopped it on purpose.</p>
+    <div class="when-list">${P.map(p=>`<div><span class="w">${word[p.status]||p.status}</span><span class="x">${esc(p.label[0].toUpperCase()+p.label.slice(1))} for ${esc(p.who)}<small>${esc(p.reason).slice(0,120)}${p.status!=="cancelled"?` · tried ${p.attempts}×`:""}</small></span></div>`).join("")}</div></div>` }
 function evHTML(e, time) {
   if (e.minor && !TECH) return "";
   const why = e.why ? `<button class="whyb" onclick="const w=this.closest('.ev').querySelector('.whyt');w.hidden=!w.hidden">Why?</button>` : "";
@@ -253,7 +259,8 @@ const views = {
             <div class="row"><button class="ghost" onclick="ff(24)">⏩ Skip ahead 1 day</button><button class="ghost" onclick="ff(24*7)">⏩ 1 week</button></div></div>
         </div>
       </div>
-      <div class="health"><span>Agent finished <b>${e.autonomous_task_completion}</b> tasks on its own</span><span>Guardian stopped <b>${e.guardian_blocks}</b> messages</span><span>Asked you <b>${e.escalations_opened}</b> times</span><span>Kipps contacts updated <b>${m["kipps.contact_sync"]||0}</b> times</span><span>Khata lines read from photos <b>${e.khata_rows_digitised}</b></span></div>
+      <div class="health"><span>Agent finished <b>${e.autonomous_task_completion}</b> tasks on its own</span><span>Guardian stopped <b>${e.guardian_blocks}</b> messages</span><span>Asked you <b>${e.escalations_opened}</b> times</span><span>Kipps contacts updated <b>${m["kipps.contact_sync"]||0}</b> times</span><span>Khata lines read from photos <b>${e.khata_rows_digitised}</b></span>${deliveryPill()}</div>
+      ${deliveryProblems()}
     </div>`);
     const box = v.querySelector("#stories");
     if (!T.length) box.innerHTML = '<div class="clear"><div class="e">💬</div><b>No conversations yet</b>Open WhatsApp in the menu and send a message as a customer.</div>';

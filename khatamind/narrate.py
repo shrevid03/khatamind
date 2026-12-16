@@ -26,7 +26,8 @@ KINDS = {
     "customer_scan": "daily check of who may reorder", "receipt": "payment receipt", "restock": "back-in-stock message",
     "order_approval": "order approval", "dispute": "disputed entry", "human": "chat with the owner",
     "khata_correction": "khata correction", "strategy_change": "reminder strategy change", "big_order": "large order",
-    "payment_review": "payment check",
+    "payment_review": "payment check", "reconfirm": "request to confirm the changed order",
+    "owner_digest": "daily report",
 }
 SCHEDULE_WHY = {
     "cart_reminder": "If the bill isn't confirmed, the customer gets one gentle reminder, and only one.",
@@ -181,6 +182,25 @@ class Narrator:
                        "Every line read from a photo waits for the owner's confirmation before it counts.")
         if head == "owner_query":
             return say("📊", f"The owner asked for {OWNER_QUERIES.get(rest, rest.replace('_', ' '))}.", minor=False)
+        if head == "undelivered":
+            kind = KINDS.get(rest, rest.replace("_", " "))
+            failed = d.startswith("failed")
+            return say("📭", f"Couldn't send {name} the {kind}" + (" after several tries." if failed else f": {_preview(re.sub(r'^not sent: ', '', d), 90)}."),
+                       ("A message only counts as sent once Kipps accepts it. It was retried 4 times, 2, 4 and 8 minutes "
+                        "apart, and is not counted as a follow-up." if failed else
+                        "Deliberately not sent (for example the send limit that protects Kipps credits), so it is not "
+                        "counted as a follow-up."), tone="bad" if failed else "warn")
+        if step == "order:modified":
+            m = re.search(r"now (₹[\d.,]+)", d)
+            return say("✏️", f"The owner changed {name}'s order{f' (new total {m.group(1)})' if m else ''}. Waiting for {name} to say yes.",
+                       "Nothing is charged or taken from stock until the customer agrees to the changed order.", tone="warn")
+        if step == "order:stale":
+            return say("🔁", "Ignored a repeat confirmation. Nothing was charged twice.",
+                       "Each order can be committed exactly once, even if two confirmations arrive together.", minor=True)
+        if step == "order:stock_short":
+            return say("📦", f"Stopped {name}'s order: an item ran out in the meantime. Nothing was charged.",
+                       "Stock is checked again at the moment of confirming, so the shop never sells what it doesn't have.",
+                       tone="warn")
         if step == "order:draft":
             m = re.search(r"#(\d+) ₹([\d.,]+)", d)
             return say("🧾", f"Made bill #{m.group(1)} for ₹{m.group(2)} and sent it to {name}." if m else "Made a bill.",
@@ -201,6 +221,10 @@ class Narrator:
             return say("📤", f"Sent {name} a {KINDS.get(rest, rest.replace('_', ' '))} on WhatsApp: “{_preview(d, 70)}”")
         if actor == "guardian":
             if head == "order":
+                if rest == "allow" and "owner already approved" in d:
+                    return say("🛡️", "The owner had already approved this exact order.",
+                               "Same items, same total, same payment mode as the owner approved, so it isn't asked twice.",
+                               tone="good", minor=True)
                 if rest == "allow":
                     return say("🛡️", "Safety check passed.", "Checked the credit limit, duplicate orders and unusually large orders.",
                                tone="good", minor=True)
@@ -241,6 +265,11 @@ class Narrator:
                 return say("⏰", f"{KINDS.get(rest, rest.replace('_', ' ')).capitalize()}: {d}.", SCHEDULE_WHY.get(rest, ""))
             if step == "reorder:off":
                 return say("⏰", f"No reorder reminder for {name}.", d)
+        if head == "resolve" and "not applied" in d:
+            return say("⌛", f"The owner's decision on the {RESOLVED.get(rest, rest.replace('_', ' '))} came too late and was not applied.",
+                       _preview(re.sub(r"^#\d+ not applied: ", "", d), 160) + ". Nothing was charged.", tone="warn")
+        if head == "resolve" and "modified" in d:
+            return say("✏️", "The owner changed the order.", "The customer is asked to confirm the new version first.", tone="warn")
         if head == "resolve":
             ok = "approved" in d
             return say("✅" if ok else "✋", f"The owner {'approved' if ok else 'rejected'} the {RESOLVED.get(rest, rest.replace('_', ' '))}.",
@@ -275,6 +304,12 @@ class Narrator:
                 outcome = "sent to the owner to decide"
             elif s.startswith("ledger:") and not outcome:
                 outcome = "written on the khata"
+            elif s == "order:modified":
+                outcome = "changed by the owner, waiting for the customer to confirm"
+            elif s == "order:stock_short":
+                outcome = "not placed: an item ran out, nothing charged"
+            elif s.startswith("undelivered:") and not outcome:
+                outcome = "the WhatsApp message could not be delivered"
             elif s == "order:draft" and not outcome:
                 outcome = "bill sent"
             elif s.startswith("resolve:"):

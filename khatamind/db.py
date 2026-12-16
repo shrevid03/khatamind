@@ -3,6 +3,7 @@ escalations, scheduled follow-ups and an audit timeline."""
 from __future__ import annotations
 
 import json
+from contextlib import contextmanager
 import sqlite3
 import threading
 import time
@@ -42,6 +43,12 @@ CREATE TABLE IF NOT EXISTS webhook_events (
 CREATE TABLE IF NOT EXISTS escalations (
   id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT, kind TEXT, summary TEXT,
   payload TEXT, status TEXT DEFAULT 'open', created_at REAL, resolved_at REAL, resolution TEXT
+);
+CREATE TABLE IF NOT EXISTS outbox (     -- every business message and its delivery state
+  id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT, kind TEXT, text TEXT, dedupe_key TEXT UNIQUE,
+  status TEXT,            -- queued | attempted | accepted | retrying | failed | cancelled
+  attempts INTEGER DEFAULT 0, next_attempt_at REAL, last_error TEXT, channel TEXT, meta TEXT,
+  created_at REAL, updated_at REAL
 );
 CREATE TABLE IF NOT EXISTS jobs (
   id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT, kind TEXT, due_at REAL,
@@ -90,6 +97,7 @@ class DB:
         self.conn = sqlite3.connect(path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.lock = threading.RLock()
+        self._tx_depth = 0
         with self.lock:
             self.conn.executescript(SCHEMA)
             self._migrate()
@@ -117,8 +125,38 @@ class DB:
     def x(self, sql: str, args: tuple = ()) -> int:
         with self.lock:
             cur = self.conn.execute(sql, args)
-            self.conn.commit()
+            if not self._tx_depth:
+                self.conn.commit()
             return cur.lastrowid or cur.rowcount
+
+    def n(self, sql: str, args: tuple = ()) -> int:
+        """Run an UPDATE/DELETE and return how many rows it changed (used for atomic claims)."""
+        with self.lock:
+            cur = self.conn.execute(sql, args)
+            if not self._tx_depth:
+                self.conn.commit()
+            return cur.rowcount
+
+    @contextmanager
+    def tx(self):
+        """All-or-nothing block: holds the lock, commits at the end, rolls back on any exception.
+        Nested tx() calls join the outer transaction."""
+        with self.lock:
+            outer = self._tx_depth == 0
+            if outer:
+                self.conn.commit()  # flush anything pending so the rollback scope is exactly this block
+            self._tx_depth += 1
+            try:
+                yield self
+            except BaseException:
+                self._tx_depth -= 1
+                if outer:
+                    self.conn.rollback()
+                raise
+            else:
+                self._tx_depth -= 1
+                if outer:
+                    self.conn.commit()
 
     # customers -----------------------------------------------------------------
     def customer(self, phone: str) -> dict | None:
@@ -207,6 +245,10 @@ class DB:
         if phone:
             return self.q("SELECT * FROM timeline WHERE phone=? ORDER BY id", (phone,))
         return self.q("SELECT * FROM timeline ORDER BY id DESC LIMIT ?", (limit,))
+
+    def counter(self, name: str) -> float:
+        r = self.one("SELECT value FROM metrics WHERE name=?", (name,))
+        return r["value"] if r else 0
 
     def incr(self, name: str, by: float = 1) -> None:
         self.x("INSERT INTO metrics(name, value) VALUES (?,?) ON CONFLICT(name) DO UPDATE SET value=value+?",

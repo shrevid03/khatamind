@@ -327,6 +327,15 @@ def state():
         "last24h": db.one("SELECT COUNT(*) n, COALESCE(SUM(total), 0) sales FROM orders WHERE created_at >= ? "
                           "AND status IN ('confirmed', 'paid')", (time.time() - 86400,)),
         "orders": db.q("SELECT * FROM orders ORDER BY id DESC LIMIT 20"),
+        # delivery honesty: Kipps exposes no delivery receipts, so "accepted" (Kipps returned 2xx) is the best we claim
+        "delivery": {
+            "counts": {r["status"]: r["n"] for r in db.q("SELECT status, COUNT(*) n FROM outbox GROUP BY status")},
+            "problems": [{"id": r["id"], "who": nar.who(r["phone"]), "status": r["status"], "attempts": r["attempts"],
+                          "label": KINDS.get(r["kind"], r["kind"].replace("_", " ")),
+                          "reason": nar.hide_phones(r["last_error"] or ""), "ts": r["updated_at"]}
+                         for r in db.q("SELECT * FROM outbox WHERE status IN ('retrying','failed','cancelled') "
+                                       "ORDER BY id DESC LIMIT 8")],
+        },
         "jobs": [{**j, "label": KINDS.get(j["kind"], j["kind"].replace("_", " ")), "who": nar.who(j["phone"])}
                  for j in db.q("SELECT * FROM jobs WHERE status='pending' ORDER BY due_at LIMIT 30")],
         "timeline": [{**r, "who": nar.who(r["phone"])} for r in nar.steps(db.timeline(limit=80))],

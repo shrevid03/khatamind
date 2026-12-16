@@ -32,6 +32,15 @@ log = logging.getLogger("khatamind.engine")
 PENDING_TTL_S = 24 * 3600
 
 
+def _followup_outcome(r: dict) -> str:
+    """A follow-up only counts as sent when Kipps accepted it."""
+    st = r.get("status")
+    if r.get("duplicate"):
+        return f"skipped (duplicate of message #{r.get('id')}, {st})"
+    return {"accepted": "sent", "retrying": "not sent yet (will retry)", "failed": "failed",
+            "cancelled": f"not sent ({r.get('last_error') or 'cancelled'})"}.get(st, st or "unknown")
+
+
 class KhataMind:
     def __init__(self, s: Settings, db: DB, kipps: KippsClient, brain: Brain):
         self.s, self.db, self.kipps, self.brain = s, db, kipps, brain
@@ -43,15 +52,79 @@ class KhataMind:
             self.recs = RecService(db)
 
     # ================================================================== helpers
-    def _say(self, phone: str, text: str, kind: str = "reply") -> str:
-        """Deliver a message to a customer/owner through the Kipps WhatsApp agent."""
-        try:
-            self.kipps.notify(phone, kind, text, {"name": self._name(phone)})
-        except Exception as e:  # delivery failure must not lose the ledger write
-            log.warning("WhatsApp delivery failed for %s: %s", phone, e)
-            self.db.incr("delivery.failed")
-        self.db.log(phone, "khatamind", f"outbound:{kind}", text)
+    # ================================================================== delivery (outbox)
+    MAX_ATTEMPTS = 4
+
+    def _say(self, phone: str, text: str, kind: str = "reply", dedupe_key: str | None = None,
+             meta: dict | None = None) -> str:
+        """Deliver a message through the Kipps WhatsApp agent. Returns the text; the delivery state is in the outbox."""
+        self._send(phone, text, kind, dedupe_key, meta)
         return text
+
+    def _send(self, phone: str, text: str, kind: str = "reply", dedupe_key: str | None = None,
+              meta: dict | None = None) -> dict:
+        """Queue + attempt one business message. States: queued → attempted → accepted | retrying → … | failed,
+        or cancelled (credit guard / duplicate). Only `accepted` counts as sent: it means Kipps returned 2xx.
+        The public Kipps API exposes no delivery receipts, so `delivered` is never claimed."""
+        now = time.time()
+        channel = "mock" if getattr(self.kipps, "fake", None) is not None else "kipps"
+        with self.db.lock:
+            if dedupe_key:
+                old = self.db.one("SELECT * FROM outbox WHERE dedupe_key=?", (dedupe_key,))
+                if old:
+                    self.db.incr("delivery.duplicate_prevented")
+                    return {**old, "duplicate": True}
+            oid = self.db.x("INSERT INTO outbox(phone, kind, text, dedupe_key, status, channel, meta, created_at, updated_at) "
+                            "VALUES (?,?,?,?,?,?,?,?,?)", (phone, kind, text, dedupe_key, "queued", channel,
+                                                           json.dumps(meta or {}), now, now))
+        return self._attempt(oid)
+
+    def _attempt(self, oid: int) -> dict:
+        row = self.db.one("SELECT * FROM outbox WHERE id=?", (oid,))
+        if not row or row["status"] in ("accepted", "failed", "cancelled"):
+            return row or {}
+        attempts = row["attempts"] + 1
+        self.db.x("UPDATE outbox SET status='attempted', attempts=?, updated_at=? WHERE id=?", (attempts, time.time(), oid))
+        try:
+            res = self.kipps.notify(row["phone"], row["kind"], row["text"], {"name": self._name(row["phone"])})
+        except Exception as e:  # never lose the ledger write; never pretend it was sent
+            err = str(e)[:300]
+            if attempts >= self.MAX_ATTEMPTS:
+                status, nxt = "failed", None
+                self.db.incr("delivery.failed")
+                self.db.log(row["phone"], "khatamind", f"undelivered:{row['kind']}",
+                            f"failed after {attempts} attempts: {err}")
+            else:
+                status, nxt = "retrying", time.time() + self.s.secs(minutes=2 ** attempts)  # 2, 4, 8 min backoff
+                self.db.incr("delivery.retrying")
+            log.warning("WhatsApp delivery %s for %s (attempt %s): %s", status, row["phone"], attempts, err)
+            self.db.x("UPDATE outbox SET status=?, next_attempt_at=?, last_error=?, updated_at=? WHERE id=?",
+                      (status, nxt, err, time.time(), oid))
+            return {**row, "status": status, "attempts": attempts, "last_error": err}
+        if isinstance(res, dict) and res.get("skipped"):
+            self.db.x("UPDATE outbox SET status='cancelled', last_error=?, updated_at=? WHERE id=?",
+                      (str(res["skipped"]), time.time(), oid))
+            self.db.incr("delivery.cancelled")
+            self.db.log(row["phone"], "khatamind", f"undelivered:{row['kind']}", f"not sent: {res['skipped']}")
+            return {**row, "status": "cancelled", "last_error": res["skipped"]}
+        self.db.x("UPDATE outbox SET status='accepted', last_error=NULL, updated_at=? WHERE id=?", (time.time(), oid))
+        self.db.incr("delivery.accepted")
+        self.db.log(row["phone"], "khatamind", f"outbound:{row['kind']}", row["text"])
+        self._on_accepted(row)
+        return {**row, "status": "accepted", "attempts": attempts}
+
+    def _on_accepted(self, row: dict) -> None:
+        """Side effects that may only happen once a message really went out (also after a later retry)."""
+        meta = json.loads(row.get("meta") or "{}")
+        if meta.get("followup"):
+            self.db.incr(f"followups.{row['kind']}")
+        if meta.get("pay_ref"):
+            self.db.x("UPDATE payments SET reminded=1 WHERE ref=?", (meta["pay_ref"],))
+
+    def retry_outbox(self, now: float | None = None) -> list[dict]:
+        now = now or time.time()
+        return [self._attempt(r["id"]) for r in
+                self.db.q("SELECT id FROM outbox WHERE status='retrying' AND next_attempt_at<=? ORDER BY id", (now,))]
 
     def _owner(self, text: str, kind: str = "owner_alert") -> None:
         self._say(self.s.owner_whatsapp, text, kind)
@@ -428,7 +501,7 @@ class KhataMind:
 
     def _on_yes(self, phone, lang, u, pend):
         if pend:
-            return self._finalize(phone, lang, pend, "khata")
+            return self._finalize(phone, lang, pend, self._owner_preapproval(pend).get("mode", "khata"))
         nudged = self.db.one("SELECT ts FROM timeline WHERE phone=? AND step='outbound:reorder_nudge' AND ts>=? "
                              "ORDER BY id DESC", (phone, time.time() - self.s.secs(days=2)))
         if nudged:
@@ -510,16 +583,32 @@ class KhataMind:
         return t("not_understood", lang)
 
     # --- order completion ----------------------------------------------------------------
+    @staticmethod
+    def _owner_preapproval(order: dict) -> dict:
+        """The owner's approval of a modified order, if this draft carries one (see resolve_escalation)."""
+        try:
+            g = json.loads(order.get("guardian") or "{}")
+        except (TypeError, ValueError):
+            return {}
+        return g if isinstance(g, dict) and g.get("owner_modified") else {}
+
     def _finalize(self, phone: str, lang: str, order: dict, mode: str) -> str:
         self.db.cancel_jobs(phone, ("cart_reminder",))
-        d = self.guardian.check_order(phone, order["items"], order["total"], mode)
+        pre = self._owner_preapproval(order)
+        # the owner's approval covers exactly the order they saw: same total, same payment mode
+        preapproved = (pre["owner_modified"] if pre and mode == pre.get("mode")
+                       and abs(float(pre.get("approved_total", -1)) - order["total"]) < 0.01 else None)
+        d = self.guardian.check_order(phone, order["items"], order["total"], mode, preapproved_by=preapproved)
         self.db.x("UPDATE orders SET pay_mode=?, guardian=? WHERE id=?", (mode, d.json(), order["id"]))
         self.db.log(phone, "guardian", f"order:{d.action}", "; ".join(d.reasons))
         if d.action == "block":
-            self.db.x("UPDATE orders SET status='rejected' WHERE id=?", (order["id"],))
+            self.db.n("UPDATE orders SET status='rejected' WHERE id=? AND status='draft'", (order["id"],))
             return t("guardian_block", lang, id=d.ref)
         if d.action == "escalate":
-            self.db.x("UPDATE orders SET status='pending_approval' WHERE id=?", (order["id"],))
+            # atomic claim: two "haan" messages processed at once must not open two approvals
+            if not self.db.n("UPDATE orders SET status='pending_approval' WHERE id=? AND status='draft'", (order["id"],)):
+                self.db.incr("orders.duplicate_confirm")
+                return t("order_already_done", lang)
             c = self.db.customer(phone) or {}
             items = ", ".join(f"{self._product_label(i['sku'], 'en')}×{i['qty']:g}" for i in order["items"])
             self._escalate(phone, "order_approval",
@@ -529,9 +618,50 @@ class KhataMind:
             return t("guardian_hold", lang, reason=d.reasons[0])
         return self._commit_order(phone, lang, order, mode)
 
+    class _StockShort(Exception):
+        def __init__(self, skus: list[str]):
+            super().__init__(", ".join(skus))
+            self.skus = skus
+
     def _commit_order(self, phone: str, lang: str, order: dict, mode: str) -> str:
-        for i in order["items"]:
-            self.db.x("UPDATE products SET stock=stock-? WHERE sku=?", (i["qty"], i["sku"]))
+        """Order, stock, ledger and payment link change together or not at all.
+
+        1. Claim the order atomically (draft/pending_approval -> committing). A second confirmation, a stale
+           approval or a cancelled order loses the claim and changes nothing.
+        2. Deduct each item only if enough stock is left (no overselling, never negative).
+        3. Write the khata entry (once per order) or create the payment link.
+        Any failure rolls the whole block back."""
+        oid = order["id"]
+        link = None
+        try:
+            with self.db.tx():
+                if not self.db.n("UPDATE orders SET status='committing', pay_mode=? WHERE id=? "
+                                 "AND status IN ('draft','pending_approval')", (mode, oid)):
+                    raise LookupError(oid)
+                short = [i["sku"] for i in order["items"]
+                         if not self.db.n("UPDATE products SET stock=stock-? WHERE sku=? AND stock>=?",
+                                          (i["qty"], i["sku"], i["qty"]))]
+                if short:
+                    raise self._StockShort(short)
+                if mode == "khata":
+                    if self.db.one("SELECT id FROM ledger WHERE ref=? AND kind='credit_sale' AND status!='rejected'",
+                                   (f"ORD{oid}",)):
+                        raise LookupError(oid)  # already on the khata: never charge twice
+                    self.db.add_entry(phone, "credit_sale", order["total"], items=order["items"], ref=f"ORD{oid}")
+                    self.db.x("UPDATE orders SET status='confirmed' WHERE id=?", (oid,))
+                else:
+                    link = self.payments.create_link(phone, order["total"], oid, note=f"Order {oid}")
+                    self.db.x("UPDATE orders SET status='awaiting_payment' WHERE id=?", (oid,))
+        except LookupError:
+            self.db.incr("orders.duplicate_confirm")
+            self.db.log(phone, "guardian", "order:stale", f"#{oid} was no longer waiting; nothing changed")
+            return t("order_already_done", lang)
+        except self._StockShort as e:
+            self.db.n("UPDATE orders SET status='stock_short' WHERE id=? AND status IN ('draft','pending_approval')", (oid,))
+            self.db.incr("orders.stock_short")
+            self.db.log(phone, "inventory", "order:stock_short", f"#{oid} not enough stock for {', '.join(e.skus)}; nothing deducted")
+            return t("stock_changed", lang, items=", ".join(self._product_label(k, lang) for k in e.skus))
+        # committed: side effects that are safe to repeat or retry
         low = [p for p in self.db.products() if p["sku"] in {i["sku"] for i in order["items"]} and p["stock"] <= 3]
         if low:
             self._owner("📦 Stock kam: " + ", ".join(f"{p['name']} ({p['stock']:g} left)" for p in low))
@@ -539,19 +669,15 @@ class KhataMind:
         self.db.incr("tasks.completed")
         self.db.incr("revenue.orders", order["total"])
         if mode == "khata":
-            self.db.add_entry(phone, "credit_sale", order["total"], items=order["items"], ref=f"ORD{order['id']}")
-            self.db.log(phone, "khatamind", "ledger:credit_sale", f"ORD{order['id']} {rupees(order['total'])} "
+            self.db.log(phone, "khatamind", "ledger:credit_sale", f"ORD{oid} {rupees(order['total'])} "
                         f"new balance {rupees(self.db.balance(phone))}")
-            self.db.x("UPDATE orders SET status='confirmed' WHERE id=?", (order["id"],))
-            self.sync_contact(phone, stage="order_placed", summary=f"Order #{order['id']} {rupees(order['total'])} on khata")
+            self.sync_contact(phone, stage="order_placed", summary=f"Order #{oid} {rupees(order['total'])} on khata")
             self._schedule_reorder(phone)
-            self.db.schedule(phone, "feedback_request", self.s.secs(hours=24), {"order_id": order["id"]})
-            return t("order_confirmed_khata", lang, id=order["id"], total=rupees(order["total"]),
+            self.db.schedule(phone, "feedback_request", self.s.secs(hours=24), {"order_id": oid})
+            return t("order_confirmed_khata", lang, id=oid, total=rupees(order["total"]),
                      balance=rupees(self.db.balance(phone)))
-        link = self.payments.create_link(phone, order["total"], order["id"], note=f"Order {order['id']}")
-        self.db.x("UPDATE orders SET status='awaiting_payment' WHERE id=?", (order["id"],))
         self.db.schedule(phone, "pay_reminder", self.s.secs(hours=self.s.pay_reminder_after_h), {"ref": link["ref"]})
-        self.sync_contact(phone, stage="awaiting_payment", summary=f"Order #{order['id']} awaiting UPI {rupees(order['total'])}")
+        self.sync_contact(phone, stage="awaiting_payment", summary=f"Order #{oid} awaiting UPI {rupees(order['total'])}")
         self._schedule_reorder(phone)
         return t("pay_link", lang, amount=rupees(order["total"]), link=link["page"])
 
@@ -653,6 +779,46 @@ class KhataMind:
             return f"#{eid} ({e['kind']}) mein modify nahi hota: approve/reject."
         payload = json.loads(e["payload"] or "{}")
         phone, lang = e["phone"], self._lang(e["phone"])
+        order = new_items = None
+        if e["kind"] == "order_approval":
+            # validate BEFORE claiming the decision, so a bad modify or a stale order leaves a clear state
+            order = self.db.one("SELECT * FROM orders WHERE id=?", (payload.get("order_id"),))
+            stale = None
+            if not order:
+                stale = "the order no longer exists"
+            elif order["status"] != "pending_approval":
+                stale = f"the order is now '{order['status']}' (the customer may have cancelled or re-ordered)"
+            elif time.time() - order["created_at"] > PENDING_TTL_S:
+                stale = "the order is more than a day old; the customer should order again"
+            if stale:
+                self.db.n("UPDATE escalations SET status='expired', resolved_at=?, resolution=? WHERE id=? AND status='open'",
+                          (time.time(), by, eid))
+                if order and order["status"] == "pending_approval":
+                    self.db.n("UPDATE orders SET status='expired' WHERE id=? AND status='pending_approval'", (order["id"],))
+                self.db.cancel_jobs(phone, ("escalation_sla",))
+                self.db.incr("escalations.stale_decision")
+                self.db.log(phone, by, "resolve:order_approval", f"#{eid} not applied: {stale}")
+                return f"⚠️ #{eid} not applied: {stale}. Nothing was charged."
+            if order:
+                order["items"] = json.loads(order["items"])
+            if modify_text is not None and order:
+                changes = {i.sku: i.qty for i in parse_items(modify_text, self.db.products())}
+                if not changes:
+                    return f"#{eid}: I couldn't find any product in \"{modify_text}\". Still waiting for your decision."
+                if re.search(r"\b(hata\w*|remove|nikal\w*|hatao)\b", modify_text):
+                    changes = {k: 0 for k in changes}
+                items = [{**i, "qty": changes.get(i["sku"], i["qty"])} for i in order["items"]]
+                items += [{"sku": k, "qty": v} for k, v in changes.items()
+                          if k not in {i["sku"] for i in order["items"]} and v > 0]
+                # re-price every line from today's price list and re-check stock
+                items = [{**i, "price": self.db.product(i["sku"])["price"]} for i in items if i["qty"] > 0]
+                if not items:
+                    return f"#{eid}: that would leave the order empty. Use reject {eid} instead."
+                short = [f"{self._product_label(i['sku'], 'en')} (have {self.db.product(i['sku'])['stock']:g})"
+                         for i in items if self.db.product(i["sku"])["stock"] < i["qty"]]
+                if short:
+                    return f"#{eid}: not enough stock for {', '.join(short)}. Still waiting for your decision."
+                new_items = items
         status = "modified" if modify_text is not None else "approved" if approve else "rejected"
         # atomic claim: only one decision can win (duplicate events / two owners tapping at once)
         won = self.db.x("UPDATE escalations SET status=?, resolved_at=?, resolution=? WHERE id=? AND status='open'",
@@ -665,27 +831,27 @@ class KhataMind:
         self.db.incr(f"escalations.{status}")
         result = f"✅ #{eid} {status}."
         if e["kind"] == "order_approval":
-            order = self.db.one("SELECT * FROM orders WHERE id=?", (payload["order_id"],))
-            order["items"] = json.loads(order["items"])
-            if modify_text is not None:
-                changes = {i.sku: i.qty for i in parse_items(modify_text, self.db.products())}
-                if re.search(r"\b(hata\w*|remove|nikal\w*|hatao)\b", modify_text):
-                    changes = {k: 0 for k in changes}
-                items = [{**i, "qty": changes.get(i["sku"], i["qty"])} for i in order["items"]]
-                items += [{"sku": k, "qty": v, "price": self.db.product(k)["price"]} for k, v in changes.items()
-                          if k not in {i["sku"] for i in order["items"]} and v > 0]
-                items = [i for i in items if i["qty"] > 0]
-                order["items"] = items
-                order["total"] = round(sum(i["qty"] * i["price"] for i in items), 2)
-                self.db.x("UPDATE orders SET items=?, total=? WHERE id=?", (json.dumps(items), order["total"], order["id"]))
-                lines = "\n".join(f"• {self._product_label(i['sku'], lang)} × {i['qty']:g}" for i in items)
-                self._say(phone, t("owner_modified", lang, lines=lines, total=rupees(order["total"])))
-                self._say(phone, self._commit_order(phone, lang, order, payload.get("mode", "khata")))
-                result = f"✏️ #{eid} modified → {rupees(order['total'])}, customer informed."
+            mode = payload.get("mode", "khata")
+            if new_items is not None:
+                # the owner changed the order: the customer must agree to the new version before anything happens
+                total = round(sum(i["qty"] * i["price"] for i in new_items), 2)
+                pre = {"owner_modified": eid, "approved_total": total, "mode": mode}
+                if not self.db.n("UPDATE orders SET items=?, total=?, status='draft', fingerprint=?, created_at=?, "
+                                 "guardian=? WHERE id=? AND status='pending_approval'",
+                                 (json.dumps(new_items), total, order_fingerprint(phone, new_items), time.time(),
+                                  json.dumps(pre), order["id"])):
+                    return f"⚠️ #{eid}: the order changed while you were deciding. Nothing was charged."
+                lines = "\n".join(f"• {self._product_label(i['sku'], lang)} × {i['qty']:g} = {rupees(i['qty'] * i['price'])}"
+                                  for i in new_items)
+                self.db.log(phone, by, "order:modified", f"#{order['id']} now {rupees(total)}; waiting for the customer")
+                self.db.incr("orders.reconfirm_requested")
+                self._say(phone, t("owner_modified", lang, lines=lines, total=rupees(total)), "reconfirm",
+                          dedupe_key=f"reconfirm:{order['id']}:{eid}")
+                result = f"✏️ #{eid} modified → {rupees(total)}. Sent to the customer to confirm; nothing is charged until they say yes."
             elif approve:
-                self._say(phone, self._commit_order(phone, lang, order, payload.get("mode", "khata")))
+                self._say(phone, self._commit_order(phone, lang, order, mode))
             else:
-                self.db.x("UPDATE orders SET status='rejected' WHERE id=?", (order["id"],))
+                self.db.n("UPDATE orders SET status='rejected' WHERE id=? AND status='pending_approval'", (order["id"],))
                 self.db.x("INSERT INTO orders(phone, items, total, pay_mode, status, fingerprint, created_at) "
                           "VALUES (?,?,?,?,?,?,?)", (phone, json.dumps(order["items"]), order["total"], None,
                                                      "draft", order["fingerprint"] + "r", time.time()))
@@ -873,6 +1039,8 @@ class KhataMind:
     # ================================================================== FOLLOW-UPS (scheduler)
     def run_due_jobs(self, now: float | None = None) -> list[dict]:
         done = []
+        for r in self.retry_outbox(now):
+            done.append({"id": r.get("id"), "kind": f"retry:{r.get('kind')}", "phone": r.get("phone"), "outcome": r.get("status")})
         for job in self.db.due_jobs(now):
             fn = getattr(self, f"_job_{job['kind']}", None)
             try:
@@ -902,12 +1070,11 @@ class KhataMind:
             return "skipped (paid or already reminded)"
         if not self._outbound_ok(job["phone"], "pay_reminder", job):
             return "guardian held"
-        self.db.x("UPDATE payments SET reminded=1 WHERE ref=?", (link["ref"],))
         lang = self._lang(job["phone"])
-        self._say(job["phone"], t("pay_reminder", lang, name=self._name(job["phone"]), amount=rupees(link["amount"]),
-                                  link=f"{self.s.public_base_url}/pay/{link['ref']}"), "pay_reminder")
-        self.db.incr("followups.pay_reminder")
-        return "sent"
+        r = self._send(job["phone"], t("pay_reminder", lang, name=self._name(job["phone"]), amount=rupees(link["amount"]),
+                                       link=f"{self.s.public_base_url}/pay/{link['ref']}"), "pay_reminder",
+                       dedupe_key=f"pay_reminder:{link['ref']}", meta={"followup": True, "pay_ref": link["ref"]})
+        return _followup_outcome(r)
 
     def _job_reorder_nudge(self, job):
         phone = job["phone"]
@@ -925,10 +1092,11 @@ class KhataMind:
             return "no history"
         lang = self._lang(phone)
         items = ", ".join(self._product_label(i["sku"], lang) for i in basket)
-        self._say(phone, t("reorder_nudge", lang, name=self._name(phone), items=items), "reorder_nudge")
-        self.sync_contact(phone, tags=["reorder-due"])
-        self.db.incr("followups.reorder_nudge")
-        return "sent"
+        r = self._send(phone, t("reorder_nudge", lang, name=self._name(phone), items=items), "reorder_nudge",
+                       dedupe_key=f"job:{job['id']}", meta={"followup": True})
+        if r.get("status") == "accepted":
+            self.sync_contact(phone, tags=["reorder-due"])
+        return _followup_outcome(r)
 
     def _job_cart_reminder(self, job):
         o = self.db.one("SELECT * FROM orders WHERE id=?", (job["payload"]["order_id"],))
@@ -940,19 +1108,20 @@ class KhataMind:
         if not self._outbound_ok(job["phone"], "cart_reminder", job):
             return "guardian held"
         lang = self._lang(job["phone"])
-        self._say(job["phone"], t("cart_reminder", lang, name=self._name(job["phone"]), total=rupees(o["total"])), "cart_reminder")
-        self.sync_contact(job["phone"], tags=["cart-abandoned"])
-        self.db.incr("followups.cart_reminder")
-        return "sent"
+        r = self._send(job["phone"], t("cart_reminder", lang, name=self._name(job["phone"]), total=rupees(o["total"])),
+                       "cart_reminder", dedupe_key=f"cart_reminder:{o['id']}", meta={"followup": True})
+        if r.get("status") == "accepted":
+            self.sync_contact(job["phone"], tags=["cart-abandoned"])
+        return _followup_outcome(r)
 
     def _job_feedback_request(self, job):
         if self.db.one("SELECT 1 x FROM feedback WHERE phone=? AND order_id=?", (job["phone"], job["payload"]["order_id"])):
             return "skipped (already rated)"
         if not self._outbound_ok(job["phone"], "feedback_request", job):
             return "guardian held"
-        self._say(job["phone"], t("feedback_ask", self._lang(job["phone"]), name=self._name(job["phone"])), "feedback_request")
-        self.db.incr("followups.feedback_request")
-        return "sent"
+        r = self._send(job["phone"], t("feedback_ask", self._lang(job["phone"]), name=self._name(job["phone"])),
+                       "feedback_request", dedupe_key=f"feedback_request:{job['payload']['order_id']}", meta={"followup": True})
+        return _followup_outcome(r)
 
     def restock(self, sku: str, qty: float) -> dict:
         """Owner restocks an item: update stock, then convert the waitlist (customers who asked for it)."""
@@ -989,18 +1158,24 @@ class KhataMind:
         if replied:
             return "customer engaged on WhatsApp"
         c = self.db.customer(phone) or {}
-        self.kipps.trigger_voice_callback(phone, c.get("name") or "Customer",
-                                          {"language": c.get("language"), "reason": "missed_call_no_whatsapp_reply",
-                                           "shop": self.s.shop_name})
+        try:
+            res = self.kipps.trigger_voice_callback(phone, c.get("name") or "Customer",
+                                                    {"language": c.get("language"), "reason": "missed_call_no_whatsapp_reply",
+                                                     "shop": self.s.shop_name})
+        except Exception as e:   # a failed call is not a follow-up
+            self.db.incr("delivery.voice_failed")
+            return f"voice callback failed: {str(e)[:120]}"
+        if isinstance(res, dict) and res.get("skipped"):
+            return f"voice callback not started ({res['skipped']})"
         self.sync_contact(phone, tags=["voice-callback"])
         self.db.incr("followups.voice_callback")
         return "voice callback started"
 
     def _job_daily_digest(self, job):
-        self._owner(digest(self.db), "owner_digest")
+        r = self._send(self.s.owner_whatsapp, digest(self.db), "owner_digest", dedupe_key=f"job:{job['id']}",
+                       meta={"followup": True})
         self.db.schedule("owner", "daily_digest", self.s.secs(days=1))
-        self.db.incr("followups.digest")
-        return "sent"
+        return _followup_outcome(r)
 
     def _job_customer_scan(self, job):
         """Daily: refresh segments on Kipps contacts and queue reorder nudges for due customers."""

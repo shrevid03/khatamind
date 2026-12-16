@@ -49,7 +49,11 @@ class Guardian:
         return d
 
     # ---------------------------------------------------------------- orders
-    def check_order(self, phone: str, items: list[dict], total: float, pay_mode: str) -> Decision:
+    def check_order(self, phone: str, items: list[dict], total: float, pay_mode: str,
+                    preapproved_by: int | None = None) -> Decision:
+        """preapproved_by: escalation id where the owner already approved this exact order (after modifying it).
+        That approval replaces the owner-review checks (credit limit, first-time credit, big order, large qty),
+        but never the hard blocks (duplicates) and never the stock check at commit time."""
         d = Decision()
         fp = order_fingerprint(phone, items)
         since = time.time() - self.s.duplicate_window_min * 60
@@ -73,6 +77,10 @@ class Guardian:
                 d.add("escalate", f"open dispute #{open_dispute['id']}")
         if total > self.s.big_order_amount:
             d.add("escalate", f"order above ₹{self.s.big_order_amount:.0f}")
+        if preapproved_by is not None and d.action == "escalate":
+            waived = [r for r in d.reasons]
+            d = Decision(reasons=[f"owner already approved this exact order (#{preapproved_by}); "
+                                  f"review checks waived: {'; '.join(waived)}"])
         if not d.reasons:
             d.reasons.append("all checks passed")
         return self._record("order", d)
