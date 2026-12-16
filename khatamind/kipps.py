@@ -288,7 +288,26 @@ class KippsClient:
         return self._req("POST", "/api/v1/contacts/contacts/bulk_upload_text/", json={"csv_text": "\n".join(lines)})
 
     # -- WhatsApp agent ----------------------------------------------------------------
+    def spend_guard(self, to: str, what: str) -> str | None:
+        """Live mode only: protect the account's credits and never message numbers nobody approved
+        (the demo's synthetic customers have made-up numbers that may belong to real people)."""
+        if self.fake is not None:
+            return None
+        allowed = {normalize_phone(x) for x in (self.s.kipps_send_allowlist or "").split(",") if x.strip()}
+        if "*" not in (self.s.kipps_send_allowlist or "") and normalize_phone(to) not in allowed | {normalize_phone(self.s.owner_whatsapp)}:
+            return f"{what} to {to[:5]}… blocked: not in KIPPS_SEND_ALLOWLIST"
+        now = time.time()
+        self._spent = [t for t in getattr(self, "_spent", []) if now - t < 86400]
+        if len(self._spent) >= self.s.kipps_max_sends_per_day:
+            return f"{what} blocked: KIPPS_MAX_SENDS_PER_DAY={self.s.kipps_max_sends_per_day} reached"
+        self._spent.append(now)
+        return None
+
     def send_template(self, to: str, template: str, params: dict | None = None) -> dict:
+        reason = self.spend_guard(to, f"template {template}")
+        if reason:
+            self._log("SKIP", reason, 0, None)
+            return {"skipped": reason}
         body = {"agent_uuid": self.agent_uuid(), "to": to, "template_name": template, "parameters": params or {}}
         return self._req("POST", "/integrations/external/whatsapp/send-template/", json=body)
 
@@ -304,7 +323,8 @@ class KippsClient:
             ordered = ordered[: len(names) - 1] + [" · ".join(ordered[len(names) - 1:])]
         params = dict(zip(names, ordered))
         res = self.send_template(to, tpl, params)
-        self.sent.append({"to": to, "template_name": tpl, "parameters": params, "kind": kind, "text": text})
+        if not (isinstance(res, dict) and res.get("skipped")):
+            self.sent.append({"to": to, "template_name": tpl, "parameters": params, "kind": kind, "text": text})
         return res
 
     def get_conversation(self, phone: str) -> list[dict]:
@@ -314,6 +334,10 @@ class KippsClient:
 
     # -- workflows / voice ---------------------------------------------------------------
     def trigger_workflow(self, campaign_uuid: str, phone: str, name: str, context: dict) -> dict:
+        reason = self.spend_guard(phone, "workflow/voice call")
+        if reason:
+            self._log("SKIP", reason, 0, None)
+            return {"skipped": reason}
         return self._req("POST", f"/campaign/webhook/{campaign_uuid}/inbound/",
                          json={"phone_number": phone, "first_name": name, **context})
 

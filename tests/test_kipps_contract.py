@@ -184,3 +184,17 @@ def test_find_contact_falls_back_to_exact_phone_lookup(km):
     assert c and c["id"] == cid and "khatamind" in c["tags"]
     assert any("/view-details/" in p for _, p in fake.requests)
     assert km.kipps.find_contact("+919899999999") is None
+
+
+def test_live_credit_guard_blocks_unapproved_numbers_and_caps_sends():
+    s = Settings()
+    s.kipps_api_key, s.owner_whatsapp = "k", "+919800000001"
+    s.kipps_send_allowlist, s.kipps_max_sends_per_day = "+919811111111", 2
+    fake = FakeKippsServer()
+    k = KippsClient(s, transport=httpx.MockTransport(fake))      # live mode: no fake attached to the client
+    assert k.fake is None
+    assert k.send_template("+919810000101", "km_order_update", {})["skipped"]       # synthetic customer: blocked
+    assert not [p for _, p in fake.requests if p.endswith("send-template/")]
+    assert k.spend_guard("+919811111111", "t") is None and k.spend_guard("+919800000001", "t") is None
+    assert "MAX_SENDS" in k.spend_guard("+919811111111", "t")                        # daily cap reached
+    assert k.trigger_workflow("u", "+919810000101", "x", {})["skipped"]

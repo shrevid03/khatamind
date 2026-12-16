@@ -34,6 +34,10 @@ class Settings:
     kipps_timeout_s: float = field(default_factory=lambda: float(os.getenv("KIPPS_TIMEOUT_S", "10")))
     whatsapp_agent_uuid: str = _s("KIPPS_WHATSAPP_AGENT_UUID")
     voice_campaign_uuid: str = _s("KIPPS_VOICE_CAMPAIGN_UUID")
+    # Credit guard (live Kipps only): messages and voice calls go ONLY to these numbers (plus OWNER_WHATSAPP),
+    # at most KIPPS_MAX_SENDS_PER_DAY per rolling 24 h. "*" allows everyone (a real shop, not a demo).
+    kipps_send_allowlist: str = _s("KIPPS_SEND_ALLOWLIST")
+    kipps_max_sends_per_day: int = field(default_factory=lambda: int(os.getenv("KIPPS_MAX_SENDS_PER_DAY", "25")))
     owner_assignee_id: str = _s("KIPPS_OWNER_ASSIGNEE_ID")
     mock_kipps: bool = field(default_factory=lambda: _b("MOCK_KIPPS", "true"))
     # Approved WhatsApp templates, used for business-initiated messages

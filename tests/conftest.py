@@ -7,7 +7,7 @@ os.environ["MOCK_KIPPS"] = "true"
 os.environ["ANTHROPIC_API_KEY"] = ""
 os.environ["SYNC_CONTACTS_ON_START"] = "false"
 os.environ["FORECAST_MODEL"] = "median"
-for k in ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET"):
+for k in ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET", "KIPPS_API_KEY", "KIPPS_SEND_ALLOWLIST"):
     os.environ[k] = ""
 
 import pytest  # noqa: E402
