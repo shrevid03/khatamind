@@ -72,7 +72,8 @@ def test_every_call_uses_a_published_endpoint(km):
 
 def test_no_rejected_requests_in_a_full_flow(km):
     _full_flow(km)
-    bad = [e for e in km.kipps.events if e["status"] >= 400]
+    bad = [e for e in km.kipps.events if e["status"] >= 400
+           and not (e["status"] == 404 and "/view-details/" in e["call"])]   # 404 = "no such contact yet"
     assert not bad, bad
     m = km.db.metrics()
     assert not m.get("delivery.failed") and not m.get("kipps.contact_sync_failed")
@@ -169,3 +170,17 @@ def test_tool_endpoint_without_phone_is_explicit():
     from khatamind import main
     r = TestClient(main.app).post("/kipps/tools/chat", json={"message": "balance"})
     assert r.status_code == 200 and "missing phone" in r.json()["error"]
+
+
+def test_find_contact_falls_back_to_exact_phone_lookup(km):
+    km.sync_contact("+919810000101", tags=["khatamind"])
+    fake = km.kipps.fake
+    cid = next(i for i, c in fake.contacts.items() if c["phone_number"] == "+919810000101")
+    fake.contacts[cid]["phone_number"] = "+91 98100 00101"      # stored in another format: search misses it
+    fake.requests.clear()
+    orig = fake._view_details
+    fake._view_details = lambda b, q, p: orig(b, q, "+91 98100 00101") if "919810000101" in p else orig(b, q, p)
+    c = km.kipps.find_contact("+919810000101")
+    assert c and c["id"] == cid and "khatamind" in c["tags"]
+    assert any("/view-details/" in p for _, p in fake.requests)
+    assert km.kipps.find_contact("+919899999999") is None

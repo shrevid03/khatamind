@@ -26,6 +26,7 @@ import re
 import uuid as uuid_mod
 import time
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
@@ -217,10 +218,21 @@ class KippsClient:
 
     # -- contacts ----------------------------------------------------------------------
     def find_contact(self, phone: str) -> dict | None:
+        """List search first (returns full contacts); if no exact match, the exact lookup
+        `/contacts/view-details/{phone_number}/` catches numbers stored in another format. Its phone format (with or
+        without '+') is not documented: scripts/kipps_check.py reports which one works."""
         self._ensure()
         for c in self._list("/api/v1/contacts/contacts/", search=phone.lstrip("+")):
             if normalize_phone(c.get("phone_number", "")) == phone:
                 return self._cf_in(c)
+        try:
+            meta = self._req("GET", f"/api/v1/contacts/view-details/{quote(phone, safe='')}/")
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code in (400, 404):
+                return None
+            raise
+        if isinstance(meta, dict) and meta.get("id"):
+            return self._cf_in(self._req("GET", f"/api/v1/contacts/contacts/{meta['id']}/"))
         return None
 
     def contact_from_call(self, phone: str, call_id: str) -> str | None:

@@ -89,6 +89,7 @@ class FakeKippsServer:
             (c + r"/contacts/", "POST", self._create_contact),
             (c + r"/contacts/from-call/", "POST", self._from_call),
             (c + r"/contacts/filter/", "POST", self._filter),
+            (c + r"/view-details/([^/]+)/", "GET", self._view_details),
             (c + r"/contacts/assignees/", "GET",
              lambda b, q: _ok({"count": 1, "next": None, "previous": None, "results": [{"id": 7, "name": "Shop owner"}]})),
             (c + r"/contacts/bulk_upload_text/", "POST", self._bulk_text),
@@ -133,6 +134,16 @@ class FakeKippsServer:
         self.contacts[cid] = c
         out = {**c, "tags": [t["name"] for t in c["tags"]]}
         return _ok(out, 201)
+
+    def _view_details(self, b, q, phone):
+        """ContactMetaResponse: id, email, tags, custom_fields, source (no phone or name in the response)."""
+        from urllib.parse import unquote
+        phone = unquote(phone)
+        for c in self.contacts.values():
+            if c["phone_number"] == phone:
+                return _ok({"id": c["id"], "email": c.get("email"), "tags": c["tags"],
+                            "custom_fields": c["custom_fields"], "source": c.get("source")})
+        return _err(404, "Not found.")
 
     def _patch_contact(self, b, q, cid):
         c = self.contacts.get(cid)

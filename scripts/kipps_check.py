@@ -130,6 +130,22 @@ def main() -> None:
         return {"id": back["id"], "stage_after_update": (k.find_contact(phone) or {}).get("custom_fields", {}).get("khata_stage")}
     r.run("contacts: create, read back, update", contact, "contacts_crud")
 
+    def view_details():
+        """Which phone format does /contacts/view-details/{phone_number}/ accept? (not documented)"""
+        need_phone()
+        from urllib.parse import quote
+        ok = []
+        for label, val in (("+91…", phone), ("91… (no +)", phone.lstrip("+")), ("last 10 digits", phone[-10:])):
+            try:
+                if (k._req("GET", f"/api/v1/contacts/view-details/{quote(val, safe='')}/") or {}).get("id"):
+                    ok.append(label)
+            except Exception:
+                pass
+        if not ok:
+            raise RuntimeError("no phone format found the test contact; KhataMind falls back to list search")
+        return f"exact lookup works with: {', '.join(ok)}"
+    r.run("contacts: exact lookup by phone (view-details)", view_details, "contacts_view_details")
+
     def audience():
         need_phone()
         phones = k.audience("reminder_consent", "equals", "true")
