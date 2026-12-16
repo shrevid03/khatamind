@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KhataMind · the kirana khata, now an agent on WhatsApp</title>
+<meta name="description" content="KhataMind turns a kirana shop's udhaar khata into a voice-first WhatsApp agent, built on Kipps.AI.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23b8322a%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2238%22 text-anchor=%22middle%22 fill=%22%23fff6e0%22%3E%E0%A4%96%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=Caveat:wght@500;700&family=Tiro+Devanagari+Hindi&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:#f6efdf; --paper2:#fbf7ee; --rule:#d9cfb8; --margin:#d9534f;
+    --ink:#1e2a4f; --ink2:#46507a; --mute:#7a7a8c;
+    --haldi:#e9a417; --kumkum:#b8322a; --leaf:#2d7a4b; --sky:#2a6fdb;
+    --card:#fffdf7; --shadow:0 1px 0 #0000000d, 0 12px 30px -12px #1e2a4f40;
+    --r:18px;
+  }
+  * { box-sizing:border-box }
+  [hidden] { display:none !important }
+  html { scroll-behavior:smooth }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased }
+  a { color:inherit }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 24px }
+  .serif { font-family:Fraunces,Georgia,serif }
+  .hand { font-family:Caveat,cursive }
+  .deva { font-family:"Tiro Devanagari Hindi",serif }
+  .mono { font-family:"JetBrains Mono",ui-monospace,monospace }
+
+  /* ---------- nav ---------- */
+  nav.top { position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter:blur(10px); border-bottom:1px solid #1e2a4f14 }
+  nav.top .wrap { display:flex; align-items:center; gap:22px; height:64px }
+  .logo { display:flex; align-items:center; gap:10px; font:700 20px Fraunces,serif; text-decoration:none }
+  .logo .mark { width:34px; height:34px; border-radius:9px; background:var(--kumkum); color:#fff6e0; display:grid; place-items:center;
+    font:700 19px "Tiro Devanagari Hindi",serif; box-shadow:inset 0 -3px 0 #0003 }
+  nav.top .links { display:flex; gap:4px; margin-left:auto }
+  nav.top .links a { text-decoration:none; color:var(--ink2); font-weight:500; font-size:15px; padding:8px 12px; border-radius:10px }
+  nav.top .links a:hover, nav.top .links a.on { background:#1e2a4f0d; color:var(--ink) }
+  .btn { display:inline-flex; align-items:center; gap:8px; border:0; cursor:pointer; text-decoration:none; font:600 15px Inter,sans-serif;
+    padding:11px 18px; border-radius:12px; transition:transform .15s, box-shadow .15s }
+  .btn:hover { transform:translateY(-1px) }
+  .btn.primary { background:var(--ink); color:#fff8e8; box-shadow:0 6px 16px -6px #1e2a4f99 }
+  .btn.ghost { background:transparent; color:var(--ink); border:1.5px solid #1e2a4f33 }
+  .btn.small { padding:8px 13px; font-size:14px; border-radius:10px }
+  @media (max-width:860px) { nav.top .links { display:none } }
+
+  /* ---------- hero ---------- */
+  .hero { padding:64px 0 40px; position:relative; overflow:hidden }
+  .hero .wrap { display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:center }
+  .eyebrow { display:inline-flex; gap:8px; align-items:center; font-size:13px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--kumkum); background:#b8322a12; padding:6px 12px; border-radius:99px }
+  h1.big { font:800 clamp(40px,5.6vw,68px)/1.02 Fraunces,serif; letter-spacing:-.02em; margin:18px 0 10px }
+  h1.big em { font-style:normal; color:var(--kumkum); position:relative; white-space:nowrap }
+  h1.big em:after { content:""; position:absolute; left:-2%; right:-2%; bottom:.06em; height:.22em; background:var(--haldi); opacity:.45; z-index:-1; border-radius:4px; transform:rotate(-1deg) }
+  .hero .hindi { font-size:26px; color:var(--ink2); margin:0 0 18px }
+  .hero p.lead { font-size:19px; color:var(--ink2); max-width:540px; margin:0 0 26px }
+  .hero .ctas { display:flex; gap:12px; flex-wrap:wrap }
+  .facts { display:grid; grid-template-columns:repeat(3,auto); justify-content:start; gap:26px; margin-top:30px; color:var(--ink2); font-size:13.5px; line-height:1.4 }
+  @media (max-width:560px) { .facts { grid-template-columns:1fr; gap:14px } }
+  .facts b { display:block; font:700 20px Fraunces,serif; color:var(--ink) }
+
+  .stage { position:relative; height:520px }
+  .book { position:absolute; left:-10px; top:46px; width:310px; height:420px; background:var(--paper2); border-radius:6px 14px 14px 6px;
+    box-shadow:var(--shadow), -10px 0 0 -2px var(--kumkum), -12px 6px 0 -2px #8f2520; transform:rotate(-6deg);
+    background-image:linear-gradient(90deg, transparent 46px, var(--margin) 46px, var(--margin) 48px, transparent 48px),
+      repeating-linear-gradient(180deg, transparent 0 33px, var(--rule) 33px 34px); padding:26px 18px 0 60px }
+  .book h4 { margin:0 0 6px; font:700 30px Caveat,cursive; color:var(--kumkum) }
+  .book .ln { font:500 22px/34px Caveat,cursive; color:#2b3566; display:flex; justify-content:space-between; gap:8px; white-space:nowrap }
+  .book .ln .amt { color:var(--kumkum) } .book .ln .jama { color:var(--leaf) }
+  .book .ln.strike { text-decoration:line-through; text-decoration-color:#1e2a4f88 }
+  .stamp { position:absolute; left:96px; bottom:52px; transform:rotate(-14deg); border:3px solid var(--leaf); color:var(--leaf);
+    font:800 15px Inter,sans-serif; letter-spacing:.08em; padding:6px 10px; border-radius:8px; background:#2d7a4b0d; text-transform:uppercase; opacity:.92 }
+  .phone { position:absolute; right:-8px; top:0; width:272px; height:520px; border-radius:42px; background:#11162b; padding:12px; box-shadow:0 30px 60px -20px #11162b90 }
+  .phone .scr { height:100%; border-radius:32px; background:#efe7d6; overflow:hidden; display:flex; flex-direction:column }
+  .phone .bar { background:var(--ink); color:#fff8e8; padding:16px 14px 10px; display:flex; gap:10px; align-items:center; font-size:14px }
+  .phone .bar .av { width:32px; height:32px; border-radius:50%; background:var(--haldi); color:var(--ink); display:grid; place-items:center; font-weight:700; font-size:13px }
+  .phone .bar small { display:block; opacity:.7; font-size:11px }
+  .phone .msgs { flex:1; padding:12px 10px; display:flex; flex-direction:column; gap:8px; overflow:hidden; font-size:13px }
+  .b { max-width:86%; padding:8px 11px; border-radius:14px; white-space:pre-wrap; line-height:1.4; box-shadow:0 1px 0 #0000001a; animation:pop .35s ease both }
+  .b.me { align-self:flex-end; background:#d7f5c3; border-bottom-right-radius:4px }
+  .b.bot { align-self:flex-start; background:#fff; border-bottom-left-radius:4px }
+  .b.sys { align-self:center; background:#1e2a4f12; color:var(--ink2); font-size:12px; border-radius:99px; padding:4px 12px; box-shadow:none }
+  .voice { display:flex; align-items:center; gap:8px; min-width:180px }
+  .voice .play { width:26px; height:26px; border-radius:50%; background:var(--leaf); color:#fff; display:grid; place-items:center; font-size:11px; flex:none }
+  .wave { flex:1; height:22px; background:repeating-linear-gradient(90deg, #2d7a4b 0 2px, transparent 2px 5px);
+    -webkit-mask:linear-gradient(180deg,transparent 0 20%,#000 20% 80%,transparent 80%), radial-gradient(#000,#000); mask-size:100% 100%; opacity:.7;
+    clip-path:polygon(0 40%,8% 20%,15% 55%,22% 10%,30% 45%,38% 25%,46% 60%,54% 15%,62% 50%,70% 30%,78% 55%,86% 20%,94% 45%,100% 35%,100% 65%,94% 55%,86% 80%,78% 45%,70% 70%,62% 50%,54% 85%,46% 40%,38% 75%,30% 55%,22% 90%,15% 45%,8% 80%,0 60%) }
+  .voice small { color:#2d7a4b; font-size:11px; font-weight:600 }
+  .transcript { display:block; font-size:11.5px; color:var(--ink2); margin-top:4px; font-style:italic }
+  @keyframes pop { from { opacity:0; transform:translateY(8px) scale(.98) } to { opacity:1; transform:none } }
+  @media (max-width:960px) {
+    .hero .wrap { grid-template-columns:1fr } .stage { height:540px; max-width:460px; margin:0 auto; width:100% }
+    .book { width:270px; left:-6px } .phone { width:270px }
+  }
+
+  /* ---------- sections ---------- */
+  section { padding:84px 0 }
+  .kicker { font:600 13px Inter; letter-spacing:.08em; text-transform:uppercase; color:var(--kumkum) }
+  h2 { font:800 clamp(30px,3.6vw,44px)/1.1 Fraunces,serif; letter-spacing:-.015em; margin:10px 0 14px }
+  .sub { color:var(--ink2); font-size:18px; max-width:680px; margin:0 0 36px }
+  .paperband { background:var(--paper2); border-top:1px solid #1e2a4f12; border-bottom:1px solid #1e2a4f12 }
+
+  /* how it works */
+  .flow { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; counter-reset:s }
+  .step { background:var(--card); border-radius:var(--r); padding:22px 20px; box-shadow:var(--shadow); position:relative; counter-increment:s }
+  .step:before { content:counter(s); position:absolute; top:-14px; left:20px; width:30px; height:30px; border-radius:50%; background:var(--ink); color:#fff8e8;
+    display:grid; place-items:center; font:700 14px Inter }
+  .step .ic { font-size:30px } .step h3 { font:700 20px Fraunces,serif; margin:8px 0 6px } .step p { margin:0; color:var(--ink2); font-size:15px }
+  .step .tag { display:inline-block; margin-top:12px; font-size:12px; font-weight:600; color:var(--leaf); background:#2d7a4b14; padding:3px 9px; border-radius:99px }
+  @media (max-width:900px) { .flow { grid-template-columns:1fr 1fr } } @media (max-width:560px) { .flow { grid-template-columns:1fr } }
+
+  /* try it */
+  .try { display:grid; grid-template-columns:380px 1fr; gap:34px; align-items:start }
+  .try > * { min-width:0 }
+  @media (max-width:960px) { .try { grid-template-columns:1fr } }
+  .personas { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:14px; max-width:380px }
+  .persona { border:1.5px solid #1e2a4f22; background:var(--card); border-radius:12px; padding:7px 8px; cursor:pointer; font:500 13px Inter; color:var(--ink2); text-align:left; min-width:0 }
+  @media (max-width:440px) { .personas { display:flex; overflow-x:auto; padding-bottom:4px } .persona { flex:none } }
+  .persona b, .persona small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  .persona b { display:block; color:var(--ink); font-weight:600 } .persona small { font-size:12px }
+  .persona.on { border-color:var(--ink); background:var(--ink); color:#fff8e8cc } .persona.on b { color:#fff8e8 }
+  .tphone { position:relative; width:100%; max-width:380px; height:min(640px, 78vh); min-height:520px; border-radius:44px; background:#11162b; padding:12px; box-shadow:0 30px 60px -24px #11162b99 }
+  .tphone .scr { height:100%; border-radius:34px; overflow:hidden; display:flex; flex-direction:column; background:#efe7d6 }
+  .tphone .msgs { flex:1; overflow-y:auto; padding:14px 12px; display:flex; flex-direction:column; gap:8px; font-size:14px; scroll-behavior:smooth;
+    background-image:radial-gradient(#1e2a4f0f 1px, transparent 1px); background-size:16px 16px }
+  .tphone .compose { display:flex; gap:6px; padding:10px; background:#f7f1e3; border-top:1px solid #1e2a4f14 }
+  .tphone input { flex:1; min-width:0; border:0; border-radius:99px; padding:10px 14px; font:15px Inter; background:#fff; outline:none }
+  .round { width:42px; height:42px; border-radius:50%; border:0; cursor:pointer; display:grid; place-items:center; font-size:17px; flex:none }
+  .round.send { background:var(--leaf); color:#fff } .round.mic { background:#fff; color:var(--leaf); border:1.5px solid #2d7a4b44 }
+  .round.mic.on { background:var(--kumkum); color:#fff; border-color:var(--kumkum) }
+  .sandbox-tag { position:absolute; top:22px; right:24px; font:600 10px Inter; letter-spacing:.06em; background:var(--haldi); color:var(--ink); padding:3px 8px; border-radius:99px; z-index:2 }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:14px; max-width:380px }
+  .chip { border:1.5px dashed #1e2a4f33; background:transparent; border-radius:99px; padding:6px 12px; cursor:pointer; font:500 13.5px Inter; color:var(--ink) }
+  .chip:hover { border-style:solid; background:var(--card) }
+  .chip.voice-chip { border-color:#2d7a4b66; color:var(--leaf) } .chip.call { border-color:#b8322a66; color:var(--kumkum) }
+  .speak { border:0; background:none; cursor:pointer; font-size:13px; padding:0 0 0 4px; opacity:.65 } .speak:hover { opacity:1 }
+  .typing { align-self:flex-start; background:#fff; border-radius:14px; padding:10px 14px } .typing i { display:inline-block; width:6px; height:6px; margin:0 2px; border-radius:50%; background:#99a; animation:bl 1s infinite } .typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes bl { 50% { opacity:.2 } }
+
+  .inside { display:flex; flex-direction:column; gap:18px }
+  .panel { background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); padding:20px 22px }
+  .panel h3 { margin:0 0 4px; font:700 20px Fraunces,serif } .panel .hint { margin:0 0 14px; color:var(--mute); font-size:14px }
+  .pipe { display:grid; grid-template-columns:repeat(8,1fr); gap:6px; margin-bottom:14px }
+  .node { text-align:center; font-size:11.5px; color:var(--mute); font-weight:500; line-height:1.25 }
+  .node .dot { width:38px; height:38px; margin:0 auto 6px; border-radius:12px; background:#1e2a4f0d; display:grid; place-items:center; font-size:18px; transition:all .3s; filter:grayscale(1); opacity:.55 }
+  .node.lit { color:var(--ink) } .node.lit .dot { background:var(--c); filter:none; opacity:1; box-shadow:0 6px 14px -6px var(--c); transform:translateY(-2px) }
+  @media (max-width:560px) { .pipe { grid-template-columns:repeat(4,1fr); row-gap:12px } }
+  .tlog { font:12.5px/1.5 "JetBrains Mono",monospace; max-height:230px; overflow:auto; border-top:1px dashed #1e2a4f22; padding-top:10px }
+  .tlog div { display:grid; grid-template-columns:150px 1fr; gap:10px; padding:3px 0; animation:pop .3s both }
+  .tlog .a { font-weight:600; color:var(--c, var(--ink)) } .tlog .d { color:var(--ink2); word-break:break-word }
+  .tlog .empty { display:block; color:var(--mute); font-family:Inter }
+  @media (max-width:560px) { .tlog div { grid-template-columns:1fr; gap:0 } }
+  .meta { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px }
+  .pill { font-size:12.5px; padding:4px 10px; border-radius:99px; background:#1e2a4f0d; color:var(--ink2) } .pill b { color:var(--ink) }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:18px } @media (max-width:700px){ .two{grid-template-columns:1fr} }
+  .ledger { font:500 22px Caveat,cursive; color:var(--ink) } .ledger .big { font:800 34px Fraunces,serif; color:var(--kumkum) }
+  .owner-card { border:2px solid var(--haldi); background:#e9a41712 }
+  .owner-card .req { font-size:14.5px; white-space:pre-wrap; margin:6px 0 12px; color:var(--ink) }
+  .owner-card .row { display:flex; gap:8px }
+  .btn.ok { background:var(--leaf); color:#fff } .btn.no { background:transparent; border:1.5px solid #b8322a55; color:var(--kumkum) }
+
+  /* guardian */
+  .gcards { display:grid; grid-template-columns:repeat(3,1fr); gap:18px }
+  @media (max-width:900px){ .gcards{grid-template-columns:1fr 1fr} } @media (max-width:560px){ .gcards{grid-template-columns:1fr} }
+  .g { background:var(--card); border-radius:var(--r); padding:22px; box-shadow:var(--shadow); border-top:5px solid var(--c) }
+  .g h3 { font:700 19px Fraunces,serif; margin:6px 0 6px } .g p { margin:0; color:var(--ink2); font-size:15px } .g .ic { font-size:26px }
+
+  /* twin */
+  .twin { display:grid; grid-template-columns:1fr 1.1fr; gap:34px; align-items:center } @media (max-width:900px){ .twin{grid-template-columns:1fr} }
+  .score { background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden }
+  .score .r { display:grid; grid-template-columns:1fr 150px; gap:12px; padding:12px 18px; border-bottom:1px solid #1e2a4f12; align-items:center; font-size:15px }
+  .score .r:last-child { border:0 } .score .hd { background:#1e2a4f08; font-size:12px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--mute) }
+  .win { justify-self:start; font:600 13px Inter; padding:4px 10px; border-radius:8px; background:#1e2a4f0d; color:var(--ink2) }
+  .win.us { background:var(--leaf); color:#fff }
+  .quote { font:700 26px/1.3 Fraunces,serif; margin:0 0 14px }
+  .quote mark { background:linear-gradient(transparent 60%, #e9a41766 60%); color:inherit }
+
+  /* evidence */
+  .stamps { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:28px }
+  .st { border:2.5px solid var(--c); color:var(--c); font:800 13px Inter; letter-spacing:.08em; text-transform:uppercase; padding:6px 12px; border-radius:8px;
+    transform:rotate(var(--rot)); background:color-mix(in srgb, var(--c) 6%, transparent) }
+  .st small { display:block; font:500 11.5px Inter; letter-spacing:0; text-transform:none; opacity:.85 }
+  .claims { display:grid; grid-template-columns:1fr 1fr; gap:18px } @media (max-width:800px){ .claims{grid-template-columns:1fr} }
+  .claim { background:var(--card); border-radius:var(--r); padding:20px 22px; box-shadow:var(--shadow) }
+  .claim .lb { display:inline-block; font:700 11px Inter; letter-spacing:.06em; padding:3px 8px; border-radius:6px; border:1.5px solid currentColor; margin-bottom:8px }
+  .claim h3 { margin:0 0 6px; font:700 19px Fraunces,serif } .claim p { margin:0; color:var(--ink2); font-size:15px } .claim .src { margin-top:10px; font-size:12.5px; color:var(--mute) }
+
+  /* built on */
+  .arch { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; align-items:stretch }
+  .arch .box { background:var(--card); border-radius:14px; padding:16px; box-shadow:var(--shadow); font-size:14px; color:var(--ink2) }
+  .arch .box b { display:block; color:var(--ink); font:700 16px Fraunces,serif; margin-bottom:4px }
+  .arch .box.k { background:var(--ink); color:#fff8e8cc } .arch .box.k b { color:#fff8e8 }
+  @media (max-width:900px){ .arch{grid-template-columns:1fr 1fr} }
+
+  footer { padding:46px 0 60px; color:var(--ink2); font-size:14px; border-top:1px solid #1e2a4f14 }
+  footer .wrap { display:flex; gap:20px; justify-content:space-between; flex-wrap:wrap; align-items:center }
+  .reveal { opacity:0; transform:translateY(16px); transition:opacity .6s, transform .6s } .reveal.in { opacity:1; transform:none }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; scroll-behavior:auto } .reveal { opacity:1; transform:none } }
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <a class="logo" href="#top"><span class="mark">ख</span> KhataMind</a>
+  <div class="links">
+    <a href="#how">How it works</a><a href="#try">Try it</a><a href="#guardian">Safety</a><a href="#twin">Twin Lab</a><a href="#evidence">Evidence</a>
+  </div>
+  <a class="btn primary small" href="/dashboard">Shop dashboard →</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <span class="eyebrow">🛒 For India's kirana shops · built on Kipps.AI</span>
+    <h1 class="big">The kirana khata, now an <em>agent</em> on WhatsApp.</h1>
+    <p class="hindi deva">खाता अब बोलता है।</p>
+    <p class="lead">Customers order, check udhaar and pay by sending a WhatsApp voice note in their own language, or by giving a missed call. The shop owner stays in charge of every credit decision.</p>
+    <div class="ctas">
+      <a class="btn primary" href="#try">▶ Try it live</a>
+      <a class="btn ghost" href="/dashboard">Open the shop dashboard</a>
+    </div>
+    <div class="facts">
+      <div><b>5 languages</b>Hindi, Hinglish, English, Tamil, Marathi</div>
+      <div><b>Voice-first</b>voice notes in, spoken receipts out</div>
+      <div><b>Owner-approved</b>no autonomous credit decisions</div>
+    </div>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <div class="book">
+      <h4>उधार खाता · Dec</h4>
+      <div class="ln strike"><span>12 · Ramesh · atta, doodh</span><span class="amt">₹598</span></div>
+      <div class="ln strike"><span>13 · Sunita · 2 doodh, bread</span><span class="amt">₹101</span></div>
+      <div class="ln strike"><span>14 · Lakshmi · jama</span><span class="jama">₹500 ✓</span></div>
+      <div class="ln"><span>15 · Irfan · maggi ×4</span><span class="amt">₹56</span></div>
+      <div class="ln"><span>15 · ??? · (page torn)</span><span class="amt">₹—</span></div>
+      <div class="stamp">Now on WhatsApp</div>
+    </div>
+    <div class="phone"><div class="scr">
+      <div class="bar"><div class="av">SK</div><div>Sharma Kirana Store<small>KhataMind agent · online</small></div></div>
+      <div class="msgs" id="heroMsgs"></div>
+    </div></div>
+  </div>
+</div></header>
+
+<section id="how" class="paperband"><div class="wrap reveal">
+  <span class="kicker">How it works</span>
+  <h2>One voice note. Four things happen automatically.</h2>
+  <p class="sub">Every step below runs without anyone touching the shop's notebook, and every step is recorded so the owner can see exactly what the agent did.</p>
+  <div class="flow">
+    <div class="step"><div class="ic">🎙️</div><h3>Customer speaks</h3><p>“Bhaiya, 2 packet atta aur ek doodh.” A voice note, a text, or just a missed call to the shop's number.</p><span class="tag">Kipps WhatsApp agent</span></div>
+    <div class="step"><div class="ic">📒</div><h3>Saved to the khata</h3><p>Items, prices and udhaar go into the ledger, and the customer's record is updated in Kipps Contacts.</p><span class="tag">Kipps CMS / Contacts</span></div>
+    <div class="step"><div class="ic">🛡️</div><h3>Guardian checks</h3><p>Over the credit limit? A duplicate? A screenshot pretending to be a payment? The owner is asked first.</p><span class="tag">Human in the loop</span></div>
+    <div class="step"><div class="ic">🔔</div><h3>Follows up</h3><p>A receipt the customer can listen to, a payment link, and reminders only for customers who opted in.</p><span class="tag">Consent-based follow-ups</span></div>
+  </div>
+</div></section>
+
+<section id="try"><div class="wrap">
+  <div class="reveal">
+    <span class="kicker">Try it live</span>
+    <h2>Be a customer at Sharma Kirana Store.</h2>
+    <p class="sub">This is the real KhataMind engine running on a <b>synthetic</b> practice shop. Nothing you type reaches WhatsApp, Kipps or a real person. Pick who you are, then type, tap a suggestion, or send a “voice note”.</p>
+  </div>
+  <div class="try">
+    <div>
+      <div class="personas" id="personas"></div>
+      <div class="tphone"><span class="sandbox-tag">SANDBOX</span><div class="scr">
+        <div class="bar" style="background:var(--ink);color:#fff8e8;padding:18px 16px 12px;display:flex;gap:10px;align-items:center;font-size:14px">
+          <div class="av" style="width:34px;height:34px;border-radius:50%;background:var(--haldi);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:13px">SK</div>
+          <div><b>Sharma Kirana Store</b><small style="display:block;opacity:.7;font-size:11px" id="chatAs">chatting as Ramesh</small></div>
+        </div>
+        <div class="msgs" id="msgs" aria-live="polite"></div>
+        <form class="compose" id="compose">
+          <button type="button" class="round mic" id="mic" title="Send as a voice note">🎙️</button>
+          <input id="txt" autocomplete="off" placeholder="Type a message…" maxlength="300">
+          <button class="round send" title="Send">➤</button>
+        </form>
+      </div></div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="inside">
+      <div class="panel">
+        <h3>Inside the agent</h3>
+        <p class="hint">Each message lights up the agents that handled it. This is a structured log of actions, not hidden model reasoning.</p>
+        <div class="pipe" id="pipe"></div>
+        <div class="tlog" id="tlog"><span class="empty">Send a message to see the trace.</span></div>
+        <div class="meta" id="meta"></div>
+      </div>
+      <div class="two">
+        <div class="panel"><h3 id="khataTitle">Ramesh's khata</h3><p class="hint">Udhaar still to pay</p><div class="ledger"><span class="big" id="bal">—</span></div></div>
+        <div class="panel owner-card" id="ownerCard">
+          <h3>📱 Owner's phone</h3>
+          <div class="req" id="ownerReq">Nothing needs your approval right now. Try ordering on udhaar as Ramesh: he's already over his credit limit.</div>
+          <div class="row" id="ownerBtns" hidden><button class="btn ok small" id="approve">✓ Approve</button></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost small" id="reset">↺ Reset practice shop</button>
+        <a class="btn ghost small" href="/dashboard#Agent%20trace">See full traces in the dashboard</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="guardian" class="paperband"><div class="wrap reveal">
+  <span class="kicker">The Guardian</span>
+  <h2>An agent that knows when <i>not</i> to act.</h2>
+  <p class="sub">Credit at a kirana is built on trust. KhataMind never decides credit on its own and never chases customers for money. Every proactive message passes these checks first.</p>
+  <div class="gcards">
+    <div class="g" style="--c:var(--haldi)"><div class="ic">🙋</div><h3>Owner approves credit</h3><p>Orders over the credit limit, unusually large orders and khata corrections wait for the owner's tap. No automatic credit denial or limit increase.</p></div>
+    <div class="g" style="--c:var(--leaf)"><div class="ic">🤝</div><h3>Consent first</h3><p>Reminders only go to customers who said yes, outside quiet hours, with a weekly cap. “STOP” works in every language.</p></div>
+    <div class="g" style="--c:var(--kumkum)"><div class="ic">🧾</div><h3>Screenshots aren't payments</h3><p>A payment screenshot alone never marks a bill paid. Only a verified payment confirmation does.</p></div>
+    <div class="g" style="--c:var(--sky)"><div class="ic">⚖️</div><h3>Disputes pause everything</h3><p>“Ye galat hai” freezes reminders for that customer and sends the entry to the owner.</p></div>
+    <div class="g" style="--c:var(--ink2)"><div class="ic">🔁</div><h3>No double orders</h3><p>The same order sent twice within minutes is caught before it reaches the khata.</p></div>
+    <div class="g" style="--c:#8a5a2b"><div class="ic">🔒</div><h3>Private by default</h3><p>Phone numbers are masked in logs and traces. Keys live only on the server, never in the page.</p></div>
+  </div>
+</div></section>
+
+<section id="twin"><div class="wrap twin reveal">
+  <div>
+    <span class="kicker">Twin Lab</span>
+    <h2>We tested our own idea, and published where it lost.</h2>
+    <p class="quote">Should a shop send smart reorder reminders? In a simulated shop of 300 synthetic customers, <mark>the simple “usual cycle” rule beat our forecast-based reminders</mark> under default assumptions.</p>
+    <p class="sub" style="margin-bottom:22px">The twin also caught our first reminder rule over-messaging, so we fixed it. In the dashboard you can change the assumptions yourself (fatigue, stock, message cost, forecast error) and ask the owner to approve a strategy.</p>
+    <a class="btn primary" href="/dashboard#Twin%20Lab">Open the Twin Lab →</a>
+  </div>
+  <div>
+    <div class="score" id="score"><div class="r hd"><span>Scenario</span><span>Most profit</span></div></div>
+    <p class="hint" style="color:var(--mute);font-size:13px;margin-top:10px">SIMULATION on synthetic customers. Source: evals/TWIN.md. Green marks KhataMind's forecast reminders.</p>
+  </div>
+</div></section>
+
+<section id="evidence" class="paperband"><div class="wrap reveal">
+  <span class="kicker">Evidence, honestly labelled</span>
+  <h2>Every number says where it came from.</h2>
+  <p class="sub">Nothing here claims real-shop results. Each claim carries one of these labels, and the details are in the repository.</p>
+  <div class="stamps">
+    <span class="st" style="--c:var(--leaf);--rot:-2deg">Real<small>Kipps API calls we verified live</small></span>
+    <span class="st" style="--c:var(--sky);--rot:1.5deg">Trained<small>models fitted on data</small></span>
+    <span class="st" style="--c:var(--haldi);--rot:-1deg">Synthetic<small>generated customers & orders</small></span>
+    <span class="st" style="--c:var(--kumkum);--rot:2deg">Simulated<small>Twin Lab, payment webhooks</small></span>
+    <span class="st" style="--c:var(--ink2);--rot:-1.5deg">Mocked<small>offline fake Kipps server</small></span>
+  </div>
+  <div class="claims" id="claims"></div>
+</div></section>
+
+<section id="built"><div class="wrap reveal">
+  <span class="kicker">Under the hood</span>
+  <h2>Built on Kipps.AI.</h2>
+  <p class="sub">Kipps runs the WhatsApp conversation, speech and contacts. KhataMind is the shop's brain that Kipps calls for anything involving money.</p>
+  <div class="arch">
+    <div class="box"><b>Customer</b>WhatsApp text, voice note or missed call</div>
+    <div class="box k"><b>Kipps WhatsApp agent</b>speech-to-text, spoken replies, templates</div>
+    <div class="box"><b>KhataMind</b>language & intent, orchestrator, ledger, models</div>
+    <div class="box"><b>Guardian</b>credit, consent, disputes, duplicates</div>
+    <div class="box k"><b>Kipps Contacts</b>tags, custom fields, follow-up campaigns</div>
+  </div>
+  <div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap">
+    <a class="btn primary" href="https://github.com/shrevid03/khatamind" target="_blank" rel="noopener">View the code on GitHub</a>
+    <a class="btn ghost" href="/dashboard">Open the shop dashboard</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span><b class="serif">KhataMind</b> · Kipps.AI Agentic AI Hackathon, Season 2 · Sales track</span>
+  <span>All shop data on this site is synthetic.</span>
+</div></footer>
+
+<script>
+const $ = (s, el=document) => el.querySelector(s);
+const el = (tag, cls, text) => { const e=document.createElement(tag); if (cls) e.className=cls; if (text!=null) e.textContent=text; return e };
+const rs = (x) => (Math.round(x||0) < 0 ? "−₹" : "₹") + Math.abs(Math.round(x||0)).toLocaleString("en-IN");
+
+/* ---------------- hero phone: a looping illustration of one conversation ---------------- */
+const HERO = [
+  ["me", "voice", "Bhaiya 2 packet atta aur ek doodh bhej do"],
+  ["bot", "", "🧾 Aapka bill:\n• Aashirvaad Atta 5kg × 2 = ₹570\n• Amul Taaza Milk × 1 = ₹28\nTotal: ₹598\nKhate mein likhun ya UPI?"],
+  ["me", "", "udhaar"],
+  ["bot", "", "✅ ₹598 khate mein jod diya.\n🔊 \"suno\" bolein, receipt sun lijiye."],
+  ["me", "", "suno"],
+  ["bot", "voice", "Ramesh ji, aapka ₹598 ka order khate mein likh diya hai."],
+];
+async function heroLoop() {
+  const box = $("#heroMsgs");
+  for (;;) {
+    box.innerHTML = "";
+    for (const [who, kind, text] of HERO) {
+      await new Promise(r => setTimeout(r, who === "bot" ? 1300 : 1000));
+      box.append(bubble(who === "me" ? "me" : "bot", text, kind === "voice"));
+      while (box.scrollHeight > box.clientHeight && box.children.length > 1) box.firstChild.remove();
+    }
+    await new Promise(r => setTimeout(r, 4000));
+  }
+}
+function bubble(cls, text, voice, extra) {
+  const b = el("div", "b " + cls);
+  if (voice) {
+    const v = el("div", "voice"); v.append(el("span", "play", "▶"), el("span", "wave"), el("small", null, "0:0" + (3 + text.length % 6)));
+    b.append(v, el("span", "transcript", (cls === "me" ? "transcript: " : "spoken: ") + "“" + text + "”"));
+  } else b.textContent = text;
+  if (extra) b.append(extra);
+  return b;
+}
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) heroLoop();
+else HERO.forEach(([w,k,t]) => $("#heroMsgs").append(bubble(w==="me"?"me":"bot", t, k==="voice")));
+
+/* ---------------- try it ---------------- */
+const PERSONAS = {
+  ramesh:  { name:"Ramesh", lang:"Hinglish", chips:[["v","2 packet atta aur 1 doodh bhej do"],["t","udhaar"],["t","mera hisaab batao"],["t","suno"],["t","UPI se pay karna hai"]] },
+  sunita:  { name:"Sunita", lang:"हिन्दी", chips:[["c","Missed call"],["v","2 दूध और 1 ब्रेड"],["t","उधार"],["t","मेरा बैलेंस कितना है"],["t","ये गलत है"]] },
+  lakshmi: { name:"Lakshmi", lang:"தமிழ்", chips:[["v","2 பால்"],["t","கணக்கு"],["t","balance"],["t","STOP"]] },
+  priya:   { name:"Priya", lang:"English", chips:[["t","repeat my last order"],["t","khata"],["t","what's my balance?"],["t","Diwali offers?"]] },
+  owner:   { name:"Owner", lang:"shop", chips:[["t","report"],["t","who owes the most?"],["t","Ramesh ka hisaab"]] },
+};
+const AGENTS = [
+  ["customer","Inbound","📩","#2a6fdb"],["memory","Context","🧠","#6b5bd6"],["ai","Language","🗣️","#0f8b8d"],["orchestrator","Orchestrator","🧭","#1e2a4f"],
+  ["guardian","Guardian","🛡️","#e9a417"],["kipps","Kipps CRM","📇","#b8322a"],["scheduler","Follow-ups","⏰","#8a5a2b"],["khatamind","Reply & khata","📒","#2d7a4b"],
+];
+const COLOR = Object.fromEntries(AGENTS.map(a => [a[0], a[3]])); COLOR.owner = "#b8322a"; COLOR.inventory = "#8a5a2b";
+const NAME = Object.fromEntries(AGENTS.map(a => [a[0], a[1]])); NAME.owner = "Owner"; NAME.inventory = "Inventory";
+let who = "ramesh", voiceMode = false, busy = false;
+const logs = {};   // per persona chat history (DOM nodes)
+
+function renderPersonas() {
+  const box = $("#personas"); box.innerHTML = "";
+  for (const [k, p] of Object.entries(PERSONAS)) {
+    const b = el("button", "persona" + (k === who ? " on" : "")); b.type = "button";
+    b.append(el("b", null, p.name), el("small", null, p.lang));
+    b.onclick = () => { who = k; renderPersonas(); showChat(); loadKhata(); };
+    box.append(b);
+  }
+  const chips = $("#chips"); chips.innerHTML = "";
+  for (const [kind, text] of PERSONAS[who].chips) {
+    const c = el("button", "chip" + (kind === "v" ? " voice-chip" : kind === "c" ? " call" : ""), (kind === "v" ? "🎙️ " : kind === "c" ? "📞 " : "") + text);
+    c.type = "button"; c.onclick = () => send(text, kind === "v" ? "voice" : kind === "c" ? "missed_call" : "text"); chips.append(c);
+  }
+  $("#chatAs").textContent = who === "owner" ? "you are the shop owner" : "chatting as " + PERSONAS[who].name + " · " + PERSONAS[who].lang;
+  $("#khataTitle").textContent = who === "owner" ? "Shop khata" : PERSONAS[who].name + "'s khata";
+  $("#mic").hidden = who === "owner";
+}
+function ensureLog(k) {
+  if (logs[k]) return;
+  logs[k] = [el("div", "b sys", k === "owner" ? "You're the shop owner. Ask for the daily report, or approve requests on the right."
+    : "You're " + PERSONAS[k].name + ". Order something, ask for your balance, or tap a suggestion below.")];
+}
+function showChat() {
+  const box = $("#msgs"); box.innerHTML = "";
+  ensureLog(who);
+  logs[who].forEach(n => box.append(n));
+  box.scrollTop = box.scrollHeight;
+}
+function push(node, persona=who) { logs[persona].push(node); if (persona === who) { $("#msgs").append(node); $("#msgs").scrollTop = 1e9 } }
+
+function speakBtn(text, locale) {
+  if (!("speechSynthesis" in window) || !text) return null;
+  const b = el("button", "speak", "🔊"); b.title = "Listen"; b.type = "button";
+  b.onclick = () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = locale || "hi-IN"; u.rate = .95; speechSynthesis.speak(u) };
+  return b;
+}
+
+async function send(text, kind="text") {
+  if (busy) return; text = (text || "").trim();
+  if (!text && kind !== "missed_call") return;
+  busy = true; const persona = who;
+  if (kind === "missed_call") push(el("div", "b sys", "📞 Missed call from " + PERSONAS[persona].name));
+  else push(bubble("me", text, kind === "voice"));
+  const typing = el("div", "typing"); typing.append(el("i"), el("i"), el("i")); push(typing, persona);
+  try {
+    const r = await fetch("/api/try", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ who:persona, text, kind }) });
+    const d = await r.json();
+    typing.remove(); logs[persona].splice(logs[persona].indexOf(typing), 1);
+    if (!r.ok) { push(el("div", "b sys", d.detail || "Something went wrong."), persona); return; }
+    if (d.reply) push(bubble("bot", d.reply, false, speakBtn(d.voice_text, d.tts_locale)), persona);
+    showTrace(d); showSide(d);
+  } catch (e) { typing.remove(); push(el("div", "b sys", "Couldn't reach the server."), persona) }
+  finally { busy = false }
+}
+
+function showTrace(d) {
+  const used = new Set((d.steps || []).map(s => s.actor));
+  const pipe = $("#pipe"); pipe.innerHTML = "";
+  AGENTS.forEach(([k, label, ic, c], i) => {
+    const n = el("div", "node"); n.style.setProperty("--c", c);
+    const dot = el("div", "dot", ic); n.append(dot, el("div", null, label)); pipe.append(n);
+    if (used.has(k)) setTimeout(() => n.classList.add("lit"), 90 * i);
+  });
+  const log = $("#tlog"); log.innerHTML = "";
+  (d.steps || []).forEach((s, i) => {
+    const row = el("div"); row.style.animationDelay = (i * 40) + "ms";
+    const a = el("span", "a", NAME[s.actor] || s.actor); a.style.setProperty("--c", COLOR[s.actor] || "#1e2a4f");
+    const det = s.detail && s.detail.length > 110 ? s.detail.slice(0, 110) + "…" : s.detail;
+    row.append(a, el("span", "d", s.step + (det ? " · " + det : ""))); log.append(row);
+  });
+  const meta = $("#meta"); meta.innerHTML = "";
+  if (!(d.steps || []).length) { log.append(el("span", "empty", "Send a message to see which agents handle it.")); return }
+  const pill = (k, v) => { const p = el("span", "pill"); p.append(k + " ", el("b", null, v)); meta.append(p) };
+  if (d.intent) pill("intent", d.intent);
+  if (d.total_ms != null) pill("time", d.total_ms + " ms");
+  pill("engine", d.engine === "llm" ? "LLM" : "rules (no LLM in sandbox)");
+}
+async function showSide(d) {
+  if (d.balance != null) $("#bal").textContent = rs(d.balance);
+  else if (who === "owner") $("#bal").textContent = "—";
+  if (d.customer_update) {
+    const key = phoneToKey(d.customer_phone) || "ramesh"; ensureLog(key);
+    push(bubble("bot", d.customer_update), key);
+    if (key !== who) push(el("div", "b sys", "✅ " + PERSONAS[key].name + " got a WhatsApp update. Switch to " + PERSONAS[key].name + " to see it."));
+  }
+  const n = d.pending || 0;
+  $("#ownerBtns").hidden = n === 0;
+  $("#ownerReq").textContent = n ? "🛡️ " + n + " request" + (n > 1 ? "s" : "") + " waiting. The Guardian held an order instead of deciding on credit by itself. Approve it?"
+    : (d.customer_update ? "✅ Approved. The customer was told on WhatsApp." : "Nothing needs your approval right now. Try ordering on udhaar as Ramesh: he's already over his credit limit.");
+}
+const PHONES = { "+919810000101":"ramesh", "+919810000102":"sunita", "+919810000103":"lakshmi", "+919810000106":"priya" };
+const phoneToKey = (p) => PHONES[p];
+
+$("#approve").onclick = async () => {
+  const r = await fetch("/api/try", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ who:"owner", kind:"approve" }) });
+  const d = await r.json(); if (!r.ok) return;
+  showTrace(d); showSide(d);
+};
+$("#compose").onsubmit = (e) => { e.preventDefault(); const t = $("#txt").value; $("#txt").value = ""; send(t, voiceMode ? "voice" : "text") };
+$("#mic").onclick = () => { voiceMode = !voiceMode; $("#mic").classList.toggle("on", voiceMode); $("#txt").placeholder = voiceMode ? "Type what you'd say in the voice note…" : "Type a message…"; $("#txt").focus() };
+$("#reset").onclick = async () => {
+  await fetch("/api/try/reset", { method:"POST" });
+  for (const k in logs) delete logs[k];
+  $("#bal").textContent = "—"; $("#tlog").innerHTML = '<span class="empty">Send a message to see the trace.</span>'; $("#meta").innerHTML = "";
+  showChat(); showTrace({ steps:[] }); loadKhata();
+};
+async function loadKhata() {
+  try { const d = await (await fetch("/api/try/khata?who=" + who)).json(); $("#bal").textContent = d.balance == null ? "—" : rs(d.balance); showSide({ pending:d.pending }) } catch (e) {}
+}
+renderPersonas(); showChat(); showTrace({ steps:[] }); loadKhata();
+
+/* ---------------- twin scoreboard + evidence ---------------- */
+const STRAT = { none:"No reminders", broadcast:"Message everyone", fixed_weekly:"Weekly reminder", history_cycle:"Usual-cycle rule", khatamind:"KhataMind forecast", khatamind_v1:"KhataMind v1", discount:"Discount offers" };
+fetch("/api/twin/scoreboard").then(r => r.json()).then(d => {
+  const box = $("#score");
+  d.rows.forEach(r => {
+    const row = el("div", "r"); row.append(el("span", null, r.scenario));
+    const w = el("span", "win" + (r.best === "khatamind" ? " us" : ""), STRAT[r.best] || r.best); row.append(w); box.append(row);
+  });
+}).catch(() => {});
+const LABEL_C = { "SYNTHETIC EXPERIMENT":"var(--haldi)", "SIMULATION":"var(--kumkum)", "TRAINED MODEL on synthetic data":"var(--sky)" };
+fetch("/api/evidence").then(r => r.json()).then(d => {
+  const box = $("#claims");
+  d.rows.forEach(r => {
+    const c = el("div", "claim"); const lb = el("span", "lb", r.label); lb.style.color = LABEL_C[r.label] || "var(--ink2)";
+    c.append(lb, el("h3", null, r.area), el("p", null, r.claim), el("div", "src", "Source: " + r.source)); box.append(c);
+  });
+}).catch(() => {});
+
+/* ---------------- scroll reveal + nav highlight ---------------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target) } }), { threshold:.12 });
+document.querySelectorAll(".reveal").forEach(n => io.observe(n));
+const navs = [...document.querySelectorAll("nav.top .links a")];
+const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) navs.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)) }), { rootMargin:"-45% 0px -50% 0px" });
+document.querySelectorAll("section[id]").forEach(s => so.observe(s));
+</script>
+</body>
+</html>

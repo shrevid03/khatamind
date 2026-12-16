@@ -56,6 +56,18 @@ learn a new app.
 
 ---
 
+## Website and live sandbox
+
+The app's home page (`/`) tells the story and has a **Try it** section: pick a customer (Hinglish, Hindi,
+Tamil, English) or the shop owner, send texts, "voice notes" or a missed call, approve a Guardian request, and
+watch which agents handled each message. It runs the real engine on an isolated **synthetic** shop with the
+**mocked** Kipps server and no LLM, so visitors never reach WhatsApp, Kipps credits or the live shop
+(`khatamind/sandbox.py`, rate-limited, covered by `tests/test_sandbox.py`). The shop dashboard is at `/dashboard`.
+
+![KhataMind website](docs/screenshots/website_home.png)
+
+![Try it: live sandbox with agent trace and owner approval](docs/screenshots/website_try.png)
+
 ## Screenshots
 
 | WhatsApp simulator (customer + owner) | Live agent trace |
@@ -142,8 +154,8 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt
 cp .env.example .env
 python scripts/demo.py                                 # terminal walkthrough of the full story
-TIME_SCALE=3600 uvicorn khatamind.main:app --reload    # dashboard at http://localhost:8000
-pytest -q                                              # 64 tests
+TIME_SCALE=3600 uvicorn khatamind.main:app --reload    # website http://localhost:8000, dashboard /dashboard
+pytest -q                                              # 69 tests
 ```
 
 Defaults: **MOCKED** Kipps (a strict in-process fake that rejects anything the published API wouldn't accept),
@@ -187,10 +199,10 @@ khatamind/
   intelligence.py   profiles, segments, digest     twin.py  Twin Lab simulator
   ml/               synth.py (synthetic market) · forecast.py · forecast_transformer.py (research)
                     replenish.py (deployed GBM) · recsys.py · service.py (deployed LightGCN)
-  main.py           FastAPI app; dashboard.html
+  main.py           FastAPI app; site.html (website), dashboard.html, sandbox.py (Try it)
 evals/              scenario suite, recommender, forecast and twin reports
 scripts/            demo.py · kipps_check.py
-tests/              64 tests (end-to-end, Kipps contract, Razorpay contract, safety gate, twin properties)
+tests/              69 tests (end-to-end, Kipps contract, Razorpay contract, safety gate, twin properties, sandbox isolation)
 docs/               architecture, Kipps setup guide, knowledge base, demo script, judge audit, screenshots
 n8n/                optional n8n flow
 ```

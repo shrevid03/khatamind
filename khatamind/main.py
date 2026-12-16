@@ -29,6 +29,7 @@ from .ml import replenish
 from .seed import seed
 from .lang import TTS_LOCALE, speakable
 from .payments import RAZORPAY_EVENT_HEADER, RAZORPAY_SIGNATURE_HEADER
+from .sandbox import PERSONAS, Sandbox
 from .twin import APPLICABLE, Conditions, run_lab
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -478,8 +479,63 @@ def twin_apply(req: TwinApply):
 
 
 @app.get("/", response_class=HTMLResponse)
+def home():
+    """Public showcase website (story, live sandbox, evidence)."""
+    return (Path(__file__).parent / "site.html").read_text(encoding="utf-8")
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
 def dashboard():
     return (Path(__file__).parent / "dashboard.html").read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------- public sandbox ("Try it" on the website)
+sandbox = Sandbox(settings)
+
+
+class TryMessage(BaseModel):
+    who: str = "ramesh"
+    text: str = ""
+    kind: str = "text"   # text | voice | missed_call | approve
+
+
+@app.post("/api/try")
+def try_it(m: TryMessage, request: Request):
+    """Chat with the real engine in an isolated synthetic shop: fake Kipps server, no LLM, no real messages."""
+    if not sandbox.allow(request.client.host if request.client else "?"):
+        raise HTTPException(429, "Too many messages. Wait a minute and try again.")
+    if m.kind not in {"text", "voice", "missed_call", "approve"} or (m.who != "owner" and m.who not in PERSONAS):
+        raise HTTPException(400, "unknown persona or kind")
+    return sandbox.send(m.who, m.text, m.kind)
+
+
+@app.get("/api/try/khata")
+def try_khata(who: str = "ramesh"):
+    if who != "owner" and who not in PERSONAS:
+        raise HTTPException(400, "unknown persona")
+    return sandbox.khata(who)
+
+
+@app.post("/api/try/reset")
+def try_reset(request: Request):
+    if not sandbox.allow(request.client.host if request.client else "?"):
+        raise HTTPException(429, "Too many requests.")
+    sandbox.reset()
+    return {"ok": True}
+
+
+@app.get("/api/twin/scoreboard")
+def twin_scoreboard():
+    """Which reminder strategy earned the most simulated net profit in each pre-registered scenario (evals/TWIN.md)."""
+    f = Path(__file__).parent.parent / "evals" / "twin_results.json"
+    if not f.exists():
+        return {"label": "SIMULATION", "rows": []}
+    rows = []
+    for sc in json.loads(f.read_text(encoding="utf-8")):
+        km_row = next((r for r in sc["strategies"] if r["strategy"] == "khatamind"), None)
+        rows.append({"scenario": sc["scenario"], "best": sc["best_by_net_profit"],
+                     "khatamind_vs_none": round(km_row["net_profit_vs_none"]["mean"]) if km_row else None})
+    return {"label": "SIMULATION on synthetic customers (evals/TWIN.md)", "rows": rows}
 
 
 @app.get("/health")
