@@ -29,7 +29,7 @@ from .ml import replenish
 from .seed import seed
 from .lang import TTS_LOCALE, speakable
 from .payments import RAZORPAY_EVENT_HEADER, RAZORPAY_SIGNATURE_HEADER
-from .narrate import KINDS, Narrator
+from .narrate import KINDS, RESOLVED, Narrator
 from .sandbox import PERSONAS, Sandbox
 from .twin import APPLICABLE, Conditions, run_lab
 
@@ -321,7 +321,11 @@ def state():
         "payments": km.payments.describe(),
         "ai_engine": "claude" if km.brain.ai else "rules", "metrics": m, "evaluation": eval_,
         "customers": customers,
-        "escalations": db.q("SELECT * FROM escalations ORDER BY status='open' DESC, id DESC LIMIT 30"),
+        "escalations": [{**e, "who": nar.who(e["phone"]), "title": RESOLVED.get(e["kind"], e["kind"].replace("_", " ")),
+                         "summary": nar.hide_phones(e["summary"] or "")}
+                        for e in db.q("SELECT * FROM escalations ORDER BY status='open' DESC, id DESC LIMIT 30")],
+        "last24h": db.one("SELECT COUNT(*) n, COALESCE(SUM(total), 0) sales FROM orders WHERE created_at >= ? "
+                          "AND status IN ('confirmed', 'paid')", (time.time() - 86400,)),
         "orders": db.q("SELECT * FROM orders ORDER BY id DESC LIMIT 20"),
         "jobs": [{**j, "label": KINDS.get(j["kind"], j["kind"].replace("_", " ")), "who": nar.who(j["phone"])}
                  for j in db.q("SELECT * FROM jobs WHERE status='pending' ORDER BY due_at LIMIT 30")],

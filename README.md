@@ -84,9 +84,11 @@ by first names or masked. Raw step data stays one click away under "Show technic
 | **Customers = Kipps Contacts, khata photo** | **Approvals** |
 | ![](docs/screenshots/customers_and_khata.png) | ![](docs/screenshots/approvals.png) |
 
-The dashboard has seven sections: Overview, WhatsApp, Agent trace, Customers & khata, Approvals,
-Models & evidence, Twin Lab. The header always shows whether Kipps is live or mocked and whether payments are
-simulated or Razorpay test mode.
+The shop dashboard (`/dashboard`) is built for the owner: **Today** (udhaar to collect, sales, a "Needs you"
+inbox with one-tap decisions, live conversation stories, planned follow-ups), **WhatsApp**, **Customers** (cards with
+a credit-limit meter), **Approvals**, **Why it did that** (step-by-step traces with reasons), **Models & evidence**
+and **Twin Lab**. The sidebar always shows whether Kipps is live or mocked and whether payments are simulated or
+Razorpay test mode.
 
 ---
 

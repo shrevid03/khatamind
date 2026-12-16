@@ -271,6 +271,8 @@ class Narrator:
             a, s = st.get("actor"), st.get("step", "")
             if a == "guardian" and s in ("order:escalate", "order:block"):
                 outcome = "held for the owner's approval" if s.endswith("escalate") else "blocked by the Guardian"
+            elif a == "guardian" and s.startswith("escalate:") and not outcome:
+                outcome = "sent to the owner to decide"
             elif s.startswith("ledger:") and not outcome:
                 outcome = "written on the khata"
             elif s == "order:draft" and not outcome:

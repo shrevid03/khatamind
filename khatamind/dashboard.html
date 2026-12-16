@@ -4,64 +4,169 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KhataMind · Shop dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23b8322a%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2238%22 text-anchor=%22middle%22 fill=%22%23fff6e0%22%3E%E0%A4%96%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=Caveat:wght@600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f6efdf; --card:#fffdf7; --ink:#1e2a4f; --mute:#6b6f85; --line:#e4dac4; --accent:#2d7a4b; --warn:#a15c00; --bad:#b8322a; --wa:#d7f5c3; }
-  * { box-sizing:border-box }
-  body { margin:0; font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased }
-  header { display:flex; align-items:center; gap:12px; padding:12px 24px; background:var(--ink); color:#fff8e8; flex-wrap:wrap }
-  header a.home { color:#fff8e8; text-decoration:none; display:flex; align-items:center; gap:10px }
-  header .mark { width:30px; height:30px; border-radius:8px; background:#b8322a; display:grid; place-items:center; font:700 17px 'Tiro Devanagari Hindi',serif; box-shadow:inset 0 -3px 0 #0003 }
-  header .back { margin-left:auto; color:#fff8e8cc; font-size:13px; text-decoration:none } header .back:hover { color:#fff }
-  header h1 { font:700 20px Fraunces,Georgia,serif; margin:0 } header .pill { background:#ffffff22; padding:2px 10px; border-radius:99px; font-size:12px }
-  nav { display:flex; gap:4px; padding:8px 24px; border-bottom:1px solid var(--line); background:var(--card); flex-wrap:wrap; position:sticky; top:0; z-index:4 }
-  nav button { border:0; background:none; padding:8px 12px; border-radius:8px; cursor:pointer; font:inherit; color:var(--mute) }
-  nav button.on { background:var(--ink); color:#fff8e8; font-weight:600 }
-  main { padding:20px 24px; max-width:1300px; margin:auto }
-  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)) }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:0 1px 0 #0000000a, 0 10px 24px -16px #1e2a4f40 }
-  .kpi .v { font:800 28px Fraunces,Georgia,serif } .kpi .l { color:var(--mute); font-size:12px; text-transform:uppercase; letter-spacing:.04em }
-  table { width:100%; border-collapse:collapse; font-size:13px } th,td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top }
-  th { color:var(--mute); font-weight:600; font-size:12px }
-  .tag { display:inline-block; padding:1px 8px; border-radius:99px; font-size:11px; background:var(--bg); border:1px solid var(--line) }
-  .t-at_risk,.t-dormant,.t-open { color:var(--warn); border-color:#f3d19c } .t-champion,.t-approved { color:var(--accent) } .t-rejected { color:var(--bad) }
-  .two { display:grid; grid-template-columns:1fr 1fr; gap:14px } @media (max-width:900px){ .two{grid-template-columns:1fr} }
-  .chat { height:460px; overflow:auto; background:#efeae2; border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:6px }
-  .msg { max-width:80%; padding:7px 10px; border-radius:9px; white-space:pre-wrap; box-shadow:0 1px 0 #0001 }
-  .msg.customer { align-self:flex-end; background:var(--wa) } .msg.khatamind { align-self:flex-start; background:#fff }
-  .msg small { display:block; color:var(--mute); font-size:10px; margin-top:2px }
-  .row { display:flex; gap:8px; margin-top:8px } input,select,textarea { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff }
-  input.grow { flex:1 } button.act { border:0; background:var(--accent); color:#fff; padding:8px 14px; border-radius:8px; cursor:pointer; font:inherit }
-  button.ghost { border:1px solid var(--line); background:#fff; padding:6px 10px; border-radius:8px; cursor:pointer; font:inherit }
-  .chips button { margin:3px 3px 0 0 } .mute { color:var(--mute) } pre { white-space:pre-wrap; margin:0; font-size:12px }
-  .bar { height:10px; background:var(--accent); border-radius:6px } .feed { max-height:520px; overflow:auto }
-  h3 { margin:0 0 10px; font:700 17px Fraunces,Georgia,serif }
-  .trace { display:flex; flex-direction:column; gap:0 } .tstep { display:grid; grid-template-columns:64px 190px 1fr; gap:10px; padding:6px 0; border-left:3px solid var(--line); margin-left:6px; padding-left:12px; position:relative }
-  .tstep:before { content:""; position:absolute; left:-7px; top:11px; width:11px; height:11px; border-radius:50%; background:var(--c,#999) }
-  .tstep .ms { color:var(--mute); font-variant-numeric:tabular-nums; font-size:12px } .tstep .ag { font-weight:600; color:var(--c,#333) }
-  .tstep pre { color:#374151 } .tlist div { padding:7px 8px; border-radius:8px; cursor:pointer } .tlist div.on, .tlist div:hover { background:var(--bg) }
-  .twin { display:grid; grid-template-columns:330px 1fr; gap:14px } @media (max-width:900px){ .twin{grid-template-columns:1fr} }
-  .sg { font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); margin:12px 0 4px }
-  .sl { display:grid; grid-template-columns:1fr auto; gap:2px 8px; font-size:13px; margin-bottom:6px } .sl input { grid-column:1/3; padding:0 }
-  .tip { position:absolute; background:#1d2433; color:#fff; padding:6px 9px; border-radius:8px; font-size:12px; pointer-events:none; max-width:300px; z-index:5 }
-  .ev { display:grid; grid-template-columns:28px 1fr auto; gap:4px 10px; padding:8px 4px; border-bottom:1px dashed var(--line); align-items:start }
+  :root { --bg:#f4ecda; --paper:#fbf6ea; --card:#fffdf8; --ink:#1e2a4f; --ink2:#4a5378; --mute:#7c7f93; --line:#e6dcc5;
+    --accent:#2d7a4b; --leaf:#2d7a4b; --haldi:#e9a417; --warn:#a15c00; --bad:#b8322a; --kumkum:#b8322a; --wa:#d7f5c3;
+    --shadow:0 1px 0 #0000000a, 0 14px 32px -20px #1e2a4f55; --r:18px }
+  * { box-sizing:border-box } [hidden] { display:none !important }
+  body { margin:0; font:14.5px/1.5 Inter,system-ui,sans-serif; background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased }
+  a { color:inherit }
+  .app { display:grid; grid-template-columns:248px 1fr; min-height:100vh }
+
+  /* ---- sidebar ---- */
+  .side { background:var(--ink); color:#efe6cf; padding:20px 14px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:18px }
+  .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:#fff8e8; padding:0 8px }
+  .brand .mark { width:34px; height:34px; border-radius:10px; background:var(--kumkum); display:grid; place-items:center; font:700 19px "Tiro Devanagari Hindi",serif; box-shadow:inset 0 -3px 0 #0003 }
+  .brand b { font:700 21px Fraunces,serif }
+  .shopcard { background:#ffffff0d; border:1px solid #ffffff14; border-radius:14px; padding:12px; display:flex; gap:10px; align-items:center }
+  .shopcard .av { width:38px; height:38px; border-radius:50%; background:var(--haldi); color:var(--ink); display:grid; place-items:center; font-weight:700 }
+  .shopcard small { display:block; color:#efe6cf99; font-size:12px }
+  nav#tabs { display:flex; flex-direction:column; gap:2px }
+  nav#tabs button { all:unset; cursor:pointer; display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:11px; color:#efe6cfcc; font-weight:500 }
+  nav#tabs button .i { width:22px; text-align:center; font-size:16px }
+  nav#tabs button:hover { background:#ffffff10; color:#fff }
+  nav#tabs button.on { background:#fff8e8; color:var(--ink); font-weight:600 }
+  nav#tabs .badge { margin-left:auto; background:var(--haldi); color:var(--ink); font-size:11.5px; font-weight:700; border-radius:99px; padding:1px 8px }
+  .status { margin-top:auto; font-size:12.5px; color:#efe6cfb3; display:flex; flex-direction:column; gap:6px; padding:0 8px }
+  .status span { display:flex; align-items:center; gap:8px } .status i { width:8px; height:8px; border-radius:50%; background:var(--haldi); display:inline-block }
+  .status i.live { background:#4ade80 } .status a { color:#efe6cf; text-decoration:none; margin-top:6px } .status a:hover { color:#fff }
+
+  /* ---- page ---- */
+  .main { min-width:0 }
+  .top { display:flex; align-items:flex-end; gap:16px; padding:26px 34px 6px; flex-wrap:wrap }
+  .top h1 { font:800 30px/1.15 Fraunces,serif; margin:0; letter-spacing:-.01em } .top p { margin:4px 0 0; color:var(--ink2) }
+  .top .acts { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+  .synth { font:600 11px Inter; letter-spacing:.06em; text-transform:uppercase; background:#e9a41726; color:#7a4b00; border:1px solid #e9a41766; padding:4px 10px; border-radius:99px; cursor:help }
+  main#view { padding:16px 34px 60px; max-width:1320px }
+
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px 22px; box-shadow:var(--shadow) }
+  h3 { margin:0 0 4px; font:700 19px Fraunces,Georgia,serif } h3 + .mute, .sub { margin:0 0 14px; color:var(--mute); font-size:13.5px }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:18px } .cols { display:grid; grid-template-columns:1.35fr 1fr; gap:18px; align-items:start }
+  @media (max-width:1100px) { .two, .cols { grid-template-columns:1fr } }
+  .mute { color:var(--mute) } pre { white-space:pre-wrap; margin:0; font-size:12px }
+  table { width:100%; border-collapse:collapse; font-size:13.5px } th,td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top }
+  th { color:var(--mute); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em }
+  .tag { display:inline-block; padding:2px 9px; border-radius:99px; font-size:11.5px; font-weight:600; background:#1e2a4f0d; color:var(--ink2) }
+  .t-at_risk,.t-dormant,.t-open { background:#e9a41726; color:#7a4b00 } .t-champion,.t-approved,.t-loyal { background:#2d7a4b1f; color:var(--leaf) } .t-rejected { background:#b8322a1a; color:var(--bad) }
+  .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap } input,select,textarea { font:inherit; padding:9px 12px; border:1px solid var(--line); border-radius:11px; background:#fff }
+  input.grow { flex:1 } button.act, .btn { border:0; background:var(--ink); color:#fff8e8; padding:9px 16px; border-radius:11px; cursor:pointer; font:600 14px Inter; text-decoration:none; display:inline-flex; gap:6px; align-items:center }
+  .btn.ok { background:var(--leaf) } .btn.no { background:transparent; color:var(--bad); border:1.5px solid #b8322a55 }
+  button.ghost { border:1px solid var(--line); background:#fff; padding:7px 12px; border-radius:11px; cursor:pointer; font:500 13.5px Inter; color:var(--ink) } button.ghost:hover { border-color:var(--ink2) }
+  .chips button { margin:4px 4px 0 0; border-radius:99px; border-style:dashed }
+  .feed { max-height:560px; overflow:auto }
+
+  /* ---- today ---- */
+  .hello { display:grid; grid-template-columns:1.2fr 1fr 1fr; background:var(--ink); color:#fff8e8; border-radius:22px; overflow:hidden; box-shadow:var(--shadow); margin-bottom:20px }
+  .hello > div { padding:22px 26px; border-right:1px solid #ffffff17 } .hello > div:last-child { border:0 }
+  .hello .lbl { font-size:12.5px; letter-spacing:.06em; text-transform:uppercase; color:#efe6cfa6; font-weight:600 }
+  .hello .big { font:800 40px/1.05 Fraunces,serif; margin:8px 0 4px } .hello .note { color:#efe6cfb3; font-size:13.5px }
+  .hello .udhaar .big { color:#ffd27a } .hello .needs .big { color:#fff } .hello a { color:#ffd27a; font-weight:600; text-decoration:none }
+  .owes { margin-top:12px; display:flex; flex-direction:column; gap:7px }
+  .owe { display:grid; grid-template-columns:86px 1fr 64px; gap:10px; align-items:center; font-size:13px; color:#efe6cfd9 }
+  .owe .m { height:7px; border-radius:99px; background:#ffffff1f; overflow:hidden } .owe .m b { display:block; height:100%; border-radius:99px; background:#ffd27a }
+  .owe .m b.over { background:#ff8a7a } .owe span:last-child { text-align:right; font-variant-numeric:tabular-nums }
+  @media (max-width:900px) { .hello { grid-template-columns:1fr } .hello > div { border-right:0; border-bottom:1px solid #ffffff17 } }
+
+  .inbox { display:flex; flex-direction:column; gap:12px }
+  .ask { border:1px solid #e9a41766; background:linear-gradient(0deg,#fffdf8,#fffdf8) padding-box; border-left:5px solid var(--haldi); border-radius:16px; padding:14px 16px; display:grid; grid-template-columns:42px 1fr; gap:4px 12px }
+  .ask .av, .person .av, .story .av { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-weight:700; color:#fff; background:var(--c,#4a5378) }
+  .ask h4 { margin:0; font:700 16px Fraunces,serif } .ask p { margin:2px 0 8px; color:var(--ink2); font-size:13.5px }
+  .ask .acts { display:flex; gap:8px; flex-wrap:wrap } .ask .when { color:var(--mute); font-size:12px; margin-left:6px; font-family:Inter; font-weight:400 }
+  .clear { text-align:center; padding:26px 10px; color:var(--ink2) } .clear .e { font-size:34px } .clear b { display:block; font:700 18px Fraunces,serif; color:var(--ink) }
+
+  .stories { display:flex; flex-direction:column }
+  .story { display:grid; grid-template-columns:42px 1fr auto; gap:2px 12px; padding:12px 4px; border-bottom:1px dashed var(--line); cursor:pointer }
+  .story:hover { background:#1e2a4f05 } .story .t { font-weight:600 } .story .q { color:var(--ink2); font-size:13.5px } .story .tm { color:var(--mute); font-size:12px; white-space:nowrap }
+  .story .steps { grid-column:2/4; margin-top:6px }
+  .story.warn .t { color:#8a4b00 } .story.good .t { color:var(--leaf) }
+
+  .when-list { display:flex; flex-direction:column; gap:0; position:relative; margin-left:6px }
+  .when-list > div { display:grid; grid-template-columns:78px 1fr; gap:10px; padding:9px 0 9px 16px; border-left:2px dashed var(--line); position:relative }
+  .when-list > div:before { content:""; position:absolute; left:-6px; top:15px; width:10px; height:10px; border-radius:50%; background:var(--haldi); border:2px solid var(--card) }
+  .when-list .w { font-weight:600; font-size:13px; color:var(--ink2) } .when-list .x { font-size:14px } .when-list .x small { display:block; color:var(--mute); font-size:12px }
+  .health { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px } .health span { background:var(--card); border:1px solid var(--line); border-radius:99px; padding:5px 12px; font-size:13px; color:var(--ink2) } .health b { color:var(--ink) }
+
+  /* ---- customers ---- */
+  .people { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px }
+  .person { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px 18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px }
+  .person .hd { display:flex; gap:12px; align-items:center } .person .hd b { font:700 17px Fraunces,serif; display:block } .person .hd small { color:var(--mute); font-size:12.5px }
+  .person .bal { display:flex; justify-content:space-between; align-items:baseline } .person .bal b { font:800 26px Fraunces,serif } .person .bal span { font-size:12.5px; color:var(--mute) }
+  .meter { height:9px; background:#1e2a4f12; border-radius:99px; position:relative; overflow:visible } .meter b { display:block; height:100%; border-radius:99px; background:var(--leaf); max-width:100% }
+  .meter b.near { background:var(--haldi) } .meter b.over { background:var(--bad) }
+  .person .facts { font-size:13px; color:var(--ink2); display:flex; flex-direction:column; gap:3px } .person .chipsr { display:flex; gap:6px; flex-wrap:wrap }
+  .person .foot { display:flex; gap:8px; margin-top:auto }
+  .filters { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center }
+
+  /* ---- chat / traces / twin (existing views) ---- */
+  .chat { height:470px; overflow:auto; background:#efe7d6; background-image:radial-gradient(#1e2a4f10 1px, transparent 1px); background-size:16px 16px; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:7px }
+  .msg { max-width:80%; padding:8px 11px; border-radius:14px; white-space:pre-wrap; box-shadow:0 1px 0 #0000001a; font-size:14px }
+  .msg.customer { align-self:flex-end; background:var(--wa); border-bottom-right-radius:4px } .msg.khatamind { align-self:flex-start; background:#fff; border-bottom-left-radius:4px }
+  .msg small { display:block; color:var(--mute); font-size:10.5px; margin-top:3px }
+  .tlist div { padding:10px 10px; border-radius:12px; cursor:pointer; margin-bottom:2px } .tlist div.on, .tlist div:hover { background:#e9a4171f }
+  .twin { display:grid; grid-template-columns:340px 1fr; gap:18px } @media (max-width:1000px){ .twin{grid-template-columns:1fr} }
+  .sg { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:14px 0 4px; font-weight:600 }
+  .sl { display:grid; grid-template-columns:1fr auto; gap:2px 8px; font-size:13px; margin-bottom:6px } .sl input { grid-column:1/3; padding:0; accent-color:var(--ink) }
+  .tip { position:absolute; background:var(--ink); color:#fff; padding:7px 10px; border-radius:9px; font-size:12px; pointer-events:none; max-width:300px; z-index:5 }
+  .bar { height:10px; background:var(--accent); border-radius:6px }
+  .banner { border:1px solid #e9a41766; background:#fff8e6; border-radius:14px; padding:12px 16px; margin-bottom:16px; font-size:13.5px }
+
+  .ev { display:grid; grid-template-columns:28px 1fr auto; gap:4px 10px; padding:9px 4px; border-bottom:1px dashed var(--line); align-items:start }
   .ev .ic { font-size:17px; line-height:1.3 } .ev .tx { font-size:14px } .ev .tm { color:var(--mute); font-size:12px; white-space:nowrap }
   .ev.warn .tx { color:#8a4b00; font-weight:500 } .ev.good .tx { color:var(--accent) } .ev.bad .tx { color:var(--bad); font-weight:600 }
-  .whyb { border:0; background:#1e2a4f0d; color:var(--ink); border-radius:99px; padding:1px 9px; font:600 11.5px Inter,sans-serif; cursor:pointer; margin-left:6px }
-  .whyb:hover { background:#1e2a4f1f }
-  .whyt { grid-column:2/4; background:#e9a41714; border-left:3px solid #e9a417; padding:6px 10px; border-radius:0 8px 8px 0; font-size:13px; color:#3d4566 }
+  .whyb { border:0; background:#1e2a4f0f; color:var(--ink); border-radius:99px; padding:1px 9px; font:600 11.5px Inter,sans-serif; cursor:pointer; margin-left:6px }
+  .whyb:hover { background:var(--haldi) }
+  .whyt { grid-column:2/4; background:#e9a41717; border-left:3px solid var(--haldi); padding:7px 11px; border-radius:0 9px 9px 0; font-size:13px; color:var(--ink2) }
   .raw { grid-column:2/4; font:11.5px/1.45 ui-monospace,monospace; color:var(--mute); white-space:pre-wrap; word-break:break-word }
-  .story { font:600 15px Fraunces,Georgia,serif; margin:2px 0 10px } .techt { font-size:12.5px; color:var(--mute); display:inline-flex; gap:6px; align-items:center; cursor:pointer }
+  .storyh { font:700 17px Fraunces,Georgia,serif; margin:2px 0 10px } .techt { font-size:12.5px; color:var(--mute); display:inline-flex; gap:6px; align-items:center; cursor:pointer }
+
+  /* ---- mobile: sidebar becomes a bottom bar ---- */
+  @media (max-width:820px) {
+    .app { grid-template-columns:1fr } .side { position:fixed; bottom:0; top:auto; left:0; right:0; height:auto; padding:6px; z-index:30; flex-direction:row; gap:0 }
+    .brand, .shopcard, .status { display:none } nav#tabs { flex-direction:row; width:100%; overflow-x:auto }
+    nav#tabs button { flex-direction:column; gap:2px; font-size:10.5px; padding:6px 8px; min-width:64px; text-align:center }
+    nav#tabs .badge { position:absolute; margin:0 0 0 22px; font-size:10px } nav#tabs button { position:relative }
+    .top { padding:18px 16px 4px } main#view { padding:12px 16px 90px }
+  }
 </style>
 </head>
 <body>
-<header><a class="home" href="/"><span class="mark">ख</span><h1>KhataMind</h1></a><span class="pill" id="shop"></span><span class="pill" id="mode"></span><span class="pill" id="ai"></span><span class="pill" id="pay"></span><a class="back" href="/">← Back to the website</a></header>
-<nav id="tabs"></nav>
-<main id="view"></main>
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="/"><span class="mark">ख</span><b>KhataMind</b></a>
+    <div class="shopcard"><div class="av">SK</div><div><b id="shop">Shop</b><small>Owner's view</small></div></div>
+    <nav id="tabs"></nav>
+    <div class="status"><span><i id="mode_i"></i><span id="mode"></span></span><span><i id="ai_i"></i><span id="ai"></span></span><span><i id="pay_i"></i><span id="pay"></span></span>
+      <a href="/">← Back to the website</a></div>
+  </aside>
+  <div class="main">
+    <div class="top"><div><h1 id="ptitle"></h1><p id="psub"></p></div><div class="acts" id="pacts"></div></div>
+    <main id="view"></main>
+  </div>
+</div>
 <script>
-const TABS = ["Overview","WhatsApp","Agent trace","Customers & khata","Approvals","Models & evidence","Twin Lab"];
-let tab = decodeURIComponent(location.hash.slice(1)) || "Overview", S = null, chatPhone = null;
-if (!TABS.includes(tab)) tab = "Overview";
+const PAGES = {
+  "Today": ["🏠", "", "Everything that happened in your shop, and what needs you."],
+  "WhatsApp": ["💬", "WhatsApp", "Try the agent as a customer or as the owner. These chats are simulated on this demo server."],
+  "Customers": ["👥", "Customers", "Your khata, customer by customer. Kept in sync with Kipps Contacts."],
+  "Approvals": ["🙋", "Approvals", "Decisions the agent left to you. Nothing on credit happens without your OK."],
+  "Agent trace": ["🔍", "Why it did that", "Every conversation, step by step, with the reason behind each decision."],
+  "Models & evidence": ["📊", "Models & evidence", "What the models do, and what we can honestly claim."],
+  "Twin Lab": ["🧪", "Twin Lab", "Try reminder strategies on a simulated shop before using them for real."],
+};
+const TABS = Object.keys(PAGES);
+const ALIAS = {"Overview":"Today", "Customers & khata":"Customers"};
+let tab = decodeURIComponent(location.hash.slice(1)) || "Today", S = null, chatPhone = null;
+tab = ALIAS[tab] || tab; if (!TABS.includes(tab)) tab = "Today";
+const COLORS = ["#2a6fdb","#b8322a","#2d7a4b","#8a5a2b","#6b5bd6","#0f8b8d","#c2410c","#1e2a4f"];
+const colorOf = (s) => COLORS[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0) % COLORS.length];
+const initials = (n) => String(n||"?").replace(/[^\p{L} ]/gu,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?";
+const LANG = {hi:"हिन्दी", hinglish:"Hinglish", en:"English", ta:"தமிழ்", mr:"मराठी"};
+const SEG = {champion:"Regular", loyal:"Loyal", at_risk:"Slipping away", dormant:"Not seen lately", new:"New", occasional:"Occasional"};
+const PN = (sku) => ((S && S.products || []).find(p=>p.sku===sku) || {}).name || sku;
+const nice = (x) => { x = String(x||"").replace(/_/g," "); return x.charAt(0).toUpperCase() + x.slice(1) };
+const KIND_IC = {order_approval:"🧾", dispute:"⚖️", human:"🙋", big_order:"📦", khata_correction:"📒", strategy_change:"🧪", payment_review:"💳"};
 const $ = (h) => { const d=document.createElement('div'); d.innerHTML=h; return d.firstElementChild };
 const rs = (x) => (Math.round(x||0) < 0 ? "−₹" : "₹") + Math.abs(Math.round(x||0)).toLocaleString("en-IN");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -81,15 +186,20 @@ const post = (p, body) => api(p, {method:"POST", headers:{"Content-Type":"applic
 
 function nav() {
   const n = document.getElementById("tabs"); n.innerHTML = "";
-  TABS.forEach(t => { const b=document.createElement("button"); b.textContent=t; b.className=t===tab?"on":""; b.onclick=()=>{tab=t;location.hash=t;render()}; n.appendChild(b) });
+  const open = S ? S.escalations.filter(e=>e.status==="open").length : 0;
+  TABS.forEach(t => { const b=document.createElement("button"); b.className=t===tab?"on":"";
+    b.innerHTML = `<span class="i">${PAGES[t][0]}</span><span>${esc(PAGES[t][1]||t)}</span>${t==="Approvals"&&open?`<span class="badge">${open}</span>`:""}`;
+    b.onclick=()=>{tab=t;location.hash=t;render()}; n.appendChild(b) });
 }
 
 async function load() { S = await api("/api/state");
   document.getElementById("shop").textContent = S.shop;
-  document.getElementById("mode").textContent = S.mock_kipps ? "Kipps: mock" : "Kipps: live";
-  document.getElementById("ai").textContent = "AI: " + S.ai_engine;
+  document.getElementById("mode").textContent = S.mock_kipps ? "Kipps: offline demo (mock)" : "Kipps: connected (live)";
+  document.getElementById("mode_i").className = S.mock_kipps ? "" : "live";
+  document.getElementById("ai").textContent = S.ai_engine === "claude" ? "Language: Claude" : "Language: rules (no LLM)";
+  document.getElementById("ai_i").className = "live";
   const pm = (S.payments||{}).mode; const pe = document.getElementById("pay");
-  pe.textContent = pm === "razorpay_test" ? "Payments: Razorpay TEST" : "Payments: SIMULATED"; pe.title = (S.payments||{}).label || ""; }
+  pe.textContent = pm === "razorpay_test" ? "Payments: Razorpay test mode" : "Payments: simulated"; pe.title = (S.payments||{}).label || ""; }
 
 const AGENT_COLOURS = {"Inbound":"#2563eb","Context agent":"#7c3aed","Language & intent agent":"#db2777","Orchestrator":"#0f766e",
   "Basket planner":"#ea580c","Guardian":"#b91c1c","Kipps Contacts":"#0891b2","Follow-up scheduler":"#65a30d","Inventory":"#a16207",
@@ -106,32 +216,57 @@ function evHTML(e, time) {
 }
 function traceHTML(t) {
   if (!t) return `<p class="mute">No agent run yet. Send a message to see every step.</p>`;
-  return `<div class="story">${esc(t.story||"")}</div>
+  return `<div class="storyh">${esc(t.story||"")}</div>
     <div class="mute" style="margin-bottom:8px">${esc(t.who||"")} wrote “${esc(t.input).slice(0,160)}” · handled in ${Math.round(t.total_ms)} ms · ${ago(t.ts)} ago</div>
     <div>${t.steps.map(s=>evHTML(s, TECH ? "+"+s.t_ms+" ms" : `<span style="color:${AGENT_COLOURS[s.agent]||"#64748b"}">${esc(s.agent)}</span>`)).join("")}</div>`;
 }
 let traceSel = null;
+const BTN = {order_approval:["Allow on udhaar","Decline"], big_order:["Allow order","Decline"], dispute:["Remove the entry","Keep the entry"],
+  human:["I'll take over","Dismiss"], khata_correction:["Save correction","Discard"], strategy_change:["Switch strategy","Keep current"], x:["Approve","Reject"]};
+function askHTML(e) {
+  const by = e.kind === "strategy_change" ? "Twin Lab" : e.who;
+  return `<div class="ask"><span class="av" style="--c:${colorOf(by)}">${KIND_IC[e.kind]||"🙋"}</span><div><h4>${esc(by)} · ${esc(e.title)}<span class="when">#${e.id} · ${ago(e.created_at)} ago</span></h4>
+    <p>${esc(e.summary).replace(/Reply approve \d+ \/ reject \d+\.?/,"").replace(/approve \d+ = .*$/,"").slice(0,240)}</p>
+    <div class="acts"><button class="btn ok" data-a="${e.id}/approve">✓ ${(BTN[e.kind]||BTN.x)[0]}</button><button class="btn no" data-a="${e.id}/reject">${(BTN[e.kind]||BTN.x)[1]}</button></div></div></div>`;
+}
+const clearHTML = () => `<div class="clear"><div class="e">✨</div><b>All clear</b>Nothing needs your decision right now.</div>`;
+function wireAsks(v) { v.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { b.disabled = true; await post("/owner/escalations/"+b.dataset.a); await load(); render() }) }
 const views = {
-  async Overview() {
-    const e = S.evaluation, m = S.metrics, owed = S.customers.reduce((a,c)=>a+Math.max(c.balance,0),0);
-    const k = [["Customers", S.customers.length],["Udhaar outstanding", rs(owed)],["Orders by agent", e.orders_completed],
-      ["Payments verified", e.payments_verified],["Autonomous tasks", e.autonomous_task_completion],["Guardian blocks", e.guardian_blocks],
-      ["Escalations", e.escalations_opened],["Owner-approved escalations", (e.unnecessary_escalation_rate*100).toFixed(0)+"%"],
-      ["Khata rows digitised", e.khata_rows_digitised],["Recommendation acceptance", (e.recommendation_acceptance*100).toFixed(0)+"%"],
-      ["Intent fallback rate", (e.intent_fallback_rate*100).toFixed(0)+"%"],["Kipps contact syncs", m["kipps.contact_sync"]||0]];
-    const v = $(`<div><div class="card" style="border-color:#f3d19c;background:#fffaf0;margin-bottom:14px"><b>Synthetic demo data.</b>
-      Customers, khata and history are generated. Kipps: <b>${S.mock_kipps ? "MOCKED (strict local fake)" : "live API"}</b> ·
-      Payments: <b>${esc((S.payments||{}).label || "")}</b> · Labels used everywhere: REAL, TRAINED MODEL, SYNTHETIC, SIMULATION, MOCKED (see PROJECT_STATUS.md).</div>
-      <div class="grid">${k.map(([l,x])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${x}</div></div>`).join("")}</div>
-      <div class="two" style="margin-top:14px"><div class="card"><h3>Coming up next</h3><p class="mute" style="margin-top:-6px">Follow-ups the agent has planned. Each one is rechecked by the Guardian before it goes out.</p><table><tr><th>When</th><th>What</th><th>For</th></tr>
-      ${S.jobs.map(j=>{const m=Math.max(0,Math.round((j.due_at-Date.now()/1000)/60)); return `<tr><td>${m<1?"now":m<60?"in "+m+" min":m<2880?"in "+Math.round(m/60)+" h":"in "+Math.round(m/1440)+" days"}</td><td>${esc(j.label)}</td><td>${esc(j.who)}</td></tr>`}).join("")}</table>
-      <div class="row"><button class="ghost" onclick="ff(24)">⏩ Fast-forward 24h</button><button class="ghost" onclick="ff(48)">⏩ 48h</button><button class="ghost" onclick="ff(24*7)">⏩ 7 days</button></div></div>
-      <div class="card"><h3>What the agent just did</h3><p class="mute" style="margin-top:-6px">Newest first. Tap <b>Why?</b> to see the reason. ${techToggle()}</p><div class="feed">${S.timeline.filter(t=>TECH||!t.minor).slice(0,18).map(t=>evHTML(t, ago(t.ts)+" ago")).join("")}</div></div></div></div>`);
+  async Today() {
+    const owed = S.customers.reduce((a,c)=>a+Math.max(c.balance,0),0), open = S.escalations.filter(e=>e.status==="open");
+    const top = [...S.customers].sort((a,b)=>b.balance-a.balance).slice(0,4);
+    const T = await api("/api/traces?limit=8");
+    const e = S.evaluation, m = S.metrics;
+    const v = $(`<div>
+      <div class="hello">
+        <div class="udhaar"><div class="lbl">Udhaar to collect</div><div class="big">${rs(owed)}</div><div class="note">from ${S.customers.filter(c=>c.balance>0).length} customers</div>
+          <div class="owes">${top.map(c=>{const p=c.credit_limit?c.balance/c.credit_limit:0; return `<div class="owe"><span>${esc(c.name.split(" ")[0])}</span><span class="m"><b class="${p>1?"over":""}" style="width:${Math.min(100,Math.round(p*100))}%"></b></span><span>${rs(c.balance)}</span></div>`}).join("")}</div></div>
+        <div><div class="lbl">Sold on WhatsApp · last 24 h</div><div class="big">${rs(S.last24h.sales)}</div><div class="note">${S.last24h.n} order${S.last24h.n===1?"":"s"} confirmed by the agent</div></div>
+        <div class="needs"><div class="lbl">Needs your decision</div><div class="big">${open.length}</div><div class="note">${open.length ? `<a href="#Approvals" onclick="tab='Approvals';render()">Review now →</a>` : "All clear. The agent is handling the rest."}</div></div>
+      </div>
+      <div class="cols">
+        <div class="card"><h3>Live from WhatsApp</h3><p class="sub">Each conversation in one line. Tap one to see every step and why.</p><div class="stories" id="stories"></div></div>
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="card"><h3>Needs you</h3><p class="sub">The Guardian held these for your decision.</p><div class="inbox">${open.length ? open.slice(0,3).map(askHTML).join("") : clearHTML()}</div></div>
+          <div class="card"><h3>Coming up</h3><p class="sub">Follow-ups the agent has planned. Each is rechecked before it goes out.</p>
+            <div class="when-list">${S.jobs.slice(0,6).map(j=>{const mm=Math.max(0,Math.round((j.due_at-Date.now()/1000)/60)); return `<div><span class="w">${mm<1?"now":mm<60?"in "+mm+" min":mm<2880?"in "+Math.round(mm/60)+" h":"in "+Math.round(mm/1440)+" days"}</span><span class="x">${esc(j.label[0].toUpperCase()+j.label.slice(1))}<small>for ${esc(j.who)}</small></span></div>`}).join("") || '<p class="mute">Nothing planned.</p>'}</div>
+            <div class="row"><button class="ghost" onclick="ff(24)">⏩ Skip ahead 1 day</button><button class="ghost" onclick="ff(24*7)">⏩ 1 week</button></div></div>
+        </div>
+      </div>
+      <div class="health"><span>Agent finished <b>${e.autonomous_task_completion}</b> tasks on its own</span><span>Guardian stopped <b>${e.guardian_blocks}</b> messages</span><span>Asked you <b>${e.escalations_opened}</b> times</span><span>Kipps contacts updated <b>${m["kipps.contact_sync"]||0}</b> times</span><span>Khata lines read from photos <b>${e.khata_rows_digitised}</b></span></div>
+    </div>`);
+    const box = v.querySelector("#stories");
+    if (!T.length) box.innerHTML = '<div class="clear"><div class="e">💬</div><b>No conversations yet</b>Open WhatsApp in the menu and send a message as a customer.</div>';
+    T.forEach(t => { const tone = /held|blocked|stopped/.test(t.story) ? "warn" : /written|bill sent/.test(t.story) ? "good" : "";
+      const d = $(`<div class="story ${tone}"><span class="av" style="--c:${colorOf(t.who)}">${esc(initials(t.who))}</span><div><div class="t">${esc(t.story)}</div><div class="q">“${esc(t.input).slice(0,90)}”</div></div><span class="tm">${ago(t.ts)} ago</span><div class="steps" hidden></div></div>`);
+      d.onclick = (ev) => { if (ev.target.closest(".whyb,.whyt")) return; const st = d.querySelector(".steps"); if (st.hidden) st.innerHTML = t.steps.map(x=>evHTML(x,"")).join(""); st.hidden = !st.hidden };
+      box.appendChild(d) });
+    wireAsks(v);
     return v;
   },
   async WhatsApp() {
     chatPhone = chatPhone || (S.timeline.find(t=>t.step==="inbound" && t.actor==="customer") || {}).phone || S.customers[0]?.phone;
-    const opts = S.customers.filter(c=>c.phone.startsWith("+")).map(c=>`<option value="${c.phone}" ${c.phone===chatPhone?"selected":""}>${esc(c.name)} · ${c.language} · ${c.phone}</option>`).join("");
+    const opts = S.customers.filter(c=>c.phone.startsWith("+")).map(c=>`<option value="${c.phone}" ${c.phone===chatPhone?"selected":""}>${esc(c.name)} · ${esc(LANG[c.language]||c.language)}</option>`).join("");
     const v = $(`<div class="two"><div class="card"><h3>Customer phone (simulated WhatsApp)</h3>
       <div class="row"><select id="who" style="flex:1">${opts}</select><input id="newp" placeholder="+91 new number" style="width:150px"></div>
       <div class="chat" id="chat" style="margin-top:8px"></div>
@@ -162,24 +297,33 @@ const views = {
     traceSel = T.find(t=>t.id===traceSel)?.id || T[0]?.id;
     const v = $(`<div class="two" style="grid-template-columns:340px 1fr"><div class="card"><h3>Recent agent runs</h3><div class="tlist feed">${T.map(t=>`<div data-t="${t.id}" class="${t.id===traceSel?"on":""}">
       <b>${esc(t.story||t.intent||"-")}</b><br><span class="mute">“${esc(t.input).slice(0,50)}” · ${ago(t.ts)} ago</span></div>`).join("")}</div></div>
-      <div class="card"><h3>What the agent did, step by step</h3><p class="mute" style="margin-top:-6px">Tap <b>Why?</b> on any step to see the facts behind the decision. Built from the action log only: no hidden model reasoning, no full phone numbers. ${techToggle()}</p><div id="td"></div></div></div>`);
+      <div class="card"><h3>What the agent did, step by step</h3><p class="sub">Tap <b>Why?</b> on any step to see the facts behind the decision. Built from the action log only: no hidden model reasoning, no full phone numbers.</p><div id="td"></div></div></div>`);
     const show = (id) => { traceSel = id; v.querySelectorAll("[data-t]").forEach(d=>d.className = d.dataset.t===id?"on":""); v.querySelector("#td").innerHTML = traceHTML(T.find(t=>t.id===id)) };
     v.querySelectorAll("[data-t]").forEach(d => d.onclick = () => show(d.dataset.t)); show(traceSel);
     return v;
   },
   async Customers() {
-    return $(`<div class="card"><h3>Customers = Kipps Contacts (tags + custom fields kept in sync)</h3><table>
-      <tr><th>Name</th><th>Phone</th><th>Lang</th><th>Udhaar</th><th>Limit</th><th>Segment</th><th>Stage</th><th>Cycle</th><th>Reorder score</th><th>Consent</th><th>Favourites</th></tr>
-      ${S.customers.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${c.language}</td><td><b>${rs(c.balance)}</b></td><td>${rs(c.credit_limit)}</td>
-      <td><span class="tag t-${c.segment}">${c.segment}</span></td><td><span class="tag">${c.stage}</span></td><td>${c.cycle_days??"-"} d</td>
-      <td><div class="bar" style="width:${Math.round(c.reorder_score*100)}%"></div></td><td>${c.reminder_consent?"✅":"—"}</td><td class="mute">${c.favourites.join(", ")}</td></tr>`).join("")}</table></div>`);
+    const v = $(`<div><div class="filters"><input id="q" placeholder="Search a name…" style="min-width:220px"><select id="sort"><option value="owe">Owes most</option><option value="limit">Closest to limit</option><option value="name">Name</option></select>
+      <span class="mute" style="font-size:13px">Bar = udhaar used out of the credit limit you set.</span></div><div class="people" id="people"></div></div>`);
+    const draw = () => { const q = v.querySelector("#q").value.toLowerCase(), so = v.querySelector("#sort").value;
+      const list = S.customers.filter(c => c.name.toLowerCase().includes(q)).sort((a,b) => so==="name" ? a.name.localeCompare(b.name) : so==="limit" ? b.balance/(b.credit_limit||1) - a.balance/(a.credit_limit||1) : b.balance-a.balance);
+      v.querySelector("#people").innerHTML = list.map(c => { const p = c.credit_limit ? c.balance/c.credit_limit : 0;
+        return `<div class="person"><div class="hd"><span class="av" style="--c:${colorOf(c.name)}">${esc(initials(c.name))}</span><div><b>${esc(c.name)}</b><small>${esc(LANG[c.language]||c.language)} · ${c.reminder_consent ? "✅ agreed to reminders" : "🔕 no reminders"}</small></div></div>
+          <div class="bal"><b style="color:${p>1?"var(--bad)":"var(--ink)"}">${rs(c.balance)}</b><span>${p>1?"over limit · ":""}limit ${rs(c.credit_limit)}</span></div>
+          <div class="meter"><b class="${p>1?"over":p>.75?"near":""}" style="width:${Math.max(2,Math.min(100,Math.round(p*100)))}%"></b></div>
+          <div class="facts">${c.favourites.length ? `<span>🛒 Usually buys ${esc(c.favourites.slice(0,3).map(PN).join(", "))}</span>` : ""}${c.cycle_days ? `<span>🔁 Shops about every ${Math.round(c.cycle_days)} days</span>` : ""}</div>
+          <div class="chipsr"><span class="tag t-${c.segment}">${esc(SEG[c.segment]||nice(c.segment))}</span>${c.stage && c.stage!=="active"?`<span class="tag ${/dispute|owner/.test(c.stage)?"t-open":""}">${esc(nice(c.stage))}</span>`:""}</div>
+          <div class="foot"><button class="ghost" data-chat="${esc(c.phone)}">💬 Open chat</button></div></div>` }).join("") || '<p class="mute">No customer matches.</p>';
+      v.querySelectorAll("[data-chat]").forEach(b => b.onclick = () => { chatPhone = b.dataset.chat; tab = "WhatsApp"; location.hash = tab; render() }) };
+    v.querySelector("#q").oninput = draw; v.querySelector("#sort").onchange = draw; draw();
+    const k = await views["Khata photo"](); k.style.marginTop = "22px"; v.appendChild(k);
+    return v;
   },
   async Approvals() {
-    const v = $(`<div class="card"><h3>Guardian escalations (owner can also reply "approve 3" on WhatsApp)</h3><table>
-      <tr><th>#</th><th>Kind</th><th>Summary</th><th>Status</th><th></th></tr>
-      ${S.escalations.map(e=>`<tr><td>${e.id}</td><td>${e.kind}</td><td>${esc(e.summary)}</td><td><span class="tag t-${e.status}">${e.status}</span></td>
-      <td>${e.status==="open"?`<button class="ghost" data-a="${e.id}/approve">Approve</button> <button class="ghost" data-a="${e.id}/reject">Reject</button>`:""}</td></tr>`).join("")}</table></div>`);
-    v.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { await post("/owner/escalations/"+b.dataset.a); await load(); render() });
+    const open = S.escalations.filter(e=>e.status==="open"), done = S.escalations.filter(e=>e.status!=="open");
+    const v = $(`<div class="cols"><div class="card"><h3>Waiting for you</h3><p class="sub">You can also reply “approve 3” or “reject 3” on WhatsApp.</p><div class="inbox">${open.length ? open.map(askHTML).join("") : clearHTML()}</div></div>
+      <div class="card"><h3>Already decided</h3><p class="sub">Your past decisions.</p>${done.length ? done.map(e=>`<div class="ev ${e.status==="approved"?"good":"warn"}"><span class="ic">${e.status==="approved"?"✅":"✋"}</span><span class="tx">You ${e.status} ${esc(e.who)}'s ${esc(e.title)}<br><span class="mute" style="font-size:12.5px">${esc(e.summary).slice(0,140)}</span></span><span class="tm">#${e.id}</span></div>`).join("") : '<p class="mute">Nothing yet.</p>'}</div></div>`);
+    wireAsks(v);
     return v;
   },
   async "Khata photo"() {
@@ -199,7 +343,7 @@ Gita Ben | 15/12 | tel | 175 | udhaar [0.42]`], {type:"text/plain"}), "khata.txt
     return v;
   },
   async "Twin Lab"() {
-    const v = $(`<div><div class="card" style="border-color:#f3d19c;background:#fffaf0;margin-bottom:14px"><b>SIMULATION.</b>
+    const v = $(`<div><div class="banner"><b>SIMULATION.</b>
       Synthetic customers, assumed effect sizes. It shows how strategies compare <i>under the assumptions you set</i>, not what your shop will earn.
       Nothing changes in the live app until the owner approves. <span class="mute">Method and findings: evals/TWIN.md</span></div>
       <div class="twin"><div class="card"><h3>Merchant conditions</h3><div id="sliders"></div>
@@ -278,9 +422,6 @@ Gita Ben | 15/12 | tel | 175 | udhaar [0.42]`], {type:"text/plain"}), "khata.txt
     return $(`<div class="two"><div class="card"><h3>Audit timeline</h3><div class="feed">${S.timeline.map(t=>`<div style="margin-bottom:6px"><span class="tag">${t.actor}</span> <b>${esc(t.step)}</b> <span class="mute">${esc(t.phone)} · ${ago(t.ts)} ago</span><pre>${esc(t.detail).slice(0,400)}</pre></div>`).join("")}</div></div>
       <div class="card"><h3>Kipps API calls</h3><div class="feed">${S.kipps_calls.map(c=>`<div style="margin-bottom:6px"><b>${esc(c.call)}</b> <span class="tag">${c.status}</span><pre>${esc(JSON.stringify(c.body)).slice(0,300)}</pre></div>`).join("")}</div></div></div>`);
   },
-  async "Customers & khata"() {
-    const v = $(`<div></div>`); v.appendChild(await views.Customers()); const k = await views["Khata photo"](); k.style.marginTop = "14px"; v.appendChild(k); return v;
-  },
   async "Models & evidence"() {
     const E = await api("/api/evidence");
     const opts = S.customers.filter(c=>c.phone.startsWith("+")).map(c=>`<option value="${c.phone}">${esc(c.name)}</option>`).join("");
@@ -296,13 +437,13 @@ Gita Ben | 15/12 | tel | 175 | udhaar [0.42]`], {type:"text/plain"}), "khata.txt
       if (!rows.length) { v.querySelector("#fcv").innerHTML = `<p class="mute">Not enough history yet (needs 3 purchases of a product).</p>`; return }
       const lo = Math.min(-3, ...rows.map(r => r.due_in_days - (r.predicted_gap_days - r.interval80_days[0])));
       const hi = Math.max(14, ...rows.map(r => r.due_in_days + (r.interval80_days[1] - r.predicted_gap_days)));
-      const W = 560, L = 150, H = 26, x = d => L + (W - L - 20) * (d - lo) / (hi - lo);
+      const W = 560, L = 175, H = 26, x = d => L + (W - L - 20) * (d - lo) / (hi - lo);
       v.querySelector("#fcv").innerHTML = `<svg viewBox="0 0 ${W} ${rows.length*H+28}" width="100%" role="img" aria-label="Forecast due dates with 80% intervals">
         <line x1="${x(0)}" x2="${x(0)}" y1="0" y2="${rows.length*H}" stroke="#9ca3af"/><text x="${x(0)}" y="${rows.length*H+16}" text-anchor="middle" font-size="11" fill="#6b7280">today</text>
         <text x="${x(7)}" y="${rows.length*H+16}" text-anchor="middle" font-size="11" fill="#6b7280">+7 d</text>
         ${rows.map((r,i) => { const y = i*H + 13, a = r.due_in_days - (r.predicted_gap_days - r.interval80_days[0]), b = r.due_in_days + (r.interval80_days[1] - r.predicted_gap_days);
-          return `<g><title>${esc(r.sku)}: due in ${r.due_in_days} d (80% interval ${a.toFixed(1)} to ${b.toFixed(1)} d), bought ${r.last_bought_days_ago} d ago, model ${r.model}</title>
-          <text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="#1d2433">${esc(r.sku)}</text>
+          return `<g><title>${esc(PN(r.sku))}: due in ${r.due_in_days} d (80% interval ${a.toFixed(1)} to ${b.toFixed(1)} d), bought ${r.last_bought_days_ago} d ago, model ${r.model}</title>
+          <text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="#1d2433">${esc(PN(r.sku))}</text>
           <line x1="${x(a)}" x2="${x(b)}" y1="${y}" y2="${y}" stroke="#257de0" stroke-opacity=".35" stroke-width="8" stroke-linecap="round"/>
           <circle cx="${x(r.due_in_days)}" cy="${y}" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/></g>` }).join("")}</svg>
         <p class="mute" style="margin:4px 0 0">Dot: forecast due date. Band: 80% interval. Model: ${esc(rows[0].model)}${F.status ? " · " + esc(F.status) : ""}. Hover a row for details.</p>`;
@@ -316,8 +457,8 @@ Gita Ben | 15/12 | tel | 175 | udhaar [0.42]`], {type:"text/plain"}), "khata.txt
         v.querySelector("#map").innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Product similarity map">
           ${M.edges.map(e => `<line x1="${pos[e[0]][0]}" y1="${pos[e[0]][1]}" x2="${pos[e[1]][0]}" y2="${pos[e[1]][1]}" stroke="${e[0]===sel?"#257de0":"#d1d5db"}" stroke-width="${e[0]===sel?2:1}"/>`).join("")}
           ${M.items.map(it => `<g data-sku="${it.sku}" style="cursor:pointer"><circle cx="${pos[it.sku][0]}" cy="${pos[it.sku][1]}" r="${it.sku===sel?7:5}" fill="${it.sku===sel||nb.has(it.sku)?"#257de0":"#9ca3af"}" stroke="#fff" stroke-width="2"/>
-            ${it.sku===sel||nb.has(it.sku) ? `<text x="${pos[it.sku][0]+9}" y="${pos[it.sku][1]+4}" font-size="11" font-weight="${it.sku===sel?700:400}" fill="#1d2433" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(it.sku)}</text>` : ""}<title>${esc(it.sku)}</title></g>`).join("")}</svg>
-          <p class="mute" style="margin:4px 0 0">Model: ${esc(M.model)} (SYNTHETIC market + this shop's customers). ${sel ? `Nearest to ${esc(sel)}: ${[...nb].map(esc).join(", ")}` : ""}</p>`;
+            ${it.sku===sel||nb.has(it.sku) ? `<text x="${pos[it.sku][0]+9}" y="${pos[it.sku][1]+4}" font-size="11" font-weight="${it.sku===sel?700:400}" fill="#1d2433" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(PN(it.sku))}</text>` : ""}<title>${esc(PN(it.sku))}</title></g>`).join("")}</svg>
+          <p class="mute" style="margin:4px 0 0">Model: ${esc(M.model)} (SYNTHETIC market + this shop's customers). ${sel ? `Nearest to ${esc(PN(sel))}: ${[...nb].map(x=>esc(PN(x))).join(", ")}` : ""}</p>`;
         v.querySelectorAll("[data-sku]").forEach(g => g.onclick = () => draw(g.dataset.sku)) };
       draw(M.items[0].sku);
     }
@@ -335,8 +476,15 @@ async function refreshChats(v) {
   const lt = v.querySelector("#ltrace"); if (lt) { const T = await api("/api/traces?limit=1"); lt.innerHTML = traceHTML(T[0]) }
 }
 async function ff(h) { await post("/admin/fast-forward", {hours:h}); await load(); render() }
-async function render() { nav(); const view = document.getElementById("view"); view.innerHTML = ""; view.appendChild(await views[tab]()) }
-(async () => { await load(); render(); setInterval(async () => { if (!["WhatsApp","Customers & khata","Agent trace","Twin Lab","Models & evidence"].includes(tab) && !document.querySelector(".whyt:not([hidden])")) { await load(); render() } }, 5000) })();
+function greet() { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening" }
+async function render() {
+  nav();
+  document.getElementById("ptitle").textContent = tab === "Today" ? greet() + ", Sharma ji 🙏" : PAGES[tab][1];
+  document.getElementById("psub").textContent = tab === "Today" ? new Date().toLocaleDateString("en-IN",{weekday:"long", day:"numeric", month:"long"}) + " · " + PAGES[tab][2] : PAGES[tab][2];
+  document.getElementById("pacts").innerHTML = `<span class="synth" title="Customers, khata and history on this demo are generated. Kipps: ${S.mock_kipps?"MOCKED":"live"}. Payments: ${esc((S.payments||{}).label||"")}">Synthetic demo data</span>` + (["Today","Agent trace"].includes(tab) ? techToggle() : "");
+  const view = document.getElementById("view"); view.innerHTML = ""; view.appendChild(await views[tab]());
+}
+(async () => { await load(); render(); setInterval(async () => { if (["Today","Approvals"].includes(tab) && !document.querySelector(".whyt:not([hidden]), .story .steps:not([hidden])")) { await load(); render() } }, 5000) })();
 </script>
 </body>
 </html>
