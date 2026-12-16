@@ -219,3 +219,140 @@ def test_indic_yes_no_are_understood(word, key):
 @pytest.mark.parametrize("word", ["hamesha", "hona chahiye", "nobody", "okayish"])
 def test_yes_no_do_not_fire_inside_other_words(word):
     assert not _match("yes", word) and not _match("no", word)
+
+
+# ------------------------------------------------------------------------------ D. restock waitlist
+LAKSHMI = "+919810000103"
+
+
+def _waitlist(km, phone):
+    return km.db.one("SELECT * FROM waitlist WHERE phone=? AND sku='GHEE' ORDER BY id DESC", (phone,))
+
+
+@pytest.fixture
+def ghee_gone(km):
+    km.db.x("UPDATE products SET stock=0 WHERE sku='GHEE'")
+    say(km, PRIYA, "2 ghee")
+    say(km, RAMESH, "2 ghee")
+    say(km, LAKSHMI, "1 ghee")
+    assert all(_waitlist(km, p)["status"] == "waiting" for p in (PRIYA, RAMESH, LAKSHMI))
+    return km
+
+
+def test_restock_never_offers_more_than_is_free(ghee_gone):
+    km = ghee_gone
+    r = km.restock("GHEE", 3)
+    assert r["waitlist_notified"] == 2
+    assert _waitlist(km, PRIYA)["status"] == "offered"       # first in line, 2 units
+    assert _waitlist(km, RAMESH)["status"] == "waiting"      # 2 more don't fit in the 1 left
+    assert _waitlist(km, LAKSHMI)["status"] == "offered"     # 1 fits
+    assert stock(km, "GHEE") == 3                            # offers don't deduct; confirming does
+
+
+def test_restock_offer_converts_on_yes_and_is_sent_once(ghee_gone):
+    km = ghee_gone
+    km.restock("GHEE", 3)
+    say(km, PRIYA, "yes")
+    assert _waitlist(km, PRIYA)["status"] == "converted"
+    assert stock(km, "GHEE") == 1
+    sent = len([m for m in km.kipps.sent if m["to"] == PRIYA])
+    km.restock("GHEE", 5)                                    # restocking again doesn't re-alert her
+    assert len([m for m in km.kipps.sent if m["to"] == PRIYA]) == sent
+    assert _waitlist(km, RAMESH)["status"] == "offered"      # now there is room for Ramesh
+
+
+def test_restock_no_marks_declined(ghee_gone):
+    km = ghee_gone
+    km.restock("GHEE", 3)
+    say(km, PRIYA, "no")
+    assert _waitlist(km, PRIYA)["status"] == "declined"
+
+
+def test_restock_does_not_replace_a_bill_in_progress(ghee_gone):
+    km = ghee_gone
+    say(km, PRIYA, "2 bread")                                # she is in the middle of another order
+    bill = km.pending_order(PRIYA)
+    km.restock("GHEE", 3)
+    assert _waitlist(km, PRIYA)["status"] == "waiting"
+    assert km.pending_order(PRIYA)["id"] == bill["id"]
+
+
+def test_restock_respects_reminders_off(ghee_gone):
+    km = ghee_gone
+    say(km, PRIYA, "STOP")
+    assert _waitlist(km, PRIYA)["status"] == "cancelled"
+    km.restock("GHEE", 3)
+    assert _waitlist(km, PRIYA)["status"] == "cancelled"
+
+
+def test_restock_message_not_sent_leaves_no_silent_bill(ghee_gone, monkeypatch):
+    km = ghee_gone
+    monkeypatch.setattr(km.kipps, "notify", lambda *a, **k: {"skipped": "daily send cap reached"})
+    km.restock("GHEE", 3)
+    w = _waitlist(km, PRIYA)
+    assert w["status"] == "not_reached" and "cap" in w["note"]
+    assert km.pending_order(PRIYA) is None
+
+
+# ------------------------------------------------------------------------------ E. model id + fallback
+import httpx2 as httpx  # noqa: E402  (the Anthropic SDK's own HTTP package)
+
+
+def _claude_brain(handler):
+    s = Settings()
+    s.anthropic_api_key = "sk-test-not-real"
+    s.claude_model = "claude-opus-5-5"
+    return Brain(s, http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+
+
+def test_claude_request_shape_and_success():
+    seen = {}
+
+    def handler(req):
+        body = json.loads(req.content)
+        seen.update(body=body, beta=req.headers.get("anthropic-beta", ""))
+        out = {"intent": "balance", "language": "hinglish", "items": [], "exclude": [], "budget": 0,
+               "repeat_period": "none", "dispute_reason": "", "rating": 0, "engine": "claude"}
+        return httpx.Response(200, json={
+            "id": "msg_1", "type": "message", "role": "assistant", "model": body["model"],
+            "content": [{"type": "text", "text": json.dumps(out)}], "stop_reason": "end_turn",
+            "stop_sequence": None, "usage": {"input_tokens": 1, "output_tokens": 1}})
+    b = _claude_brain(handler)
+    u = b.understand("mera hisaab batao", [], {})
+    assert seen["body"]["model"] == "claude-opus-5-5"
+    assert seen["body"]["fallbacks"] == "default" and "server-side-fallback-2026-07-01" in seen["beta"]
+    assert seen["body"]["output_config"]["format"]["type"] == "json_schema"
+    assert u.engine == "claude" and u.intent == "balance" and b.status()["calls"]["claude"] == 1
+    assert b.status()["model"] == "claude-opus-5-5"
+
+
+def test_claude_outage_falls_back_to_rules_and_trips_the_breaker():
+    calls = {"n": 0}
+
+    def handler(req):
+        calls["n"] += 1
+        return httpx.Response(529, json={"type": "error", "error": {"type": "overloaded_error", "message": "busy"}})
+    b = _claude_brain(handler)
+    for _ in range(5):
+        u = b.understand("mera balance kitna hai", [], {})
+        assert u.intent == "balance" and u.engine == "rules-fallback"
+    assert calls["n"] == Brain.BREAKER_FAILS               # after 3 failures Claude is skipped, not hammered
+    st = b.status()
+    assert st["engine"] == "rules" and "paused" in st["why"] and st["calls"]["skipped_breaker"] == 2
+
+
+def test_fallback_is_visible_in_the_trace(km):
+    km.brain.client = object()                             # "configured" but every call fails
+    km.brain._json = lambda *a, **k: (_ for _ in ()).throw(TimeoutError("4 s"))
+    r = say(km, PRIYA, "what is my balance please")
+    assert r["engine"] == "rules-fallback" and r["intent"] == "balance"
+    assert km.db.one("SELECT 1 x FROM timeline WHERE step='fallback' AND actor='ai'")
+    assert km.db.counter("ai.fallback") == 1
+
+
+def test_model_check_reports_unknown_model():
+    def handler(req):
+        return httpx.Response(404, json={"type": "error", "error": {"type": "not_found_error", "message": "model: nope"}})
+    b = _claude_brain(handler)
+    chk = b.verify_model()
+    assert chk["ok"] is False and "NotFound" in chk["error"]

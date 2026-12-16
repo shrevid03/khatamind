@@ -297,6 +297,9 @@ class KhataMind:
         t_ai = time.time()
         u = self.brain.understand(text, self.db.products(), ctx)
         u_ms = (time.time() - t_ai) * 1000
+        if u.engine == "rules-fallback":
+            self.db.incr("ai.fallback")
+            self.db.log(phone, "ai", "fallback", self.brain.status().get("why") or self.brain.last_error or "Claude unavailable")
         if u.language and u.language != self._lang(phone):
             self.db.upsert_customer(phone, language=u.language)
         lang = self._lang(phone)
@@ -513,6 +516,7 @@ class KhataMind:
         if not pend:
             return t("nothing_pending", lang)
         self.db.x("UPDATE orders SET status='cancelled' WHERE id=?", (pend["id"],))
+        self.db.x("UPDATE waitlist SET status='declined' WHERE order_id=? AND status='offered'", (pend["id"],))
         self.db.cancel_jobs(phone, ("cart_reminder",))
         return t("cancelled", lang)
 
@@ -555,7 +559,9 @@ class KhataMind:
 
     def _on_consent_off(self, phone, lang, u, pend):
         self.db.upsert_customer(phone, reminder_consent=0)
-        self.db.cancel_jobs(phone, ("reorder_nudge",))
+        self.db.cancel_jobs(phone, ("reorder_nudge", "restock_offer"))
+        self.db.x("UPDATE waitlist SET status='cancelled', note='customer turned reminders off' "
+                  "WHERE phone=? AND status='waiting'", (phone,))
         self.sync_contact(phone, tags=["consent-no"])
         self.db.log(phone, "customer", "consent", "reminders=off")
         return t("consent_off", lang)
@@ -662,6 +668,7 @@ class KhataMind:
             self.db.log(phone, "inventory", "order:stock_short", f"#{oid} not enough stock for {', '.join(e.skus)}; nothing deducted")
             return t("stock_changed", lang, items=", ".join(self._product_label(k, lang) for k in e.skus))
         # committed: side effects that are safe to repeat or retry
+        self.db.x("UPDATE waitlist SET status='converted' WHERE order_id=? AND status='offered'", (oid,))
         low = [p for p in self.db.products() if p["sku"] in {i["sku"] for i in order["items"]} and p["stock"] <= 3]
         if low:
             self._owner("📦 Stock kam: " + ", ".join(f"{p['name']} ({p['stock']:g} left)" for p in low))
@@ -1124,24 +1131,68 @@ class KhataMind:
         return _followup_outcome(r)
 
     def restock(self, sku: str, qty: float) -> dict:
-        """Owner restocks an item: update stock, then convert the waitlist (customers who asked for it)."""
+        """Owner restocks an item: update stock, then offer it to customers who asked for it (waitlist)."""
         p = self.db.product(sku)
         if not p:
             return {"error": f"unknown sku {sku}"}
+        if qty <= 0:
+            return {"error": "restock quantity must be positive"}
         self.db.x("UPDATE products SET stock=stock+? WHERE sku=?", (qty, sku))
         self.db.log("owner", "inventory", "restock", f"{sku} +{qty:g}")
-        notified = 0
+        offered = self._offer_restock(sku)
+        return {"sku": sku, "stock": self.db.product(sku)["stock"], "waitlist_notified": offered}
+
+    def _offer_restock(self, sku: str) -> int:
+        """Waitlist states: waiting → offered (Kipps accepted the message, a draft bill is ready)
+        → converted (customer confirmed) | declined (customer said no) | expired (bill not confirmed in a day);
+        or not_reached (the message could not be sent) / cancelled (customer turned reminders off).
+
+        Rules: only customers who asked for this item; first come, first served; never offer more units than
+        are free (stock minus units already offered and still open); never replace a bill the customer is
+        already working on; quiet hours and the message guard still apply; one alert per request."""
+        # settle earlier offers whose bill was confirmed elsewhere, replaced by a new bill, or left for a day
+        self.db.x("UPDATE waitlist SET status='expired', note='bill not confirmed' WHERE status='offered' AND order_id IN "
+                  "(SELECT id FROM orders WHERE status IN ('cancelled','expired') OR (status='draft' AND created_at<?))",
+                  (time.time() - PENDING_TTL_S,))
+        offered = 0
+        held = self.db.one("SELECT COALESCE(SUM(w.qty),0) n FROM waitlist w JOIN orders o ON o.id=w.order_id "
+                           "WHERE w.sku=? AND w.status='offered' AND o.status='draft'", (sku,))["n"]
+        free = self.db.product(sku)["stock"] - held
         for w in self.db.q("SELECT * FROM waitlist WHERE sku=? AND status='waiting' ORDER BY created_at", (sku,)):
-            if self.db.product(sku)["stock"] < w["qty"]:
-                break
-            lang = self._lang(w["phone"])
-            self.db.x("UPDATE waitlist SET status='notified', notified_at=? WHERE id=?", (time.time(), w["id"]))
-            self._draft_order(w["phone"], lang, [{"sku": sku, "qty": w["qty"]}], recommend_extra=False)
-            self._say(w["phone"], t("restocked", lang, item=self._product_label(sku, lang), qty=f"{w['qty']:g}"), "restock_alert")
-            self.sync_contact(w["phone"], tags=["restock-alert"])
-            notified += 1
-        self.db.incr("waitlist.notified", notified)
-        return {"sku": sku, "stock": self.db.product(sku)["stock"], "waitlist_notified": notified}
+            phone = w["phone"]
+            if w["qty"] > free:
+                continue                      # a smaller request further down may still fit
+            if self.pending_order(phone):
+                self.db.log(phone, "inventory", "waitlist:wait", f"{sku}: customer has an open bill; will offer later")
+                continue
+            d = self.guardian.check_outbound(phone, "restock_alert")
+            if d.action == "defer":
+                self.db.schedule(phone, "restock_offer", self.s.secs(hours=11), {"sku": sku})
+            if d.action != "allow":
+                self.db.log(phone, "guardian", f"outbound:restock_alert:{d.action}", "; ".join(d.reasons))
+                continue
+            lang = self._lang(phone)
+            self._draft_order(phone, lang, [{"sku": sku, "qty": w["qty"]}], recommend_extra=False)
+            draft = self.pending_order(phone)
+            r = self._send(phone, t("restocked", lang, item=self._product_label(sku, lang), qty=f"{w['qty']:g}"),
+                           "restock_alert", dedupe_key=f"restock:{w['id']}", meta={"followup": True})
+            if r.get("status") in ("accepted", "retrying"):
+                self.db.x("UPDATE waitlist SET status='offered', notified_at=?, order_id=? WHERE id=?",
+                          (time.time(), draft["id"] if draft else None, w["id"]))
+                self.sync_contact(phone, tags=["restock-alert"])
+                free -= w["qty"]
+                offered += 1
+            else:                              # never leave a silent bill the customer doesn't know about
+                if draft:
+                    self.db.n("UPDATE orders SET status='cancelled' WHERE id=? AND status='draft'", (draft["id"],))
+                self.db.x("UPDATE waitlist SET status='not_reached', note=? WHERE id=?",
+                          (str(r.get("last_error") or r.get("status"))[:200], w["id"]))
+        self.db.incr("waitlist.notified", offered)
+        return offered
+
+    def _job_restock_offer(self, job):
+        n = self._offer_restock(job["payload"]["sku"])
+        return f"offered to {n} customer(s)"
 
     def _job_escalation_sla(self, job):
         e = self.db.one("SELECT * FROM escalations WHERE id=?", (job["payload"]["id"],))

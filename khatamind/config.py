@@ -73,6 +73,8 @@ class Settings:
     # --- AI -----------------------------------------------------------------------------
     anthropic_api_key: str = _s("ANTHROPIC_API_KEY")
     claude_model: str = _s("CLAUDE_MODEL", "claude-opus-5-5")
+    # Kipps API Functions time out after ~5 s, so a slow model call must give up early and let the rules answer
+    claude_timeout_s: float = field(default_factory=lambda: _f("CLAUDE_TIMEOUT_S", 4.0))
 
     # --- Guardian thresholds -------------------------------------------------------------
     big_order_amount: float = field(default_factory=lambda: _f("GUARDIAN_BIG_ORDER", 2000))

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import json
+import time
 import logging
 import re
 from typing import Literal
@@ -290,16 +291,71 @@ def strict_schema(model: type[BaseModel]) -> dict:
 
 
 class Brain:
-    def __init__(self, s: Settings):
+    """Claude when configured and healthy, the rule engine otherwise. Every answer says which engine produced it.
+
+    Fallback ladder: Claude (server-side refusal fallback to another Claude model) → rules on any error,
+    timeout or refusal. After 3 failures in a row Claude is skipped for 60 s (circuit breaker), so a
+    WhatsApp customer never waits on a broken model."""
+    BREAKER_FAILS, BREAKER_COOLDOWN_S = 3, 60.0
+
+    def __init__(self, s: Settings, http_client=None):
         self.s = s
         self.client = None
+        self.fail_streak, self.open_until, self.last_error = 0, 0.0, ""
+        self.calls = {"claude": 0, "fallback": 0, "skipped_breaker": 0}
+        self._model_check: dict | None = None
         if s.anthropic_api_key:
             import anthropic
-            self.client = anthropic.Anthropic(api_key=s.anthropic_api_key)
+            self.client = anthropic.Anthropic(api_key=s.anthropic_api_key, timeout=s.claude_timeout_s, max_retries=0,
+                                              http_client=http_client)
 
     @property
     def ai(self) -> bool:
         return self.client is not None
+
+    def _usable(self) -> bool:
+        if not self.ai:
+            return False
+        if time.time() < self.open_until:
+            self.calls["skipped_breaker"] += 1
+            return False
+        return True
+
+    def _failed(self, e: Exception) -> str:
+        self.fail_streak += 1
+        self.calls["fallback"] += 1
+        self.last_error = f"{type(e).__name__}: {str(e)[:120]}"
+        if self.fail_streak >= self.BREAKER_FAILS:
+            self.open_until = time.time() + self.BREAKER_COOLDOWN_S
+        return self.last_error
+
+    def _succeeded(self) -> None:
+        self.fail_streak = 0
+        self.calls["claude"] += 1
+
+    def status(self) -> dict:
+        """Which engine is answering right now, for /health and the dashboard."""
+        if not self.ai:
+            return {"engine": "rules", "why": "no ANTHROPIC_API_KEY", "model": None}
+        st = {"engine": "claude", "model": self.s.claude_model, "calls": dict(self.calls),
+              "last_error": self.last_error or None, "model_check": self._model_check}
+        if time.time() < self.open_until:
+            st.update(engine="rules", why=f"Claude paused after {self.BREAKER_FAILS} failures; retrying in "
+                                          f"{self.open_until - time.time():.0f} s")
+        return st
+
+    def verify_model(self, force: bool = False) -> dict:
+        """Ask the Models API whether the configured model id exists for this key (cached)."""
+        if not self.ai:
+            return {"ok": False, "why": "no ANTHROPIC_API_KEY"}
+        if self._model_check is None or force:
+            try:
+                m = self.client.models.retrieve(self.s.claude_model)
+                self._model_check = {"ok": True, "model": m.id, "checked_at": time.time()}
+            except Exception as e:
+                self._model_check = {"ok": False, "model": self.s.claude_model, "error": f"{type(e).__name__}: {str(e)[:160]}",
+                                     "checked_at": time.time()}
+        return self._model_check
 
     def _json(self, system: str, content, model: type[BaseModel]) -> dict:
         resp = self.client.beta.messages.create(
@@ -318,7 +374,9 @@ class Brain:
     # customer messages -------------------------------------------------------------
     def understand(self, text: str, products: list[dict], ctx: dict) -> Understanding:
         rules = understand_rules(text, products, ctx)
-        if not self.ai:
+        if not self._usable():
+            if self.ai:
+                rules.engine = "rules-fallback"
             return rules
         catalogue = "\n".join(f"{p['sku']}: {p['name']} / {p['name_hi']} (aliases: {', '.join(p['aliases'][:6])})"
                               for p in products)
@@ -346,9 +404,11 @@ class Brain:
             if u.intent == "order" and not u.items:
                 u.intent = "unknown"
             u.engine = "claude"
+            self._succeeded()
             return u
         except Exception as e:  # never block a customer on the model
-            log.warning("Claude understand failed, using rules: %s", e)
+            log.warning("Claude understand failed, using rules: %s", self._failed(e))
+            rules.engine = "rules-fallback"
             return rules
 
     # khata photos ------------------------------------------------------------------
@@ -376,7 +436,7 @@ class Brain:
     # owner questions ------------------------------------------------------------------
     def owner_query(self, text: str) -> OwnerQuery:
         rules = owner_query_rules(text)
-        if rules.query != "unknown" or not self.ai:
+        if rules.query != "unknown" or not self._usable():
             return rules
         system = ("Map a kirana shop owner's WhatsApp question (Hindi/Hinglish/English/Tamil/Marathi) to one "
                   "query: sales_today, top_udhaar, total_udhaar, low_stock, reorder_due, at_risk, "
@@ -385,7 +445,9 @@ class Brain:
         try:
             q = OwnerQuery.model_validate(self._json(system, text, OwnerQuery))
             q.engine = "claude"
+            self._succeeded()
             return q
         except Exception as e:
-            log.warning("Claude owner_query failed: %s", e)
+            log.warning("Claude owner_query failed: %s", self._failed(e))
+            rules.engine = "rules-fallback"
             return rules

@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS metrics (
 );
 CREATE TABLE IF NOT EXISTS waitlist (
   id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT, sku TEXT, qty REAL, created_at REAL,
-  status TEXT DEFAULT 'waiting', notified_at REAL
+  status TEXT DEFAULT 'waiting', notified_at REAL, order_id INTEGER, note TEXT
 );
 CREATE TABLE IF NOT EXISTS feedback (
   id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT, order_id INTEGER, rating INTEGER, comment TEXT, ts REAL
@@ -107,6 +107,10 @@ class DB:
         cols = {r[1] for r in self.conn.execute("PRAGMA table_info(timeline)")}
         if "trace" not in cols:
             self.conn.execute("ALTER TABLE timeline ADD COLUMN trace TEXT")
+        wcols = {r[1] for r in self.conn.execute("PRAGMA table_info(waitlist)")}
+        for col, ddl in (("order_id", "INTEGER"), ("note", "TEXT")):
+            if col not in wcols:
+                self.conn.execute(f"ALTER TABLE waitlist ADD COLUMN {col} {ddl}")
         pcols = {r[1] for r in self.conn.execute("PRAGMA table_info(payments)")}
         for col, ddl in (("provider", "TEXT DEFAULT 'simulated'"), ("provider_link_id", "TEXT"), ("short_url", "TEXT")):
             if col not in pcols:

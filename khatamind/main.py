@@ -63,6 +63,8 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         log.warning("Could not set up Kipps custom fields/tags/contacts: %s", e)
     km.bootstrap_schedules()
+    if km.brain.ai:   # confirm the configured Claude model id exists for this key (shown on /health)
+        threading.Thread(target=km.brain.verify_model, daemon=True).start()
     replenish.start()   # trains the replenishment model in the background; median fallback until ready
     th = threading.Thread(target=_scheduler, daemon=True)
     th.start()
@@ -319,7 +321,7 @@ def state():
     return {
         "shop": settings.shop_name, "mock_kipps": settings.mock_kipps or not settings.kipps_api_key,
         "payments": km.payments.describe(),
-        "ai_engine": "claude" if km.brain.ai else "rules", "metrics": m, "evaluation": eval_,
+        "ai_engine": km.brain.status()["engine"], "ai": km.brain.status(), "metrics": m, "evaluation": eval_,
         "customers": customers,
         "escalations": [{**e, "who": nar.who(e["phone"]), "title": RESOLVED.get(e["kind"], e["kind"].replace("_", " ")),
                          "summary": nar.hide_phones(e["summary"] or "")}
@@ -558,4 +560,4 @@ def twin_scoreboard():
 
 @app.get("/health")
 def health():
-    return {"ok": True, "time": time.time()}
+    return {"ok": True, "time": time.time(), "ai": km.brain.status()}

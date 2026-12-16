@@ -23,7 +23,8 @@ KINDS = {
     "pay_reminder": "payment reminder", "festival": "festival offer", "feedback_request": "feedback request",
     "cart_reminder": "reminder about the unconfirmed bill", "escalation_sla": "nudge to the owner if nobody answers",
     "missed_call_followup": "voice call follow-up", "daily_digest": "daily report to the owner",
-    "customer_scan": "daily check of who may reorder", "receipt": "payment receipt", "restock": "back-in-stock message",
+    "customer_scan": "daily check of who may reorder", "receipt": "payment receipt", "restock": "back-in-stock message", "restock_alert": "back-in-stock message",
+    "restock_offer": "back-in-stock offer",
     "order_approval": "order approval", "dispute": "disputed entry", "human": "chat with the owner",
     "khata_correction": "khata correction", "strategy_change": "reminder strategy change", "big_order": "large order",
     "payment_review": "payment check", "reconfirm": "request to confirm the changed order",
@@ -160,8 +161,12 @@ class Narrator:
             lang = (J or {}).get("language", "")
             eng = (J or {}).get("engine", "rules")
             text = f"Understood: {name} wants to {what}" + (f": {its}." if its else ".")
-            return say("🗣️", text, f"Language: {LANGS.get(lang, lang or 'auto')}. Read by the {'Claude' if eng == 'llm' else 'rule-based'} "
+            return say("🗣️", text, f"Language: {LANGS.get(lang, lang or 'auto')}. Read by the {'Claude' if str(eng).startswith('claude') else 'rule-based'} "
                        "language layer, which only picks the intent and items. Prices and balances always come from the khata.")
+        if step == "ai:fallback" or (actor == "ai" and step == "fallback"):
+            return say("🔁", "Claude didn't answer in time, so the rule-based engine handled this message.",
+                       f"{_preview(d, 120)}. The customer is never kept waiting on the AI; the rules cover every intent.",
+                       tone="warn")
         if head == "tool":
             return say("🧭", "Picked the right action for this request.", minor=True)
         if step == "rec:discover" and J:
