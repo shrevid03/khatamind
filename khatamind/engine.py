@@ -435,10 +435,23 @@ class KhataMind:
 
     def _on_order(self, phone, lang, u, pend):
         items = [{"sku": i.sku, "qty": i.qty} for i in u.items]
-        if pend:  # "aur 2 maggi" while a draft exists -> merge
+        if pend:  # the customer is changing the open bill, not starting a new one
             merged = {i["sku"]: i["qty"] for i in pend["items"]}
-            for i in items:
-                merged[i["sku"]] = merged.get(i["sku"], 0) + i["qty"]
+            edit = getattr(u, "edit", "none")
+            if edit == "remove":
+                for i in items:
+                    merged.pop(i["sku"], None)
+                if not merged:
+                    return self._on_cancel(phone, lang, u, pend)
+            elif edit == "set" and not items:
+                if len(merged) != 1:   # "make it 3" with several items: ask which one instead of guessing
+                    return t("which_item", lang, items=", ".join(self._product_label(k, lang) for k in merged))
+                merged = {k: u.edit_qty for k in merged}
+            else:
+                for i in items:   # "aur 2 maggi" adds; naming an item already on the bill sets its quantity
+                    add = edit == "add" or i["sku"] not in merged
+                    merged[i["sku"]] = (merged.get(i["sku"], 0) + i["qty"]) if add else (u.edit_qty or i["qty"])
+            self.db.log(phone, "khatamind", "order:edit", json.dumps({"edit": edit, "items": items}, ensure_ascii=False))
             if pend and any(i["sku"] in recommend(self.db, phone, {x["sku"] for x in pend["items"]}) for i in items):
                 self.db.incr("recommendations.accepted")
             last = self.db.one("SELECT detail FROM timeline WHERE phone=? AND step='rec:discover' ORDER BY id DESC", (phone,))

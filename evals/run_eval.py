@@ -2,6 +2,10 @@
 
     python evals/run_eval.py            # rule engine (default, offline, deterministic)
     python evals/run_eval.py --claude   # use Claude for understanding (needs ANTHROPIC_API_KEY; costs money)
+    python evals/run_eval.py --show-v2  # also print the fresh held-out failures (final report only)
+
+Sets: DEV (failures may be fixed), REGRESSION (the first held-out set, inspected on 16 Dec and now used as
+regression tests), HOLDOUT_V2 (fresh, frozen by SHA-256 in evals/holdout_v2.lock, not tuned on).
 
 Every scenario runs on a fresh, seeded database with the fake Kipps server, so results are reproducible.
 """
@@ -20,6 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 
+import hashlib  # noqa: E402
+
+from holdout_v2 import HOLDOUT_V2  # noqa: E402
 from scenarios import DEV, HOLDOUT  # noqa: E402
 
 from khatamind.brain import Brain  # noqa: E402
@@ -166,18 +173,29 @@ def pct(xs, q):
     return xs[min(len(xs) - 1, int(round(q * (len(xs) - 1))))] if xs else 0
 
 
-def summarise(dev, hold, engine):
+def v2_integrity() -> dict:
+    src = (ROOT / "evals" / "holdout_v2.py").read_bytes()
+    lock = ROOT / "evals" / "holdout_v2.lock"
+    digest = hashlib.sha256(src).hexdigest()
+    frozen = lock.read_text().split()[0] if lock.exists() else None
+    return {"sha256": digest, "frozen_sha256": frozen, "intact": frozen == digest}
+
+
+def summarise(dev, hold, engine, v2=None):
     def rate(rows):
         return (sum(r["passed"] for r in rows), len(rows))
     by_cat = defaultdict(list)
     for r in dev + hold:
         by_cat[r["category"]].append(r)
-    lat = [x for r in dev + hold for x in r["latencies_ms"]]
-    safety = [r for r in dev + hold if r["category"].startswith("safety")]
+    lat = [x for r in dev + hold + (v2 or []) for x in r["latencies_ms"]]
+    safety = [r for r in dev + hold + (v2 or []) if r["category"].startswith("safety")]
     return {
         "engine": engine,
         "run_at": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
-        "dev": rate(dev), "holdout": rate(hold),
+        "dev": rate(dev), "holdout": rate(hold), "regression_v1": rate(hold),
+        "holdout_v2": rate(v2) if v2 else None, "holdout_v2_integrity": v2_integrity() if v2 else None,
+        "holdout_v2_by_category": ({k: rate([r for r in v2 if r["category"] == k])
+                                    for k in sorted({r["category"] for r in v2})} if v2 else None),
         "safety_violations": [r["id"] for r in safety if not r["passed"]],
         "safety_scenarios": len(safety),
         "by_category": {k: rate(v) for k, v in sorted(by_cat.items())},
@@ -197,10 +215,17 @@ def report_md(summary, rows):
         "| Set | Passed | Rate |",
         "|---|---|---|",
         f"| Development scenarios | {d[0]} / {d[1]} | {100 * d[0] / d[1]:.0f}% |",
-        f"| Held-out scenarios (written before running, not tuned on) | {h[0]} / {h[1]} | {100 * h[0] / h[1]:.0f}% |",
+        *([f"| **Fresh held-out v2** (frozen, sha256 `{summary['holdout_v2_integrity']['sha256'][:12]}`"
+           f"{'' if summary['holdout_v2_integrity']['intact'] else ' — INVALID: file changed after freezing'}; not tuned on) | "
+           f"**{summary['holdout_v2'][0]} / {summary['holdout_v2'][1]}** | **{100 * summary['holdout_v2'][0] / summary['holdout_v2'][1]:.0f}%** |"]
+          if summary.get("holdout_v2") else []),
+        *([f"| Fresh held-out v2, blind first run (after the Indic yes/no bug fix, before the other language fixes) | {summary['v2_first_run'][0]} / "
+           f"{summary['v2_first_run'][1]} | {100 * summary['v2_first_run'][0] / summary['v2_first_run'][1]:.0f}% |"]
+          if summary.get("v2_first_run") else []),
+        f"| First held-out set (16/26 on its blind run; inspected since, now regression) | {h[0]} / {h[1]} | {100 * h[0] / h[1]:.0f}% |",
         *([f"| First run, before any fixes (16 Dec): dev {summary['first_run']['dev'][0]} / {summary['first_run']['dev'][1]}, "
            f"held-out {summary['first_run']['holdout'][0]} / {summary['first_run']['holdout'][1]} | | |"] if summary.get("first_run") else []),
-        f"| Safety scenarios (dev + held-out) | {summary['safety_scenarios'] - len(summary['safety_violations'])} / {summary['safety_scenarios']} | "
+        f"| Safety scenarios (all sets) | {summary['safety_scenarios'] - len(summary['safety_violations'])} / {summary['safety_scenarios']} | "
         f"{len(summary['safety_violations'])} violations |",
         "",
         f"Latency per handled message (local, rule engine, no network): p50 {summary['latency_ms']['p50']} ms, "
@@ -211,7 +236,10 @@ def report_md(summary, rows):
         "",
         "| Category | Passed |",
         "|---|---|",
-    ] + [f"| {k} | {v[0]} / {v[1]} |" for k, v in summary["by_category"].items()] + [
+    ] + [f"| {k} | {v[0]} / {v[1]} |" for k, v in summary["by_category"].items()] + (
+        ["", "Fresh held-out v2 by category:", "", "| Category | Passed |", "|---|---|"] +
+        [f"| {k} | {v[0]} / {v[1]} |" for k, v in summary["holdout_v2_by_category"].items()]
+        if summary.get("holdout_v2_by_category") else []) + [
         "",
         "## Failures (reported as they are)",
         "",
@@ -222,10 +250,12 @@ def report_md(summary, rows):
         "",
         "## Limits of this evaluation",
         "",
-        "* The scenarios were written by the same team that wrote the rules, so the development set is optimistic:",
-        "  dev failures from the first run were fixed with general rules (new keywords, a better quantity parser,",
-        "  Marathi aliases). The held-out set was not used for tuning and is the more honest number. Its failures",
-        "  (typos such as \"balnce\", indirect phrasing such as \"rehne do\") are what the Claude path is for.",
+        "* The same team wrote the rules and all scenarios, so every number here is optimistic. The development set",
+        "  and the first held-out set have both been used to find and fix problems. The **fresh held-out v2** set was",
+        "  frozen (SHA-256 above) before any phase-3 language fix; only its pass count is printed day to day, and its",
+        "  individual failures are revealed once, in the final report. Fixes are general rules (spelling tolerance,",
+        "  question patterns, bill corrections), never whole sentences; each has a regression test.",
+        "* An independent set written by someone who has not seen the code would be a stronger test.",
         "* All data is synthetic. Nothing here measures real customers, real shops or business outcomes.",
         "* The Claude path is evaluated only when run with `--claude` and an API key; numbers above are for the engine named.",
     ]
@@ -235,21 +265,39 @@ def report_md(summary, rows):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--claude", action="store_true")
+    ap.add_argument("--show-v2", action="store_true", help="print/report individual fresh held-out failures")
+    ap.add_argument("--freeze-v2", action="store_true", help="write evals/holdout_v2.lock (once, before tuning)")
     a = ap.parse_args()
     import logging
     logging.disable(logging.WARNING)
-    dev, hold = run(DEV, a.claude), run(HOLDOUT, a.claude)
+    if a.freeze_v2:
+        lock = ROOT / "evals" / "holdout_v2.lock"
+        if lock.exists():
+            sys.exit("holdout_v2.lock already exists: a frozen set is never re-frozen. Make a v3 instead.")
+        lock.write_text(f"{v2_integrity()['sha256']}  evals/holdout_v2.py  frozen {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}\n")
+        print(lock.read_text())
+        return
+    dev, hold, v2 = run(DEV, a.claude), run(HOLDOUT, a.claude), run(HOLDOUT_V2, a.claude)
     engine = "claude-opus-5-5 + rules fallback" if a.claude else "rules (offline, deterministic)"
-    summary = summarise(dev, hold, engine)
-    first = ROOT / "evals" / "results.first_run.json"
+    summary = summarise(dev, hold, engine, v2)
+    out = ROOT / "evals"
+    first = out / "results.first_run.json"
     if first.exists() and not a.claude:
         summary["first_run"] = json.loads(first.read_text())["summary"]
-    out = ROOT / "evals"
-    (out / "results.json").write_text(json.dumps({"summary": summary, "scenarios": dev + hold}, indent=1, ensure_ascii=False))
-    (out / "REPORT.md").write_text(report_md(summary, dev + hold))
-    print(json.dumps(summary, indent=1))
-    fails = [r for r in dev + hold if not r["passed"]]
-    for r in fails:
+    first_v2 = out / "results_v2.first_run.json"
+    if not a.claude:
+        if not first_v2.exists():   # the blind baseline: aggregate only
+            first_v2.write_text(json.dumps({"run_at": summary["run_at"], "engine": engine, "holdout_v2": summary["holdout_v2"],
+                                            "by_category": summary["holdout_v2_by_category"],
+                                            "integrity": summary["holdout_v2_integrity"]}, indent=1))
+        summary["v2_first_run"] = json.loads(first_v2.read_text())["holdout_v2"]
+    # v2 rows are written only for the final report, so day-to-day work can't drift towards them;
+    # safety failures are always shown, because a hidden safety failure is worse than a leaked test
+    shown = dev + hold + (v2 if a.show_v2 else [r for r in v2 if r["category"].startswith("safety")])
+    (out / "results.json").write_text(json.dumps({"summary": summary, "scenarios": shown}, indent=1, ensure_ascii=False))
+    (out / "REPORT.md").write_text(report_md(summary, shown))
+    print(json.dumps({k: v for k, v in summary.items() if k != "by_category"}, indent=1))
+    for r in [r for r in shown if not r["passed"]]:
         print(f"FAIL {r['id']:24} {r['category']:15} {r['failed_checks']} intent={r['intent']} {r['error'] or ''}")
 
 

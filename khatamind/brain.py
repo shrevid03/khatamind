@@ -43,6 +43,10 @@ class Understanding(BaseModel):
     exclude: list[str] = Field(default_factory=list)
     budget: float = 0
     rating: int = 0
+    # change to the bill that is already open: add items, remove items, or set a quantity
+    # ("aur 2 dal bhi" / "bread hata do" / "nahi 3 kar do", "make it 5"); edit_qty is used when no item is named
+    edit: Literal["none", "add", "remove", "set"] = "none"
+    edit_qty: float = 0
     engine: str = "rules"
 
 
@@ -91,21 +95,30 @@ END = r"(?![\w\u0900-\u0DFF])"
 KW = {
     "consent_off": [r"^\s*stop\s*$", r"reminder band", r"no more reminders", r"unsubscribe", r"रिमाइंडर बंद",
                     r"(don'?t|do not|never)\s+(send|message|remind)", r"(messages?|reminders?|msgs?)\s+band",
-                    r"band\s+karo\s+(messages?|reminders?|msgs?)"],
+                    r"band\s+karo\s+(messages?|reminders?|msgs?)",
+                    # "mujhe message mat bhejo" / "मुझे मैसेज मत भेजो" / "stop reminders"
+                    r"(messages?|msgs?|मैसेज|मेसेज|reminders?|रिमाइंडर)\s+(mat|मत|na|ना)\s+(bhej|भेज|kar|कर)",
+                    r"\bstop\b.{0,20}\b(reminders?|messages?|msgs?)\b"],
     "consent_on": [r"remind", r"yaad dila", r"याद दिला", r"start reminders", r"நினைவூட்டு", r"आठवण"],
     "dispute": [r"galat", r"\bwrong\b", r"गलत", r"ग़लत", r"चूक", r"தவறு", r"maine nahi liya", r"dispute",
-                r"not mine", r"zyada likha", r"தப்பு", r"தப்பா"],
+                r"not mine", r"zyada likha", r"தப்பு", r"தப்பா",
+                r"gadbad", r"gadbadi", r"गड़बड़", r"गड़बड़", r"गडबड", r"galti", r"गलती", r"\bmistake\b"],
     "human": [r"owner se baat", r"baat karni", r"baat karao", r"call me", r"talk to (the )?owner", r"दुकानदार से",
               r"\bhuman\b", r"insaan", r"मालिक", r"बात करा"],
     "pay_upi": [r"\bupi\b", r"\bpay\b", r"payment", r"pay karna", r"भुगतान", r"link bhejo", r"gpay", r"phonepe", r"paytm"],
     "statement": [r"khata", r"statement", r"hisaab", r"hisab", r"हिसाब", r"खाता", r"கணக்கு", r"खाते", r"passbook", r"\bentries\b"],
     "balance": [r"balance", r"baaki", r"\bbaki\b", r"kitna dena", r"udhaar kitna", r"बकाया", r"बाकी", r"நிலுவை",
-                r"उधारी", r"\bdue\b", r"\bowe\b", r"கடன்"],
+                r"उधारी", r"\bdue\b", r"\bowe\b", r"கடன்",
+                # a "how much" question about the account, in any order: "mera kitna hua total",
+                # "account mein kitna pending hai", "कितना बाकी है"
+                r"(kitna|kitne|कितना|कितने|how much)\b.{0,30}\b(hua|total|pending|account|bana|due)\b",
+                r"\b(total|pending|account)\b.{0,30}\b(kitna|kitne|how much)\b"],
     "confirm_khata": [r"udhaa?r", r"उधार", r"khate (me|mein)", r"likh (do|lo|dijiye)", r"\bcredit\b", r"கணக்கில்",
                       r"\bkhata\b", r"कणக்கு", r"கணக்கு", r"கடன்", r"on (my )?account", r"put it on"],
     "yes": [r"^\s*(haan|han|ha|yes|ok|okay|theek|thik|हाँ|हां|हा|हो|ஆம்|சரி|ji|confirm|bhej do|send)" + END],
     "no": [r"^\s*(nahi|nahin|no|नहीं|नही|नाही|இல்லை|வேண்டாம்)" + END],
-    "cancel": [r"cancel", r"रद्द", r"mat bhejo", r"ரத்து"],
+    "cancel": [r"cancel", r"रद्द", r"mat bhejo", r"ரத்து", r"rehne do", r"rehne dijiye", r"रहने दो", r"chhod do",
+               r"chhodo", r"छोड़ दो", r"छोड़ो", r"leave it", r"\bforget it\b"],
     "hear_receipt": [r"\bsuno\b", r"\bsunao\b", r"sunaiye", r"सुनाओ", r"सुनाइए", r"सुनो" + END, r"ऐकवा", r"ऐकव",
                      r"கேள்", r"\bhear (it|this|the receipt)\b", r"voice (note|receipt)", r"read (it )?(out|aloud)"],
     "greeting": [r"^\s*(hi|hello|namaste|नमस्ते|வணக்கம்|नमस्कार|hey)\s*!*\s*$"],
@@ -167,14 +180,82 @@ def parse_items(text: str, products: list[dict]) -> list[OrderItem]:
     return [OrderItem(sku=s, qty=q) for s, q in found.items()]
 
 
+# Words the intent rules and the catalogue know. A customer's typo of one of these ("balnce", "bred") is
+# corrected before matching. Deliberately conservative: latin script only, the typo must be at least 4
+# letters, the known word at least 5, one edit apart (insert, delete, substitute or swap), same first
+# letter, and the match must be unique. Common Hinglish words are never "corrected".
+INTENT_WORDS = {"balance", "statement", "hisaab", "payment", "udhaar", "cancel", "remind", "reminder", "reminders",
+                "message", "messages", "wrong", "galat", "owner", "repeat", "dispute", "account", "pending",
+                "confirm", "credit", "total"}
+NEVER_FIX = {"bhai", "bhaiya", "kitna", "kitne", "mera", "meri", "mere", "bhejo", "bhej", "karo", "kardo", "dena",
+             "chahiye", "chahie", "wala", "wali", "aur", "abhi", "kal", "aaj", "sale", "send", "please", "thanks",
+             "dedo", "lena", "liya", "diya", "nahi", "haan", "mujhe", "hamko", "humko", "sabhi", "sab", "ek", "do",
+             "teen", "char", "paanch", "packet", "pack", "kilo", "litre", "liter", "bottle", "dozen", "piece"}
+
+
+def _one_edit(a: str, b: str) -> bool:
+    if a == b or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        diff = [i for i in range(len(a)) if a[i] != b[i]]
+        return len(diff) == 1 or (len(diff) == 2 and diff[1] == diff[0] + 1 and a[diff[0]] == b[diff[1]]
+                                  and a[diff[1]] == b[diff[0]])
+    short, long_ = (a, b) if len(a) < len(b) else (b, a)
+    return any(long_[:i] + long_[i + 1:] == short for i in range(len(long_)))
+
+
+def fix_spelling(text: str, products: list[dict]) -> str:
+    vocab = {w for w in INTENT_WORDS}
+    for p in products:
+        for a in p["aliases"]:
+            if re.fullmatch(r"[a-z]+", a.lower()):
+                vocab.add(a.lower())
+
+    def fix(m: re.Match) -> str:
+        w = m.group(0)
+        low = w.lower()
+        if len(low) < 4 or low in vocab or low in NEVER_FIX:
+            return w
+        cands = {v for v in vocab if len(v) >= 5 and v[0] == low[0] and _one_edit(low, v)}
+        return cands.pop() if len(cands) == 1 else w
+    return re.sub(r"[A-Za-z]+", fix, text)
+
+
+EDIT_SET = r"(?:make it|change (?:it )?to|kar ?do|karo|kar dijiye|कर दो|करो|कर दीजिए|ஆக்கு)"
+EDIT_REMOVE = r"(?:hata\w*|remove|nikal\w*|nikaal\w*|हटा\w*|निकाल\w*|minus|without|mat (?:bhejo|dena|do)|मत (?:भेजो|देना)|nahi chahiye|नहीं चाहिए|வேண்டாம்|नको|cancel|रद्द)"
+EDIT_ADD = r"(?:\baur\b|\bbhi\b|also|\btoo\b|\badd\b|\bmore\b|\bplus\b|और|भी|மேலும்|पण)"
+
+
+def _cart_edit(text: str, products: list[dict]) -> tuple[str, list[OrderItem], float] | None:
+    """A message that changes the open bill instead of starting a new one. None if it isn't an edit."""
+    low = text.lower().translate(DEVANAGARI_DIGITS)
+    found = parse_items(text, products)
+    if found and re.search(EDIT_REMOVE, low):
+        return "remove", found, 0
+    if _match("pay_upi", text) or re.search(r"paid|pay kiya|bhej diya|de diya|दे दिया|भेज दिया|जमा", low):
+        return None     # "500 kar diya" is a payment claim, never a quantity change
+    num = re.search(QTY, low)
+    if num and re.search(EDIT_SET, low) and 0 < float(num.group(1)) <= 50:
+        return "set", found, float(num.group(1))
+    if found and re.search(EDIT_ADD, low):
+        return "add", found, 0
+    return None
+
+
 def understand_rules(text: str, products: list[dict], ctx: dict) -> Understanding:
     lang = detect_language(text, ctx.get("language", "hinglish"))
+    text = fix_spelling(text, products)
     u = Understanding(language=lang)
     pending = ctx.get("pending_order")
     m = re.match(r"^\s*([1-5])\s*(?:/\s*5)?\s*(?:⭐|stars?)?\s*(.*)$", text.translate(DEVANAGARI_DIGITS), re.I | re.S)
     if ctx.get("feedback_pending") and m:
         u.intent, u.rating, u.dispute_reason = "rating", int(m.group(1)), m.group(2)[:200]
         return u
+    if pending and not _match("consent_off", text) and not _match("dispute", text):
+        edit = _cart_edit(text, products)
+        if edit:
+            u.intent, u.edit, u.items, u.edit_qty = "order", edit[0], edit[1], edit[2]
+            return u
     if _match("consent_off", text):
         u.intent = "consent_off"
     elif _match("dispute", text):

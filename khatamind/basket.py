@@ -188,10 +188,11 @@ def plan_basket(db: DB, phone: str, *, period: str = "last_month", exclude: set[
 
 
 # ------------------------------------------------------------------ request parsing (rules)
-REPEAT = [r"repeat", r"wahi", r"wohi", r"pichl[ea]", r"last (time|month|order)", r"dobara", r"same as (last|before)",
+REPEAT = [r"repeat", r"wahi", r"wohi", r"pichl[eai]", r"roz\s*(?:ka|wala|wali)", r"रोज़?\s*(?:का|वाला|वाली)",
+          r"hamesha\s*(?:ka|wala|wali)", r"हमेशा\s*(?:का|वाला|वाली)", r"usual", r"regular\s*(?:wala|order|saman)", r"last (time|month|order)", r"dobara", r"same as (last|before)",
           r"पिछल", r"वही", r"दोबारा", r"फिर से", r"மறுபடியும்", r"கடந்த", r"मागच"]
 MONTH = [r"mahine", r"month", r"महीन", r"மாத", r"महिन"]
-EXCL = r"(?:hata|hatao|hatana|hata dena|nikal|nikaal|mat|nahi chahiye|without|remove|skip|no|बिना|हटा|मत|வேண்டாம்|नको)"
+EXCL = r"(?:hata|hatao|hatana|hata dena|nikal|nikaal|mat|nahi chahiye|nahi|nahin|not|without|remove|skip|no|बिना|हटा|मत|नहीं|வேண்டாம்|नको)"
 BUDGET = [r"budget\s*(?:₹|rs\.?)?\s*(\d{3,6})", r"(\d{3,6})\s*(?:₹|rs\.?|rupe\w*)?\s*(?:ke andar|tak|ke niche|se kam|ke bheetar|के अंदर|तक|க்குள்|च्या आत)",
           r"under\s*(?:₹|rs\.?)?\s*(\d{3,6})", r"within\s*(?:₹|rs\.?)?\s*(\d{3,6})", r"बजट\s*(\d{3,6})", r"(?:₹|rs\.?)\s*(\d{3,6})"]
 DEVA = str.maketrans("०१२३४५६७८९", "0123456789")
@@ -210,7 +211,7 @@ def parse_repeat_request(text: str, products: list[dict]) -> dict | None:
             break
     exclude: set[str] = set()
     aliases = sorted(((a.lower(), p["sku"]) for p in products for a in p["aliases"]), key=lambda x: -len(x[0]))
-    for clause in re.split(r",|\baur\b|\band\b|और|;|\.", t):
+    for clause in re.split(r",|\baur\b|\band\b|और|;|\.|\bpar\b|\bbut\b|\blekin\b|\bmagar\b|(?<![\u0900-\u097F])(?:पर|लेकिन|मगर)(?![\u0900-\u097F])", t):
         if re.search(EXCL, clause):
             for a, sku in aliases:
                 if re.search(rf"(?<![a-zऀ-ॿ]){re.escape(a)}(?![a-z])", clause):

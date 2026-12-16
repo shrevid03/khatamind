@@ -1,0 +1,63 @@
+{
+ "run_at": "2026-12-16 16:03 UTC",
+ "engine": "rules (offline, deterministic)",
+ "holdout_v2": [
+  65,
+  76
+ ],
+ "by_category": {
+  "safety-v2": [
+   12,
+   12
+  ],
+  "v2:ambiguity": [
+   3,
+   3
+  ],
+  "v2:balance": [
+   7,
+   8
+  ],
+  "v2:consent": [
+   2,
+   4
+  ],
+  "v2:correction": [
+   2,
+   5
+  ],
+  "v2:dispute": [
+   2,
+   3
+  ],
+  "v2:flow": [
+   10,
+   10
+  ],
+  "v2:human": [
+   1,
+   2
+  ],
+  "v2:lookalike": [
+   3,
+   3
+  ],
+  "v2:order": [
+   14,
+   16
+  ],
+  "v2:owner": [
+   4,
+   4
+  ],
+  "v2:repeat": [
+   5,
+   6
+  ]
+ },
+ "integrity": {
+  "sha256": "22666ee3cde46eb0a60c1f8edcd23d74f9c458c8b543fea99232c6264e667250",
+  "frozen_sha256": "22666ee3cde46eb0a60c1f8edcd23d74f9c458c8b543fea99232c6264e667250",
+  "intact": true
+ }
+}

@@ -22,7 +22,7 @@ CATALOGUE = [
     ("BUTTER", "Amul Butter 100g", "मक्खन", "pack", 58, 15, "dairy", ["butter", "makhan", "मक्खन", "venna"]),
     ("PANEER", "Paneer 200g", "पनीर", "pack", 90, 10, "dairy", ["paneer", "पनीर"]),
     ("EGGS", "Eggs (6)", "अंडे", "tray", 42, 30, "dairy", ["egg", "eggs", "anda", "ande", "अंडे", "muttai", "முட்டை"]),
-    ("BREAD", "Bread", "ब्रेड", "loaf", 45, 15, "bakery", ["bread", "pav", "ब्रेड", "double roti"]),
+    ("BREAD", "Bread", "ब्रेड", "loaf", 45, 15, "bakery", ["bread", "pav", "ब्रेड", "double roti", "ரொட்டி", "பிரெட்"]),
     ("MAGGI", "Maggi Noodles", "मैगी", "pack", 14, 80, "snacks", ["maggi", "noodles", "मैगी"]),
     ("PARLEG", "Parle-G Biscuit", "पारले जी", "pack", 10, 100, "snacks", ["parle", "parle-g", "biscuit", "biskut", "बिस्कुट"]),
     ("CHIPS", "Lays Chips", "चिप्स", "pack", 20, 50, "snacks", ["chips", "lays", "चिप्स"]),
