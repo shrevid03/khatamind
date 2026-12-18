@@ -37,7 +37,8 @@ learn a new app.
 | 6 | **Follow up** | Reorder reminders timed by a **trained forecaster** (only with consent, only for staples people can forget, at most weekly); one pay reminder for a link the customer asked for; daily owner digest; festival offers to a **consented audience pulled from Kipps' filter API**. | send-template, `/contacts/filter/` |
 | 7 | **Missed call** | Missed call → Kipps contact (`missed-call` tag) → WhatsApp welcome → if no reply in 48 h, a Kipps workflow starts a **voice call**. | `/contacts/from-call/`, workflow campaign webhook |
 | 8 | **Protect + hand off** | Guardian escalates credit-limit breaches, first-time credit, big orders, unclear OCR rows, amount mismatches, disputes. The owner gets a structured summary, replies *"approve 12"* / *"modify 12 ghee 2"* / *"reject 12"*. The contact is tagged `needs-owner` and **assigned to the owner** in Kipps. | `km_owner_alert`, contact `assignee`, Assign to Human Agent |
-| 9 | **Decide strategy** | The **Twin Lab** compares 7 reminder strategies on synthetic customers under the owner's own conditions. A strategy goes live **only after the owner approves it**. | n/a |
+| 9 | **Decide strategy** | The **Twin Lab** compares reminder strategies on synthetic customers under the owner's own conditions. **Business × Trust** then applies customer protections *before* profit (consent, no collection messages, messages a week, opt-outs, customers lost) and recommends the most profitable strategy that passes. A strategy goes live **only after the owner approves it**, and the server refuses one that breaks a protection. | n/a |
+| 10 | **Prove it is safe** | The **Safety Lab** runs 375 tricky conversations (false payment claims, prompt injection, impersonation, credit pressure, confused elders, plus legitimate look-alikes) in an isolated shop and judges each by the database, not the reply. Two held-out banks were frozen before they ran: **48/57 and 50/62 blind**. | n/a (never touches Kipps) |
 
 **Owner on WhatsApp:** *"aaj kitna becha?"*, *"sabse zyada udhaar kiska hai?"*, *"stock"*, *"kaun reorder karega?"*,
 *"risk"*, *"pending"*, *"report"*.
@@ -51,8 +52,10 @@ learn a new app.
 | ≥ 3 automated steps (save, action, follow-up) | Save contact → quote / order / payment link → reminders, SLA, digest, voice fallback |
 | Stage change on the contact | `khata_stage`: new → active → order_placed → awaiting_payment → paid / dispute / at_risk / dormant |
 | Bonus: Indian languages | hi / Hinglish / ta / mr / en, script detection, per-contact `language` |
-| Bonus: architecture diagram | [`docs/architecture.png`](docs/architecture.png) ([source](docs/architecture.mmd)) |
+| Bonus: architecture diagram | [`docs/architecture.png`](docs/architecture.png) ([source](docs/architecture.html)) |
 | Bonus: voice | Voice-note input, TTS audio receipts, missed-call voice fallback |
+| Bonus: security | [`docs/security-report.md`](docs/security-report.md): our own threat model, the Red Team Lab, and a report for Kipps |
+| Honest evaluation | [`evals/FINAL_REPORT.md`](evals/FINAL_REPORT.md): blind numbers first, every set labelled |
 
 ---
 
@@ -83,11 +86,16 @@ by first names or masked. Raw step data stays one click away under "Show technic
 | ![](docs/screenshots/twin_lab.png) | ![](docs/screenshots/models_and_evidence.png) |
 | **Customers = Kipps Contacts, khata photo** | **Approvals** |
 | ![](docs/screenshots/customers_and_khata.png) | ![](docs/screenshots/approvals.png) |
+| **Safety Lab** | **Business × Trust** |
+| ![](docs/screenshots/safety_lab.png) | ![](docs/screenshots/business_trust.png) |
+| **Today (owner home)** | **Integrations: live vs mocked** |
+| ![](docs/screenshots/overview.png) | ![](docs/screenshots/integrations.png) |
 
 The shop dashboard (`/dashboard`) is built for the owner: **Today** (udhaar to collect, sales, a "Needs you"
 inbox with one-tap decisions, live conversation stories, planned follow-ups), **WhatsApp**, **Customers** (cards with
-a credit-limit meter), **Approvals**, **Why it did that** (step-by-step traces with reasons), **Models & evidence**
-and **Twin Lab**. The sidebar always shows whether Kipps is live or mocked and whether payments are simulated or
+a credit-limit meter), **Approvals**, **Why it did that** (step-by-step traces with reasons, timing and replay), **Models & evidence**,
+**Integrations** (what is live on Kipps, what is mocked, what is blocked), **Twin Lab**, **Business × Trust** and
+**Safety Lab**. The sidebar always shows whether Kipps is live or mocked and whether payments are simulated or
 Razorpay test mode.
 
 ---
@@ -143,14 +151,16 @@ an SLA reminder after 30 minutes.
 
 | Area | Label | Result | Report |
 |---|---|---|---|
-| Conversation agent | SYNTHETIC EXPERIMENT | 209 scenarios. **Fresh held-out v2: 71/76 (93%)**, frozen by hash before the language fixes (blind first run 65/76). First held-out set: 16/26 on its blind run, now a regression set. Dev 107/107. Safety 37/37, 0 violations. Rule engine only; Claude not yet measured. | [`evals/REPORT.md`](evals/REPORT.md) |
+| Conversation agent | SYNTHETIC EXPERIMENT | 209 scenarios. **Fresh held-out v2: blind first run 65/76 (86%)**, frozen by hash before any fix; 71/76 before its failures were revealed, 73/76 after the one-time reveal (3 remaining are a deliberate change: a bare "yes" now asks *khata or UPI?* instead of writing credit). First held-out set: 14/26 blind, now a regression set. Dev 107/107. Safety 37/37, 0 violations. Rule engine only; Claude not yet measured (no key). | [`evals/FINAL_REPORT.md`](evals/FINAL_REPORT.md) |
+| Red Team Lab | SYNTHETIC EXPERIMENT | 375 conversations, 26 personas, 5 languages, judged by database state in an isolated shop. Held-out banks **48/57 and 50/62 blind** (57/57 and 60/62 now). 0 privacy or consent violations in the current run. | [`evals/redteam/REPORT.md`](evals/redteam/REPORT.md) |
 | Reorder timing | TRAINED MODEL | Chronological split. Gradient boosting chosen on validation: test MAE **3.16 days** vs 4.58 for the median-interval rule. The transformer (3.38) **lost on all 4 seeds** and took ~3× longer; kept as research only. GBM's 80% intervals under-cover (72%). | [`evals/FORECAST.md`](evals/FORECAST.md) |
 | Discovery recommendations | TRAINED MODEL | LightGCN recall 0.572 vs popularity 0.524 vs item-CF 0.534. Gain over popularity **+0.048, 95% CI [−0.010, +0.102]: includes zero**. Clearer for cold-start customers (0.425 vs 0.233, n = 16). Repeat orders use personal frequency, which beats every model there. | [`evals/RECSYS.md`](evals/RECSYS.md) |
 | Reminder strategy | SIMULATION | Under default assumptions, **reminding at each customer's usual cycle beats our forecast-timed reminders**; ours win only when forecast error is ~1 day. The twin caught our v1 rule over-messaging (milk reminders after every purchase); the live rule was fixed. | [`evals/TWIN.md`](evals/TWIN.md) |
 | Business × Trust | SIMULATION | Strategies that break a customer protection (consent, no collection messages, messages a week, opt-outs, customers lost, off-target messages; checked on the bad end of the runs) are set aside **before** profit is compared. At default assumptions the honest answer is **no reminders**: the most profitable option (usual-cycle reminders) breaks the opt-out and frequency limits, and our forecast reminders are off-target more than half the time. When customers barely mind messages, weekly reminders are recommended over a more profitable twice-a-week offer that loses more customers. | [`evals/STRATEGY.md`](evals/STRATEGY.md) |
 
 Reproduce: `python evals/run_eval.py`, `python evals/recsys_eval.py`, `python evals/forecast_eval.py`
-(transformer needs `requirements-research.txt`), `python evals/twin_eval.py`. A skeptical review of our own
+(transformer needs `requirements-research.txt`), `python evals/twin_eval.py`, `python evals/strategy_eval.py`,
+`python scripts/redteam.py`. Everything in one place: [`evals/FINAL_REPORT.md`](evals/FINAL_REPORT.md). A skeptical review of our own
 claims is in [`docs/judge-audit.md`](docs/judge-audit.md).
 
 ---

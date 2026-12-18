@@ -1,0 +1,69 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#f4ecda;font:15px/1.35 Inter,Arial,sans-serif;color:#1e2a4f}
+#wrap{position:relative;width:1600px;padding:34px 40px 30px;box-sizing:border-box}
+h1{font:800 30px Georgia,serif;margin:0 0 2px} .sub{color:#4a5378;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:200px 250px 410px 330px;gap:0 100px;align-items:start}
+.col h2{font:700 12px Inter,Arial;letter-spacing:.08em;text-transform:uppercase;color:#7c7f93;margin:0 0 10px}
+.box{background:#fffdf8;border:1.5px solid #e6dcc5;border-radius:14px;padding:11px 14px;margin:0 0 16px;box-shadow:0 10px 24px -18px #1e2a4f66;position:relative}
+.box b{display:block;font-size:15px} .box span{font-size:12.5px;color:#4a5378}
+.people .box{border-color:#b8322a55;background:#fdf3f1} .kipps .box{border-color:#2d7a4b66;background:#eef7f0}
+.core .box{border-color:#1e2a4f} .core .step{display:flex;gap:10px} .core .n{flex:none;width:26px;height:26px;border-radius:50%;background:#1e2a4f;color:#fff8e8;display:grid;place-items:center;font-weight:700;font-size:13px}
+.models{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px} .models .box{background:#eef4ff;border-color:#2a6fdb55;padding:9px 10px;margin:0}
+.trust .box{background:#fff6e0;border-color:#e9a41788}
+.tag{display:inline-block;font:700 10.5px Inter,Arial;letter-spacing:.05em;padding:1px 7px;border-radius:99px;background:#1e2a4f12;color:#4a5378;margin-top:5px}
+.tag.live{background:#2d7a4b22;color:#2d7a4b} .tag.sim{background:#e9a41733;color:#7a4b00}
+svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.lbl{font:600 11.5px Inter,Arial;fill:#4a5378;paint-order:stroke;stroke:#f4ecda;stroke-width:5px}
+.legend{display:flex;gap:18px;margin-top:6px;font-size:12.5px;color:#4a5378}
+</style></head><body><div id="wrap">
+<h1>KhataMind architecture</h1><p class="sub">A kirana's udhaar khata as a voice-first WhatsApp agent on Kipps.AI. Every consequential step passes the Guardian; credit decisions stay with the owner.</p>
+<div class="grid">
+ <div class="col people"><h2>People</h2>
+  <div class="box" id="cust"><b>👤 Customer</b><span>text · voice note · missed call<br>Hindi · Hinglish · Tamil · Marathi · English</span></div>
+  <div class="box" id="own" style="margin-top:150px"><b>🏪 Shop owner</b><span>khata photo · approvals · “aaj kitna becha?”</span></div>
+ </div>
+ <div class="col kipps"><h2>Kipps.AI</h2>
+  <div class="box" id="wa"><b>WhatsApp AI agent</b><span>voice-note transcription · voice replies · calls our API Function each turn</span></div>
+  <div class="box" id="tpl"><b>send-template API</b><span>6 km_* templates (bills, receipts, reminders, owner alerts)</span></div>
+  <div class="box" id="crm"><b>Contacts CRM</b><span>11 custom fields · 13 tags · consent audience filter</span></div>
+  <div class="box" id="wf"><b>Workflow campaign</b><span>missed call → voice call back</span></div>
+ </div>
+ <div class="col core"><h2>KhataMind agent (FastAPI)</h2>
+  <div class="box step" id="s1"><div class="n">1</div><div><b>Understand</b><span>language, intent, items, edits · Claude with a 4 s timeout, rule engine as fallback</span></div></div>
+  <div class="box step" id="s2"><div class="n">2</div><div><b>Guardian</b><span>credit limits · duplicates · consent · quiet hours · amounts · a screenshot never counts as payment</span></div></div>
+  <div class="box step" id="s3"><div class="n">3</div><div><b>Digital khata</b><span>ledger · orders · stock, committed atomically (all or nothing)</span></div></div>
+  <div class="box step" id="s4"><div class="n">4</div><div><b>Follow-ups</b><span>outbox with retries · reorder · payment · restock · daily digest · never says “delivered”</span></div></div>
+  <div class="models" id="models"><div class="box"><b>Reorder timing</b><span>GBM</span></div><div class="box"><b>Discovery</b><span>LightGCN</span></div><div class="box"><b>Basket planner</b><span>repeat · budget</span></div></div>
+  <div style="font-size:11.5px;color:#7c7f93;margin-top:6px">↑ these tell Follow-ups when and what to suggest. Trained and evaluated on synthetic data.</div>
+  <div class="box" id="pay" style="margin-top:16px;background:#fdf3f1;border-color:#b8322a55"><b>UPI payments</b><span>payment link · signed webhook, deduplicated · simulated in the demo</span></div>
+ </div>
+ <div class="col trust"><h2>Trust layer · owner dashboard</h2>
+  <div class="box" id="ap"><b>Approvals</b><span>nothing on credit happens without the owner</span></div>
+  <div class="box" id="tr"><b>Why it did that</b><span>every step in plain words, with timing and replay</span></div>
+  <div class="box" id="rt"><b>Safety Lab</b><span>375 tricky conversations in an isolated shop, judged by database state</span><div class="tag sim">SYNTHETIC</div></div>
+  <div class="box" id="bt"><b>Business × Trust + Twin Lab</b><span>customer protections first, then profit; owner approves the strategy</span><div class="tag sim">SIMULATION</div></div>
+  <div class="box" id="ih"><b>Integrations</b><span>what is live on Kipps, what is mocked, what is blocked</span></div>
+ </div>
+</div>
+<div class="legend"><span>━ runtime flow</span><span>┅ checks and evidence</span></div>
+<svg id="svg"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5378"/></marker></defs></svg>
+</div><script>
+const W = document.getElementById("wrap").getBoundingClientRect(), svg = document.getElementById("svg");
+const R = id => { const r = document.getElementById(id).getBoundingClientRect(); return {l:r.left-W.left, r:r.right-W.left, t:r.top-W.top, b:r.bottom-W.top, cx:(r.left+r.right)/2-W.left, cy:(r.top+r.bottom)/2-W.top} };
+function edge(a, b, label, o) { o = o||{}; const A = R(a), B = R(b); let d, lx, ly;
+  const y1 = o.y1 != null ? A.t + o.y1 : A.cy, y2 = o.y2 != null ? B.t + o.y2 : B.cy;
+  if (o.v) { d = `M${A.cx + (o.dx||0)},${A.b} L${B.cx + (o.dx||0)},${B.t}`; lx = A.cx + 8 + (o.dx||0); ly = (A.b+B.t)/2 + 4 }
+  else if (A.r < B.l) { const mx = (A.r + B.l)/2 + (o.mx||0); d = `M${A.r},${y1} C${mx},${y1} ${mx},${y2} ${B.l},${y2}`; lx = mx; ly = (y1+y2)/2 - 6 }
+  else { const mx = (B.r + A.l)/2 + (o.mx||0); d = `M${A.l},${y1} C${mx},${y1} ${mx},${y2} ${B.r},${y2}`; lx = mx; ly = (y1+y2)/2 - 6 }
+  lx += o.ldx||0; ly += o.ldy||0;
+  svg.insertAdjacentHTML("beforeend", `<path d="${d}" fill="none" stroke="#4a5378" stroke-width="1.6" ${o.dash?'stroke-dasharray="5 5"':""} marker-end="url(#a)" ${o.both?'marker-start="url(#a)"':""}/>` +
+    (label ? `<text class="lbl" x="${lx}" y="${ly}" text-anchor="${o.v?"start":"middle"}">${label}</text>` : "")) }
+edge("cust","wa","",{both:1}); edge("own","wa","",{both:1, y2:60});
+edge("wa","s1","each turn"); edge("s1","s2","",{v:1}); edge("s2","s3","allowed",{v:1}); edge("s3","s4","",{v:1});
+edge("s2","ap","needs a decision"); edge("s4","tpl","consented only",{y1:30, y2:50, mx:-10, ldy:-75, ldx:8});
+edge("s3","crm","khata · stage · tags",{y1:55, mx:10, ldy:28}); edge("crm","s4","audience",{y1:75, y2:58, mx:0});
+edge("s4","wf","no reply → call",{y1:70});
+edge("s3","tr","logged steps",{dash:1, ldy:58, ldx:10}); edge("rt","s2","tests every rule",{dash:1});
+edge("bt","s4","approved strategy",{y2:20});
+
+</script></body></html>
