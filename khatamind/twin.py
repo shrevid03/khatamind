@@ -79,8 +79,11 @@ def _next_nudge(pred: np.ndarray, t: int, eligible: np.ndarray, last_msg: np.nda
     return np.maximum(np.maximum(first - 0.5, t + 1), last_msg + gap)
 
 
-def _run_once(strategy: str, c: Conditions, seed: int) -> dict:
+def _run_once(strategy: str, c: Conditions, seed: int, record: bool = False) -> dict:
+    """One simulated run. record=True also returns a day-by-day log for the animated replay (it draws no extra
+    random numbers, so the totals are identical to record=False)."""
     rng = np.random.default_rng(seed)
+    log = {"cum_net": [], "msgs": [], "buys": [], "opted": [], "churned": [], "sent_to": [], "bought": [], "opt_new": [], "churn_new": []}
     N, P = c.customers, 4
     sku_idx = np.array([rng.choice(len(STAPLES), P, replace=False) for _ in range(N)])
     price = np.array([[PRICE[STAPLES[j]] for j in row] for row in sku_idx], float)
@@ -119,6 +122,9 @@ def _run_once(strategy: str, c: Conditions, seed: int) -> dict:
     max_week_msgs = 0
     disc = c.discount if strategy == "discount" else 0.0
     for t in range(c.days):
+        day_buy = np.zeros(N, bool)
+        churn_before = churned.copy()
+        opt_before = opted.copy()
         if t % 7 == 0:
             used[:] = 0
             week_msgs[:] = 0
@@ -185,6 +191,7 @@ def _run_once(strategy: str, c: Conditions, seed: int) -> dict:
                 profit += float((amt - price[nn[ok], kk[ok]] * (1 - c.margin)).sum())
                 stockouts += int((~ok).sum())
                 buy_here[nn[~ok], kk[~ok]] = False
+            day_buy = buy_here.any(1)
             elsewhere = is_due & ~buy_here & (U[t, 2] < 0.5)
             lost += float((price * elsewhere).sum())
             resolved = buy_here | elsewhere
@@ -196,12 +203,25 @@ def _run_once(strategy: str, c: Conditions, seed: int) -> dict:
                 nudge_at = np.where(bought, _next_nudge(due + noise, t, eligible, last_msg, gap), nudge_at)
         fatigue *= 0.95
         churned |= U[t, 4, :, 0] < (0.0004 + 0.004 * fatigue)
+        if record:
+            sent_today = send if send is not None else np.zeros(N, bool)
+            log["cum_net"].append(round(profit - msgs * c.msg_cost, 1))
+            log["msgs"].append(int(msgs)); log["opted"].append(int(opted.sum())); log["churned"].append(int(churned.sum()))
+            log["buys"].append(int(day_buy.sum()))
+            log["sent_to"].append(np.flatnonzero(sent_today).tolist())
+            log["bought"].append(np.flatnonzero(day_buy).tolist())
+            log["opt_new"].append(np.flatnonzero(opted & ~opt_before).tolist())
+            log["churn_new"].append(np.flatnonzero(churned & ~churn_before).tolist())
     cost = msgs * c.msg_cost
-    return {"revenue": revenue, "gross_profit": profit, "message_cost": cost, "net_profit": profit - cost,
+    out = {"revenue": revenue, "gross_profit": profit, "message_cost": cost, "net_profit": profit - cost,
             "messages": msgs, "opt_outs": optouts_from_msgs, "churned": int(churned.sum()),
             "stockouts": stockouts, "sales_lost_to_other_shops": lost,
             "reachable": int(consent.sum()), "irrelevant_messages": irrelevant, "max_messages_one_week": max_week_msgs,
             "messages_to_non_consenting": to_non_consenting}
+    if record:
+        out["log"] = log
+        out["consent"] = np.flatnonzero(consent).tolist()
+    return out
 
 
 def run_lab(c: Conditions | None = None, strategies: list[str] | None = None) -> dict:
@@ -224,6 +244,37 @@ def run_lab(c: Conditions | None = None, strategies: list[str] | None = None) ->
     best = max(rows, key=lambda r: r["net_profit"]["mean"])
     return {"conditions": asdict(c), "strategies": rows, "best_by_net_profit": best["strategy"],
             "label": "SIMULATION: synthetic customers; results depend on the assumptions shown."}
+
+
+def replay(c: Conditions | None = None, strategies: list[str] | None = None) -> dict:
+    """Day-by-day view for the animated Twin Lab on the website (SIMULATION).
+
+    * `floor`: the event log of the FIRST paired run per strategy (who got a message, who bought, who opted out
+      or left), used to animate individual synthetic customers. One run is an illustration.
+    * `race`: profit vs sending nothing, day by day, as the mean and 90% interval over ALL `reps` paired runs.
+      Its last day equals run_lab's net_profit_vs_none, so the animation and the evidence table agree."""
+    c = (c or Conditions()).clamp()
+    c.customers = min(c.customers, 600)
+    strategies = [s for s in (strategies or STRATEGIES) if s in STRATEGIES]
+    if "none" not in strategies:
+        strategies = ["none"] + strategies
+    runs = {s: [_run_once(s, c, c.seed * 1000 + r, record=True) for r in range(c.reps)] for s in strategies}
+    base = np.array([r["log"]["cum_net"] for r in runs["none"]])
+    out = {}
+    for s, rs in runs.items():
+        d = np.array([r["log"]["cum_net"] for r in rs]) - base                     # paired, per day
+        first = rs[0]["log"]
+        out[s] = {"race": {"mean": np.round(d.mean(0), 1).tolist(), "p5": np.round(np.percentile(d, 5, 0), 1).tolist(),
+                           "p95": np.round(np.percentile(d, 95, 0), 1).tolist()},
+                  "floor": {k: first[k] for k in ("sent_to", "bought", "opt_new", "churn_new", "msgs", "opted", "churned", "buys")},
+                  "final": {"vs_none": round(float(d[:, -1].mean()), 1), "messages": round(float(np.mean([r["messages"] for r in rs])), 1),
+                            "opt_outs": round(float(np.mean([r["opt_outs"] for r in rs])), 1),
+                            "churned": round(float(np.mean([r["churned"] for r in rs])), 1)},
+                  "applicable": s in APPLICABLE}
+    return {"conditions": asdict(c), "customers": c.customers, "days": c.days, "reps": c.reps,
+            "consent": runs["none"][0]["consent"], "strategies": out,
+            "label": "SIMULATION on synthetic customers. Dots show one run; the race shows the mean and 90% interval "
+                     "over all paired runs."}
 
 
 def compare(n: int = 200, days: int = 90, seed: int = 42) -> list[dict]:

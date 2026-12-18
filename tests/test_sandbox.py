@@ -34,7 +34,7 @@ def test_try_api_full_loop_and_live_db_untouched():
         assert c.get("/api/try/khata?who=ramesh").json()["balance"] == ok["balance"]
         assert c.post("/api/try", json={"who": "hacker", "text": "x"}).status_code == 400
         assert main.db.one("SELECT COUNT(*) n FROM timeline")["n"] == before
-        assert "Try it live" in c.get("/").text and "Twin Lab" in c.get("/dashboard").text
+        assert "Try it · live sandbox" in c.get("/").text and "Twin Lab" in c.get("/dashboard").text
         rows = c.get("/api/twin/scoreboard").json()["rows"]
         assert rows and all(r["best"] for r in rows)
 

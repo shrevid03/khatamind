@@ -74,11 +74,22 @@ decisions belong to the owner"). Each conversation gets a one-line story. This i
 action log (`khatamind/narrate.py`): no model chain-of-thought is stored or shown, and phone numbers are replaced
 by first names or masked. Raw step data stays one click away under "Show technical details".
 
+## The website (`/`)
+
+One scrolling page, each lab an interactive section. Every chart reads real application data or a labelled
+simulation; nothing is a placeholder.
+
 ![KhataMind website](docs/screenshots/website_home.png)
 
-![Try it: live sandbox with agent trace and owner approval](docs/screenshots/website_try.png)
+| **Try it**: the ₹ coin follows the real execution trace of each message | **Safety Lab**: persona cards, heatmap, chat replay, Guardian stamps, database before/after |
+|---|---|
+| ![](docs/screenshots/website_try.png) | ![](docs/screenshots/website_safety.png) |
+| **Twin Lab**: day-by-day shop floor, strategy race with 90% bands, verdict | **Business × Trust**: protections first, live limit sliders, Pareto frontier |
+| ![](docs/screenshots/website_twin.png) | ![](docs/screenshots/website_trust.png) |
+| **Customers**: LightGCN product map, discovery pick and its reason, reorder windows | |
+| ![](docs/screenshots/website_customers.png) | |
 
-## Screenshots
+## Owner app screenshots (`/dashboard`)
 
 | WhatsApp simulator (customer + owner) | Live agent trace |
 |---|---|
@@ -92,11 +103,12 @@ by first names or masked. Raw step data stays one click away under "Show technic
 | **Today (owner home)** | **Integrations: live vs mocked** |
 | ![](docs/screenshots/overview.png) | ![](docs/screenshots/integrations.png) |
 
-The shop dashboard (`/dashboard`) is built for the owner: **Today** (udhaar to collect, sales, a "Needs you"
-inbox with one-tap decisions, live conversation stories, planned follow-ups), **WhatsApp**, **Customers** (cards with
-a credit-limit meter), **Approvals**, **Why it did that** (step-by-step traces with reasons, timing and replay), **Models & evidence**,
-**Integrations** (what is live on Kipps, what is mocked, what is blocked), **Twin Lab**, **Business × Trust** and
-**Safety Lab**. The sidebar always shows whether Kipps is live or mocked and whether payments are simulated or
+The shop dashboard (`/dashboard`) is built for the owner. **Your shop**: **Today** (sales in the last 24 h,
+decisions waiting, stock running low, udhaar outstanding, a "Do these today" list worked out from approvals, stock
+and khata, customer requests, planned follow-ups), **WhatsApp**, **Customers** (cards with a credit-limit meter) and
+**Approvals**. The technical tools are grouped as the **Intelligence Lab**: **Why it did that** (step-by-step
+traces with reasons, timing and replay), **Models & evidence**, **Integrations** (what is live on Kipps, what is
+mocked, what is blocked), **Twin Lab**, **Business × Trust** and **Safety Lab**. The sidebar always shows whether Kipps is live or mocked and whether payments are simulated or
 Razorpay test mode.
 
 ---

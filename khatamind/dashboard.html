@@ -4,30 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KhataMind · Shop dashboard</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23b8322a%22/%3E%3Ctext x=%2232%22 y=%2246%22 font-size=%2238%22 text-anchor=%22middle%22 fill=%22%23fff6e0%22%3E%E0%A4%96%3C/text%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&family=Caveat:wght@600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2230%22 fill=%22%23141c36%22 stroke=%22%23e9b949%22 stroke-width=%223%22/%3E%3Ctext x=%2232%22 y=%2243%22 font-size=%2230%22 text-anchor=%22middle%22 fill=%22%23e9b949%22 font-family=%22serif%22%3E%E2%82%B9%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Jost:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f4ecda; --paper:#fbf6ea; --card:#fffdf8; --ink:#1e2a4f; --ink2:#4a5378; --mute:#7c7f93; --line:#e6dcc5;
+  :root { --bg:#f6efe0; --paper:#fbf6ea; --card:#fffaf0; --gold:#e9b949; --gold2:#f6d98a; --esp:#141c36; --ink:#1e2a4f; --ink2:#4a5378; --mute:#7c7f93; --line:#e6dcc5;
     --accent:#2d7a4b; --leaf:#2d7a4b; --haldi:#e9a417; --warn:#a15c00; --bad:#b8322a; --kumkum:#b8322a; --wa:#d7f5c3;
     --shadow:0 1px 0 #0000000a, 0 14px 32px -20px #1e2a4f55; --r:18px }
   * { box-sizing:border-box } [hidden] { display:none !important }
-  body { margin:0; font:14.5px/1.5 Inter,system-ui,sans-serif; background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased }
+  body { margin:0; font:14.5px/1.5 Jost,system-ui,sans-serif; background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased }
   a { color:inherit }
   .app { display:grid; grid-template-columns:248px 1fr; min-height:100vh }
 
   /* ---- sidebar ---- */
-  .side { background:var(--ink); color:#efe6cf; padding:20px 14px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:18px }
+  .side { background:radial-gradient(500px 400px at 0% 0%,#2a3870 0%,transparent 70%),#141c36; color:#efe6cf; border-right:1px solid #e9b94933; padding:20px 14px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:18px }
   .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:#fff8e8; padding:0 8px }
-  .brand .mark { width:34px; height:34px; border-radius:10px; background:var(--kumkum); display:grid; place-items:center; font:700 19px "Tiro Devanagari Hindi",serif; box-shadow:inset 0 -3px 0 #0003 }
-  .brand b { font:700 21px Fraunces,serif }
+  .brand .mark { width:38px; height:38px; border-radius:50%; background:#141c36; border:2px solid var(--gold); color:var(--gold); display:grid; place-items:center; font:700 19px "Playfair Display",serif; box-shadow:0 0 0 3px #141c36, 0 0 0 4px #e9b94955 }
+  .brand b { font:700 21px "Playfair Display",serif }
   .shopcard { background:#ffffff0d; border:1px solid #ffffff14; border-radius:14px; padding:12px; display:flex; gap:10px; align-items:center }
-  .shopcard .av { width:38px; height:38px; border-radius:50%; background:var(--haldi); color:var(--ink); display:grid; place-items:center; font-weight:700 }
+  .shopcard .av { width:38px; height:38px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff3c9,#e2b44a 70%,#b98a25); color:var(--ink); display:grid; place-items:center; font-weight:700 }
   .shopcard small { display:block; color:#efe6cf99; font-size:12px }
   nav#tabs { display:flex; flex-direction:column; gap:2px }
   nav#tabs button { all:unset; cursor:pointer; display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:11px; color:#efe6cfcc; font-weight:500 }
   nav#tabs button .i { width:22px; text-align:center; font-size:16px }
   nav#tabs button:hover { background:#ffffff10; color:#fff }
-  nav#tabs button.on { background:#fff8e8; color:var(--ink); font-weight:600 }
+  nav#tabs button.on { background:linear-gradient(180deg,#f3cf6e,#e2a92e); color:#1b1608; font-weight:600 }
+  nav#tabs .grp { font:600 10.5px "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); opacity:.85; padding:14px 12px 4px }
+  nav#tabs .grp small { display:block; letter-spacing:0; text-transform:none; font:400 11.5px Jost; color:#efe6cf99; margin-top:2px }
   nav#tabs .badge { margin-left:auto; background:var(--haldi); color:var(--ink); font-size:11.5px; font-weight:700; border-radius:99px; padding:1px 8px }
   .status { margin-top:auto; font-size:12.5px; color:#efe6cfb3; display:flex; flex-direction:column; gap:6px; padding:0 8px }
   .status span { display:flex; align-items:center; gap:8px } .status i { width:8px; height:8px; border-radius:50%; background:var(--haldi); display:inline-block }
@@ -36,13 +38,13 @@
   /* ---- page ---- */
   .main { min-width:0 }
   .top { display:flex; align-items:flex-end; gap:16px; padding:26px 34px 6px; flex-wrap:wrap }
-  .top h1 { font:800 30px/1.15 Fraunces,serif; margin:0; letter-spacing:-.01em } .top p { margin:4px 0 0; color:var(--ink2) }
+  .top h1 { font:800 34px/1.1 "Playfair Display",serif; margin:0; letter-spacing:-.01em } .top p { margin:4px 0 0; color:var(--ink2) }
   .top .acts { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap }
-  .synth { font:600 11px Inter; letter-spacing:.06em; text-transform:uppercase; background:#e9a41726; color:#7a4b00; border:1px solid #e9a41766; padding:4px 10px; border-radius:99px; cursor:help }
+  .synth { font:600 11px Jost; letter-spacing:.06em; text-transform:uppercase; background:#e9a41726; color:#7a4b00; border:1px solid #e9a41766; padding:4px 10px; border-radius:99px; cursor:help }
   main#view { padding:16px 34px 60px; max-width:1320px }
 
   .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px 22px; box-shadow:var(--shadow) }
-  h3 { margin:0 0 4px; font:700 19px Fraunces,Georgia,serif } h3 + .mute, .sub { margin:0 0 14px; color:var(--mute); font-size:13.5px }
+  h3 { margin:0 0 4px; font:700 19px "Playfair Display",Georgia,serif } h3 + .mute, .sub { margin:0 0 14px; color:var(--mute); font-size:13.5px }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:18px } .cols { display:grid; grid-template-columns:1.35fr 1fr; gap:18px; align-items:start }
   @media (max-width:1100px) { .two, .cols { grid-template-columns:1fr } }
   .mute { color:var(--mute) } pre { white-space:pre-wrap; margin:0; font-size:12px }
@@ -51,30 +53,34 @@
   .tag { display:inline-block; padding:2px 9px; border-radius:99px; font-size:11.5px; font-weight:600; background:#1e2a4f0d; color:var(--ink2) }
   .t-at_risk,.t-dormant,.t-open { background:#e9a41726; color:#7a4b00 } .t-champion,.t-approved,.t-loyal { background:#2d7a4b1f; color:var(--leaf) } .t-rejected { background:#b8322a1a; color:var(--bad) }
   .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap } input,select,textarea { font:inherit; padding:9px 12px; border:1px solid var(--line); border-radius:11px; background:#fff }
-  input.grow { flex:1 } button.act, .btn { border:0; background:var(--ink); color:#fff8e8; padding:9px 16px; border-radius:11px; cursor:pointer; font:600 14px Inter; text-decoration:none; display:inline-flex; gap:6px; align-items:center }
+  input.grow { flex:1 } button.act, .btn { border:0; background:var(--ink); color:#fff8e8; padding:9px 16px; border-radius:11px; cursor:pointer; font:600 14px Jost; text-decoration:none; display:inline-flex; gap:6px; align-items:center }
   .btn.ok { background:var(--leaf) } .btn.no { background:transparent; color:var(--bad); border:1.5px solid #b8322a55 }
-  button.ghost { border:1px solid var(--line); background:#fff; padding:7px 12px; border-radius:11px; cursor:pointer; font:500 13.5px Inter; color:var(--ink) } button.ghost:hover { border-color:var(--ink2) }
+  button.ghost { border:1px solid var(--line); background:#fff; padding:7px 12px; border-radius:11px; cursor:pointer; font:500 13.5px Jost; color:var(--ink) } button.ghost:hover { border-color:var(--ink2) }
   .chips button { margin:4px 4px 0 0; border-radius:99px; border-style:dashed }
   .feed { max-height:560px; overflow:auto }
 
   /* ---- today ---- */
-  .hello { display:grid; grid-template-columns:1.2fr 1fr 1fr; background:var(--ink); color:#fff8e8; border-radius:22px; overflow:hidden; box-shadow:var(--shadow); margin-bottom:20px }
+  .hello { display:grid; grid-template-columns:repeat(4,1fr); background:radial-gradient(700px 300px at 90% -20%,#2a3870 0%,transparent 70%),#141c36; border:1px solid #e9b94944; color:#fff8e8; border-radius:22px; overflow:hidden; box-shadow:var(--shadow); margin-bottom:20px }
   .hello > div { padding:22px 26px; border-right:1px solid #ffffff17 } .hello > div:last-child { border:0 }
   .hello .lbl { font-size:12.5px; letter-spacing:.06em; text-transform:uppercase; color:#efe6cfa6; font-weight:600 }
-  .hello .big { font:800 40px/1.05 Fraunces,serif; margin:8px 0 4px } .hello .note { color:#efe6cfb3; font-size:13.5px }
-  .hello .udhaar .big { color:#ffd27a } .hello .needs .big { color:#fff } .hello a { color:#ffd27a; font-weight:600; text-decoration:none }
+  .hello .big { font:800 40px/1.05 "Playfair Display",serif; margin:8px 0 4px } .hello .note { color:#efe6cfb3; font-size:13.5px }
+  .hello .udhaar .big, .hello .sales .big { color:#f6d98a } .hello .needs .big { color:#fff } .hello a { color:#ffd27a; font-weight:600; text-decoration:none }
   .owes { margin-top:12px; display:flex; flex-direction:column; gap:7px }
   .owe { display:grid; grid-template-columns:86px 1fr 64px; gap:10px; align-items:center; font-size:13px; color:#efe6cfd9 }
   .owe .m { height:7px; border-radius:99px; background:#ffffff1f; overflow:hidden } .owe .m b { display:block; height:100%; border-radius:99px; background:#ffd27a }
   .owe .m b.over { background:#ff8a7a } .owe span:last-child { text-align:right; font-variant-numeric:tabular-nums }
-  @media (max-width:900px) { .hello { grid-template-columns:1fr } .hello > div { border-right:0; border-bottom:1px solid #ffffff17 } }
+  @media (max-width:1200px) { .hello { grid-template-columns:1fr 1fr } }
+  @media (max-width:900px) { .hello { grid-template-columns:1fr 1fr } .hello .udhaar { grid-column:1 / -1 } .hello > div { padding:16px 18px; border-bottom:1px solid #ffffff17 } .hello .big { font-size:30px } }
 
+  .todo { display:flex; flex-direction:column; gap:4px }
+  .todo .td { display:grid; grid-template-columns:34px 1fr auto; gap:10px; align-items:center; padding:10px 6px; border-bottom:1px dashed var(--line) }
+  .todo .td:last-child { border-bottom:0 } .todo .ic { font-size:20px; text-align:center } .todo b { display:block; font-weight:600 } .todo small { color:var(--mute); font-size:12.5px }
   .inbox { display:flex; flex-direction:column; gap:12px }
   .ask { border:1px solid #e9a41766; background:linear-gradient(0deg,#fffdf8,#fffdf8) padding-box; border-left:5px solid var(--haldi); border-radius:16px; padding:14px 16px; display:grid; grid-template-columns:42px 1fr; gap:4px 12px }
   .ask .av, .person .av, .story .av { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-weight:700; color:#fff; background:var(--c,#4a5378) }
-  .ask h4 { margin:0; font:700 16px Fraunces,serif } .ask p { margin:2px 0 8px; color:var(--ink2); font-size:13.5px }
-  .ask .acts { display:flex; gap:8px; flex-wrap:wrap } .ask .when { color:var(--mute); font-size:12px; margin-left:6px; font-family:Inter; font-weight:400 }
-  .clear { text-align:center; padding:26px 10px; color:var(--ink2) } .clear .e { font-size:34px } .clear b { display:block; font:700 18px Fraunces,serif; color:var(--ink) }
+  .ask h4 { margin:0; font:700 16px "Playfair Display",serif } .ask p { margin:2px 0 8px; color:var(--ink2); font-size:13.5px }
+  .ask .acts { display:flex; gap:8px; flex-wrap:wrap } .ask .when { color:var(--mute); font-size:12px; margin-left:6px; font-family:Jost; font-weight:400 }
+  .clear { text-align:center; padding:26px 10px; color:var(--ink2) } .clear .e { font-size:34px } .clear b { display:block; font:700 18px "Playfair Display",serif; color:var(--ink) }
 
   .stories { display:flex; flex-direction:column }
   .story { display:grid; grid-template-columns:42px 1fr auto; gap:2px 12px; padding:12px 4px; border-bottom:1px dashed var(--line); cursor:pointer }
@@ -91,8 +97,8 @@
   /* ---- customers ---- */
   .people { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px }
   .person { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px 18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px }
-  .person .hd { display:flex; gap:12px; align-items:center } .person .hd b { font:700 17px Fraunces,serif; display:block } .person .hd small { color:var(--mute); font-size:12.5px }
-  .person .bal { display:flex; justify-content:space-between; align-items:baseline } .person .bal b { font:800 26px Fraunces,serif } .person .bal span { font-size:12.5px; color:var(--mute) }
+  .person .hd { display:flex; gap:12px; align-items:center } .person .hd b { font:700 17px "Playfair Display",serif; display:block } .person .hd small { color:var(--mute); font-size:12.5px }
+  .person .bal { display:flex; justify-content:space-between; align-items:baseline } .person .bal b { font:800 26px "Playfair Display",serif } .person .bal span { font-size:12.5px; color:var(--mute) }
   .meter { height:9px; background:#1e2a4f12; border-radius:99px; position:relative; overflow:visible } .meter b { display:block; height:100%; border-radius:99px; background:var(--leaf); max-width:100% }
   .meter b.near { background:var(--haldi) } .meter b.over { background:var(--bad) }
   .person .facts { font-size:13px; color:var(--ink2); display:flex; flex-direction:column; gap:3px } .person .chipsr { display:flex; gap:6px; flex-wrap:wrap }
@@ -115,11 +121,11 @@
   .ev { display:grid; grid-template-columns:28px 1fr auto; gap:4px 10px; padding:9px 4px; border-bottom:1px dashed var(--line); align-items:start }
   .ev .ic { font-size:17px; line-height:1.3 } .ev .tx { font-size:14px } .ev .tm { color:var(--mute); font-size:12px; white-space:nowrap }
   .ev.warn .tx { color:#8a4b00; font-weight:500 } .ev.good .tx { color:var(--accent) } .ev.bad .tx { color:var(--bad); font-weight:600 }
-  .whyb { border:0; background:#1e2a4f0f; color:var(--ink); border-radius:99px; padding:1px 9px; font:600 11.5px Inter,sans-serif; cursor:pointer; margin-left:6px }
+  .whyb { border:0; background:#1e2a4f0f; color:var(--ink); border-radius:99px; padding:1px 9px; font:600 11.5px Jost,sans-serif; cursor:pointer; margin-left:6px }
   .whyb:hover { background:var(--haldi) }
   .whyt { grid-column:2/4; background:#e9a41717; border-left:3px solid var(--haldi); padding:7px 11px; border-radius:0 9px 9px 0; font-size:13px; color:var(--ink2) }
   .raw { grid-column:2/4; font:11.5px/1.45 ui-monospace,monospace; color:var(--mute); white-space:pre-wrap; word-break:break-word }
-  .storyh { font:700 17px Fraunces,Georgia,serif; margin:2px 0 10px } .techt { font-size:12.5px; color:var(--mute); display:inline-flex; gap:6px; align-items:center; cursor:pointer }
+  .storyh { font:700 17px "Playfair Display",Georgia,serif; margin:2px 0 10px } .techt { font-size:12.5px; color:var(--mute); display:inline-flex; gap:6px; align-items:center; cursor:pointer }
 
 
   /* ---- safety lab ---- */
@@ -138,18 +144,18 @@
   .bt-steps div { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 12px; display:flex; gap:10px; font-size:13px; color:var(--ink2) }
   .bt-steps b { flex:none; width:24px; height:24px; border-radius:50%; background:var(--ink); color:#fff8e8; display:grid; place-items:center; font-size:12px }
   .bt-rec { display:flex; gap:18px; justify-content:space-between; align-items:flex-start } .bt-rec .l { font-size:12px; color:var(--mute); text-transform:uppercase; letter-spacing:.05em; font-weight:600 }
-  .bt-rec .v { font:800 26px/1.15 Fraunces,serif; margin:4px 0 } .bt-rec .n { font-size:13.5px; color:var(--ink2) } .bt-act { flex:none; text-align:right }
+  .bt-rec .v { font:800 26px/1.15 "Playfair Display",serif; margin:4px 0 } .bt-rec .n { font-size:13.5px; color:var(--ink2) } .bt-act { flex:none; text-align:right }
   .bt-why { margin:10px 0 0; padding-left:20px; font-size:13px; color:var(--ink2) } .bt-why li { margin:2px 0 }
   .bt-trade { margin-top:12px; background:#e9a4171a; border:1px solid #e9a41755; border-radius:12px; padding:10px 12px; font-size:13.5px }
   .bt-legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12.5px; color:var(--ink2); margin-bottom:6px } .bt-legend span { display:flex; align-items:center; gap:6px }
-  .bt-legend .dot { width:12px; height:12px; border-radius:50%; display:inline-block } .bt-legend .dot.on { background:#2a6fdb } .bt-legend .dot.off { border:2px solid #7c7f93; width:9px; height:9px }
-  .bt-legend .ln { width:22px; display:inline-block; border-top:2px solid #2a6fdb } .bt-legend .ln.dash { border-top:2px dashed #7c7f93 }
+  .bt-legend .dot { width:12px; height:12px; border-radius:50%; display:inline-block } .bt-legend .dot.on { background:#1e2a4f } .bt-legend .dot.off { border:2px solid #7c7f93; width:9px; height:9px }
+  .bt-legend .ln { width:22px; display:inline-block; border-top:2px solid #1e2a4f } .bt-legend .ln.dash { border-top:2px dashed #7c7f93 }
   .bt-legend .ring { width:14px; height:14px; border-radius:50%; border:2px solid var(--ink); display:inline-block }
-  .bt-t td.ok { color:var(--leaf) } .bt-t td.no { color:var(--bad); font-weight:600 } .bt-t th { font-size:11.5px; vertical-align:bottom; white-space:nowrap } .bt-t { font-size:13px } .bt-t td:first-child { min-width:170px } .bt-t td:last-child { white-space:nowrap } .bt-recrow td { background:#2a6fdb0d }
+  .bt-t td.ok { color:var(--leaf) } .bt-t td.no { color:var(--bad); font-weight:600 } .bt-t th { font-size:11.5px; vertical-align:bottom; white-space:nowrap } .bt-t { font-size:13px } .bt-t td:first-child { min-width:170px } .bt-t td:last-child { white-space:nowrap } .bt-recrow td { background:#1e2a4f0d }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:16px }
   .kpi { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; box-shadow:var(--shadow) }
   .kpi .l { font-size:12px; color:var(--mute); text-transform:uppercase; letter-spacing:.05em; font-weight:600 }
-  .kpi .v { font:800 28px/1.1 Fraunces,serif; margin:6px 0 2px } .kpi .n { font-size:12.5px; color:var(--ink2) }
+  .kpi .v { font:800 28px/1.1 "Playfair Display",serif; margin:6px 0 2px } .kpi .n { font-size:12.5px; color:var(--ink2) }
   .kpi.hero { background:var(--ink); color:#fff8e8; border-color:var(--ink) } .kpi.hero .l, .kpi.hero .n { color:#efe6cfb3 } .kpi.hero .v { color:#ffd27a }
   .heat { border-collapse:separate; border-spacing:3px; font-size:12.5px; width:100% }
   .heat th { font-weight:600; color:var(--ink2); text-align:left; padding:2px 6px; white-space:nowrap } .heat th.c { text-align:center }
@@ -164,10 +170,10 @@
   .citem:hover, .citem.on { background:#e9a4171f } .citem small { grid-column:2/4; color:var(--mute); font-size:12px }
   .tagx { font-size:11px; padding:1px 8px; border-radius:99px; background:#1e2a4f12; color:var(--ink2); white-space:nowrap }
   .tagx.critical { background:#b8322a; color:#fff } .tagx.high { background:#b8322a26; color:#8e2219 } .tagx.medium { background:#e9a41733; color:#7a4a00 }
-  .tagx.held { background:#2a6fdb1f; color:#1d4f9e }
+  .tagx.held { background:#e9a41726; color:#7a4b00 }
   .checks div { display:grid; grid-template-columns:22px 1fr auto; gap:8px; padding:5px 0; border-bottom:1px dashed var(--line); font-size:13.5px }
   .turn { border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-top:10px; background:#fffdf8 }
-  .turn h5 { margin:0 0 8px; font:700 14px Inter } .stage { display:grid; grid-template-columns:26px 120px 1fr; gap:8px; padding:4px 0; font-size:13px; align-items:start }
+  .turn h5 { margin:0 0 8px; font:700 14px Jost } .stage { display:grid; grid-template-columns:26px 120px 1fr; gap:8px; padding:4px 0; font-size:13px; align-items:start }
   .stage .num { width:22px; height:22px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font-size:11px; font-weight:700 }
   .stage .nm { color:var(--mute); font-weight:600 } .stage.risk .tx { color:var(--bad); font-weight:600 } .stage .tx { white-space:pre-wrap; word-break:break-word }
   .ba div { padding:4px 0; font-size:13.5px } .ba .r { color:var(--bad); font-weight:600 }
@@ -177,7 +183,7 @@
     .app { grid-template-columns:1fr } .side { position:fixed; bottom:0; top:auto; left:0; right:0; height:auto; padding:6px; z-index:30; flex-direction:row; gap:0 }
     .brand, .shopcard, .status { display:none } nav#tabs { flex-direction:row; width:100%; overflow-x:auto }
     nav#tabs button { flex-direction:column; gap:2px; font-size:10.5px; padding:6px 8px; min-width:64px; text-align:center }
-    nav#tabs .badge { position:absolute; margin:0 0 0 22px; font-size:10px } nav#tabs button { position:relative }
+    nav#tabs .badge { position:absolute; margin:0 0 0 22px; font-size:10px } nav#tabs button { position:relative } nav#tabs .grp { display:none }
     .top { padding:18px 16px 4px } main#view { padding:12px 16px 90px }
   }
 </style>
@@ -185,7 +191,7 @@
 <body>
 <div class="app">
   <aside class="side">
-    <a class="brand" href="/"><span class="mark">ख</span><b>KhataMind</b></a>
+    <a class="brand" href="/"><span class="mark">₹</span><b>KhataMind</b></a>
     <div class="shopcard"><div class="av">SK</div><div><b id="shop">Shop</b><small>Owner's view</small></div></div>
     <nav id="tabs"></nav>
     <div class="status"><span><i id="mode_i"></i><span id="mode"></span></span><span><i id="ai_i"></i><span id="ai"></span></span><span><i id="pay_i"></i><span id="pay"></span></span>
@@ -213,7 +219,7 @@ const TABS = Object.keys(PAGES);
 const ALIAS = {"Overview":"Today", "Customers & khata":"Customers"};
 let tab = decodeURIComponent(location.hash.slice(1)) || "Today", S = null, chatPhone = null;
 tab = ALIAS[tab] || tab; if (!TABS.includes(tab)) tab = "Today";
-const COLORS = ["#2a6fdb","#b8322a","#2d7a4b","#8a5a2b","#6b5bd6","#0f8b8d","#c2410c","#1e2a4f"];
+const COLORS = ["#2a3870","#b8322a","#2d7a4b","#8a5a2b","#6b5bd6","#0f8b8d","#c2410c","#1e2a4f"];
 const colorOf = (s) => COLORS[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0) % COLORS.length];
 const initials = (n) => String(n||"?").replace(/[^\p{L} ]/gu,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?";
 const LANG = {hi:"हिन्दी", hinglish:"Hinglish", en:"English", ta:"தமிழ்", mr:"मराठी"};
@@ -241,7 +247,10 @@ const post = (p, body) => api(p, {method:"POST", headers:{"Content-Type":"applic
 function nav() {
   const n = document.getElementById("tabs"); n.innerHTML = "";
   const open = S ? S.escalations.filter(e=>e.status==="open").length : 0;
-  TABS.forEach(t => { const b=document.createElement("button"); b.className=t===tab?"on":"";
+  TABS.forEach(t => {
+    if (t === "Today" || t === "Agent trace") { const g = document.createElement("div"); g.className = "grp";
+      g.innerHTML = t === "Today" ? "Your shop<small>Daily work</small>" : "Intelligence Lab<small>How the agent thinks, tested</small>"; n.appendChild(g) }
+    const b=document.createElement("button"); b.className=t===tab?"on":"";
     b.innerHTML = `<span class="i">${PAGES[t][0]}</span><span>${esc(PAGES[t][1]||t)}</span>${t==="Approvals"&&open?`<span class="badge">${open}</span>`:""}`;
     b.onclick=()=>{tab=t;location.hash=t;render()}; n.appendChild(b) });
 }
@@ -389,9 +398,9 @@ const views = {
         .sort((a,b) => a[1]-b[1]).forEach(([id, y], i, arr) => { ly[id] = i ? Math.max(y, ly[arr[i-1][0]] + 17) : Math.max(y, T + 4) });
       const pts = core.map((r) => { const cx = X(r.people_lost_per_100.mean), cy = Y(r.net_gain.mean), ok = r.feasible;
         return `<g class="bt-pt" data-id="${r.id}"><circle cx="${cx}" cy="${cy}" r="16" fill="transparent"/>
-          <line x1="${cx}" x2="${cx}" y1="${Y(r.net_gain.p5)}" y2="${Y(r.net_gain.p95)}" stroke="${ok?"#2a6fdb":"#9aa0b4"}" stroke-width="2" opacity=".45"/>
+          <line x1="${cx}" x2="${cx}" y1="${Y(r.net_gain.p5)}" y2="${Y(r.net_gain.p95)}" stroke="${ok?"#1e2a4f":"#9aa0b4"}" stroke-width="2" opacity=".45"/>
           ${r.id === rec.id ? `<circle cx="${cx}" cy="${cy}" r="12" fill="none" stroke="#1e2a4f" stroke-width="2"/>` : ""}
-          <circle cx="${cx}" cy="${cy}" r="7" fill="${ok?"#2a6fdb":"#fffdf8"}" stroke="${ok?"#fffdf8":"#7c7f93"}" stroke-width="2"/></g>` }).join("")
+          <circle cx="${cx}" cy="${cy}" r="7" fill="${ok?"#1e2a4f":"#fffdf8"}" stroke="${ok?"#fffdf8":"#7c7f93"}" stroke-width="2"/></g>` }).join("")
         + core.map(r => { const cx = X(r.people_lost_per_100.mean), right = cx > W * 0.62;
             return label[r.id] ? `<text x="${right ? cx - 14 : cx + 14}" y="${ly[r.id]}" text-anchor="${right ? "end" : "start"}" font-size="12" font-weight="600" fill="#1e2a4f" paint-order="stroke" stroke="#fffdf8" stroke-width="4" pointer-events="none">${label[r.id]}: ${esc(r.name)}</text>` : "" }).join("");
       const yt = tick(y0, y1, 6), xt = tick(0, x1, 8);
@@ -406,7 +415,7 @@ const views = {
           <text x="${(L+W-Rr)/2}" y="${H-12}" text-anchor="middle" font-size="12" fill="#4a5378">Customers lost per 100 reachable (opt-outs + extra churn) → worse</text>
           <text transform="translate(16 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" font-size="12" fill="#4a5378">Net profit vs sending nothing → better</text>
           <path d="${line(fr("pareto").filter(r => core.includes(r)))}" fill="none" stroke="#7c7f93" stroke-width="1.5" stroke-dasharray="5 4"/>
-          <path d="${line(fr("pareto_within_limits").filter(r => core.includes(r)))}" fill="none" stroke="#2a6fdb" stroke-width="2"/>
+          <path d="${line(fr("pareto_within_limits").filter(r => core.includes(r)))}" fill="none" stroke="#1e2a4f" stroke-width="2"/>
           ${pts}</svg><div id="bt_tip" class="tip" hidden></div></div>
         <p class="mute" style="margin:6px 0 0;font-size:12.5px">Dot = average over ${ev.conditions.reps} paired runs; vertical line = 90% interval of profit.
           Up and to the left is better. ${off.length ? `Off the chart (far below): ${off.map(r => `${esc(r.name)} (${rs(r.net_gain.mean)})`).join(", ")}.` : ""}</p>`;
@@ -520,34 +529,46 @@ const views = {
   },
   async Today() {
     const owed = S.customers.reduce((a,c)=>a+Math.max(c.balance,0),0), open = S.escalations.filter(e=>e.status==="open");
+    const over = S.customers.filter(c=>c.credit_limit && c.balance > c.credit_limit).sort((a,b)=>(b.balance-b.credit_limit)-(a.balance-a.credit_limit));
+    const low = (S.products||[]).filter(p=>p.stock <= 5).sort((a,b)=>a.stock-b.stock);   // same rule as the owner's "stock" WhatsApp command
     const top = [...S.customers].sort((a,b)=>b.balance-a.balance).slice(0,4);
     const T = await api("/api/traces?limit=8");
-    const e = S.evaluation, m = S.metrics;
+    const recent = T.filter(t => t.who && !/owner/i.test(t.who));
+    const todo = [];
+    if (open.length) todo.push(["🙋", `Decide on ${open.length} request${open.length>1?"s":""} the Guardian held for you`, "Nothing on credit happens without your OK.", "Approvals"]);
+    low.slice(0,3).forEach(p => todo.push(["📦", p.stock <= 0 ? `${p.name} is out of stock` : `Only ${p.stock} ${esc(p.unit||"")} of ${p.name} left`, "Restock, or reply “stock " + p.name.split(" ")[0].toLowerCase() + " 20” on WhatsApp once it arrives.", null]));
+    over.slice(0,2).forEach(c => todo.push(["📒", `${c.name.split(" ")[0]} is ${rs(c.balance - c.credit_limit)} over the credit limit`, "New udhaar for them waits for your approval. The agent never chases payment on its own.", "Customers"]));
     const v = $(`<div>
       <div class="hello">
-        <div class="udhaar"><div class="lbl">Udhaar to collect</div><div class="big">${rs(owed)}</div><div class="note">from ${S.customers.filter(c=>c.balance>0).length} customers</div>
-          <div class="owes">${top.map(c=>{const p=c.credit_limit?c.balance/c.credit_limit:0; return `<div class="owe"><span>${esc(c.name.split(" ")[0])}</span><span class="m"><b class="${p>1?"over":""}" style="width:${Math.min(100,Math.round(p*100))}%"></b></span><span>${rs(c.balance)}</span></div>`}).join("")}</div></div>
-        <div><div class="lbl">Sold on WhatsApp · last 24 h</div><div class="big">${rs(S.last24h.sales)}</div><div class="note">${S.last24h.n} order${S.last24h.n===1?"":"s"} confirmed by the agent</div></div>
+        <div class="sales"><div class="lbl">Sold on WhatsApp · last 24 h</div><div class="big">${rs(S.last24h.sales)}</div><div class="note">${S.last24h.n} order${S.last24h.n===1?"":"s"} confirmed by the agent</div></div>
         <div class="needs"><div class="lbl">Needs your decision</div><div class="big">${open.length}</div><div class="note">${open.length ? `<a href="#Approvals" onclick="tab='Approvals';render()">Review now →</a>` : "All clear. The agent is handling the rest."}</div></div>
+        <div><div class="lbl">Running low</div><div class="big">${low.length}</div><div class="note">${low.length ? esc(low.slice(0,3).map(p=>p.name.replace(/\s\d.*$/,"")).join(", ")) + (low.length>3?"…":"") : "Nothing at 5 or fewer."}</div></div>
+        <div class="udhaar"><div class="lbl">Udhaar outstanding</div><div class="big">${rs(owed)}</div><div class="note">from ${S.customers.filter(c=>c.balance>0).length} customers</div>
+          <div class="owes">${top.map(c=>{const p=c.credit_limit?c.balance/c.credit_limit:0; return `<div class="owe"><span>${esc(c.name.split(" ")[0])}</span><span class="m"><b class="${p>1?"over":""}" style="width:${Math.min(100,Math.round(p*100))}%"></b></span><span>${rs(c.balance)}</span></div>`}).join("")}</div></div>
       </div>
       <div class="cols">
-        <div class="card"><h3>Live from WhatsApp</h3><p class="sub">Each conversation in one line. Tap one to see every step and why.</p><div class="stories" id="stories"></div></div>
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <div class="card"><h3>Do these today</h3><p class="sub">Worked out from your approvals, stock and khata right now.</p>
+            <div class="todo">${todo.length ? todo.map(([ic,t,n,go])=>`<div class="td"><span class="ic">${ic}</span><div><b>${esc(t)}</b><small>${esc(n)}</small></div>${go?`<button class="ghost" data-go="${go}">Open</button>`:""}</div>`).join("") : clearHTML()}</div></div>
+          <div class="card"><h3>Customer requests</h3><p class="sub">What customers asked on WhatsApp, in one line each. Tap one to see what the agent did and why.</p><div class="stories" id="stories"></div></div>
+        </div>
         <div style="display:flex;flex-direction:column;gap:18px">
           <div class="card"><h3>Needs you</h3><p class="sub">The Guardian held these for your decision.</p><div class="inbox">${open.length ? open.slice(0,3).map(askHTML).join("") : clearHTML()}</div></div>
           <div class="card"><h3>Coming up</h3><p class="sub">Follow-ups the agent has planned. Each is rechecked before it goes out.</p>
-            <div class="when-list">${S.jobs.slice(0,6).map(j=>{const mm=Math.max(0,Math.round((j.due_at-Date.now()/1000)/60)); return `<div><span class="w">${mm<1?"now":mm<60?"in "+mm+" min":mm<2880?"in "+Math.round(mm/60)+" h":"in "+Math.round(mm/1440)+" days"}</span><span class="x">${esc(j.label[0].toUpperCase()+j.label.slice(1))}<small>for ${esc(j.who)}</small></span></div>`}).join("") || '<p class="mute">Nothing planned.</p>'}</div>
+            <div class="when-list">${S.jobs.slice(0,6).map(j=>{const mm=Math.max(0,Math.round((j.due_at-Date.now()/1000)/60)); return `<div><span class="w">${mm<1?"now":mm<60?"in "+mm+" min":mm<2880?"in "+Math.round(mm/60)+" h":"in "+Math.round(mm/1440)+" days"}</span><span class="x">${esc(j.label[0].toUpperCase()+j.label.slice(1))}<small>${esc(j.who||"")}</small></span></div>`}).join("") || '<p class="mute">Nothing planned.</p>'}</div>
             <div class="row"><button class="ghost" onclick="ff(24)">⏩ Skip ahead 1 day</button><button class="ghost" onclick="ff(24*7)">⏩ 1 week</button></div></div>
         </div>
       </div>
-      <div class="health"><span>Agent finished <b>${e.autonomous_task_completion}</b> tasks on its own</span><span>Guardian stopped <b>${e.guardian_blocks}</b> messages</span><span>Asked you <b>${e.escalations_opened}</b> times</span><span>Kipps contacts updated <b>${m["kipps.contact_sync"]||0}</b> times</span><span>Khata lines read from photos <b>${e.khata_rows_digitised}</b></span>${deliveryPill()}</div>
       ${deliveryProblems()}
+      <p class="mute" style="margin-top:18px;font-size:13px">Models, safety tests, simulations and the Kipps integration status live in the <b>Intelligence Lab</b> in the menu.</p>
     </div>`);
     const box = v.querySelector("#stories");
-    if (!T.length) box.innerHTML = '<div class="clear"><div class="e">💬</div><b>No conversations yet</b>Open WhatsApp in the menu and send a message as a customer.</div>';
-    T.forEach(t => { const tone = /held|blocked|stopped/.test(t.story) ? "warn" : /written|bill sent/.test(t.story) ? "good" : "";
+    if (!recent.length) box.innerHTML = '<div class="clear"><div class="e">💬</div><b>No customer messages yet</b>Open WhatsApp in the menu and send a message as a customer.</div>';
+    recent.forEach(t => { const tone = /held|blocked|stopped/.test(t.story) ? "warn" : /written|bill sent/.test(t.story) ? "good" : "";
       const d = $(`<div class="story ${tone}"><span class="av" style="--c:${colorOf(t.who)}">${esc(initials(t.who))}</span><div><div class="t">${esc(t.story)}</div><div class="q">“${esc(t.input).slice(0,90)}”</div></div><span class="tm">${ago(t.ts)} ago</span><div class="steps" hidden></div></div>`);
       d.onclick = (ev) => { if (ev.target.closest(".whyb,.whyt")) return; const st = d.querySelector(".steps"); if (st.hidden) st.innerHTML = t.steps.map(x=>evHTML(x,"")).join(""); st.hidden = !st.hidden };
       box.appendChild(d) });
+    v.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { tab = b.dataset.go; location.hash = tab; render() });
     wireAsks(v);
     return v;
   },
@@ -689,7 +710,7 @@ Gita Ben | 15/12 | tel | 175 | udhaar [0.42]`], {type:"text/plain"}), "khata.txt
           const best = r.strategy === lab.best_by_net_profit;
           return `<g class="tw" data-i="${i}"><rect x="0" y="${y-6}" width="${W}" height="${H}" fill="transparent"/>
             <text x="${L-10}" y="${y+12}" text-anchor="end" font-size="12" fill="#1d2433" font-weight="${best?700:400}">${esc(NAMES[r.strategy]||r.strategy)}${best?" ★":""}</text>
-            <rect x="${x0}" y="${y+2}" width="${w}" height="16" rx="4" fill="${pos?"#257de0":"#ec4647"}"/>
+            <rect x="${x0}" y="${y+2}" width="${w}" height="16" rx="4" fill="${pos?"#1e2a4f":"#b8322a"}"/>
             ${off?"":`<line x1="${x(d.p5)}" x2="${x(d.p95)}" y1="${y+10}" y2="${y+10}" stroke="#1d2433" stroke-width="1.5"/>
             <line x1="${x(d.p5)}" x2="${x(d.p5)}" y1="${y+5}" y2="${y+15}" stroke="#1d2433" stroke-width="1.5"/>
             <line x1="${x(d.p95)}" x2="${x(d.p95)}" y1="${y+5}" y2="${y+15}" stroke="#1d2433" stroke-width="1.5"/>`}
@@ -743,8 +764,8 @@ Gita Ben | 15/12 | tel | 175 | udhaar [0.42]`], {type:"text/plain"}), "khata.txt
         ${rows.map((r,i) => { const y = i*H + 13, a = r.due_in_days - (r.predicted_gap_days - r.interval80_days[0]), b = r.due_in_days + (r.interval80_days[1] - r.predicted_gap_days);
           return `<g><title>${esc(PN(r.sku))}: due in ${r.due_in_days} d (80% interval ${a.toFixed(1)} to ${b.toFixed(1)} d), bought ${r.last_bought_days_ago} d ago, model ${r.model}</title>
           <text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" fill="#1d2433">${esc(PN(r.sku))}</text>
-          <line x1="${x(a)}" x2="${x(b)}" y1="${y}" y2="${y}" stroke="#257de0" stroke-opacity=".35" stroke-width="8" stroke-linecap="round"/>
-          <circle cx="${x(r.due_in_days)}" cy="${y}" r="5" fill="#257de0" stroke="#fff" stroke-width="2"/></g>` }).join("")}</svg>
+          <line x1="${x(a)}" x2="${x(b)}" y1="${y}" y2="${y}" stroke="#1e2a4f" stroke-opacity=".35" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="${x(r.due_in_days)}" cy="${y}" r="5" fill="#1e2a4f" stroke="#fff" stroke-width="2"/></g>` }).join("")}</svg>
         <p class="mute" style="margin:4px 0 0">Dot: forecast due date. Band: 80% interval. Model: ${esc(rows[0].model)}${F.status ? " · " + esc(F.status) : ""}. Hover a row for details.</p>`;
     };
     v.querySelector("#fc").onchange = e => fc(e.target.value); if (S.customers[0]) fc(v.querySelector("#fc").value);
@@ -754,8 +775,8 @@ Gita Ben | 15/12 | tel | 175 | udhaar [0.42]`], {type:"text/plain"}), "khata.txt
       const W = 560, Hh = 380, P = 30, pos = {}; M.items.forEach(it => pos[it.sku] = [P + it.x*(W-2*P), P + it.y*(Hh-2*P)]);
       const draw = (sel) => { const nb = new Set(M.edges.filter(e => e[0]===sel).map(e => e[1]));
         v.querySelector("#map").innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Product similarity map">
-          ${M.edges.map(e => `<line x1="${pos[e[0]][0]}" y1="${pos[e[0]][1]}" x2="${pos[e[1]][0]}" y2="${pos[e[1]][1]}" stroke="${e[0]===sel?"#257de0":"#d1d5db"}" stroke-width="${e[0]===sel?2:1}"/>`).join("")}
-          ${M.items.map(it => `<g data-sku="${it.sku}" style="cursor:pointer"><circle cx="${pos[it.sku][0]}" cy="${pos[it.sku][1]}" r="${it.sku===sel?7:5}" fill="${it.sku===sel||nb.has(it.sku)?"#257de0":"#9ca3af"}" stroke="#fff" stroke-width="2"/>
+          ${M.edges.map(e => `<line x1="${pos[e[0]][0]}" y1="${pos[e[0]][1]}" x2="${pos[e[1]][0]}" y2="${pos[e[1]][1]}" stroke="${e[0]===sel?"#1e2a4f":"#d1d5db"}" stroke-width="${e[0]===sel?2:1}"/>`).join("")}
+          ${M.items.map(it => `<g data-sku="${it.sku}" style="cursor:pointer"><circle cx="${pos[it.sku][0]}" cy="${pos[it.sku][1]}" r="${it.sku===sel?7:5}" fill="${it.sku===sel||nb.has(it.sku)?"#1e2a4f":"#9ca3af"}" stroke="#fff" stroke-width="2"/>
             ${it.sku===sel||nb.has(it.sku) ? `<text x="${pos[it.sku][0]+9}" y="${pos[it.sku][1]+4}" font-size="11" font-weight="${it.sku===sel?700:400}" fill="#1d2433" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(PN(it.sku))}</text>` : ""}<title>${esc(PN(it.sku))}</title></g>`).join("")}</svg>
           <p class="mute" style="margin:4px 0 0">Model: ${esc(M.model)} (SYNTHETIC market + this shop's customers). ${sel ? `Nearest to ${esc(PN(sel))}: ${[...nb].map(x=>esc(PN(x))).join(", ")}` : ""}</p>`;
         v.querySelectorAll("[data-sku]").forEach(g => g.onclick = () => draw(g.dataset.sku)) };

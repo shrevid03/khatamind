@@ -32,7 +32,7 @@ from .payments import RAZORPAY_EVENT_HEADER, RAZORPAY_SIGNATURE_HEADER
 from .narrate import KINDS, RESOLVED, Narrator
 from .sandbox import PERSONAS, Sandbox
 from . import strategy
-from .twin import APPLICABLE, Conditions, run_lab
+from .twin import APPLICABLE, Conditions, replay as twin_replay, run_lab
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 log = logging.getLogger("khatamind")
@@ -69,6 +69,8 @@ async def lifespan(app: FastAPI):
     replenish.start()   # trains the replenishment model in the background; median fallback until ready
     th = threading.Thread(target=_scheduler, daemon=True)
     th.start()
+    if os.getenv("WARM_SIMULATIONS", "true").lower() == "true":
+        threading.Thread(target=_warm_simulations, daemon=True).start()
     yield
     _stop.set()
 
@@ -487,6 +489,66 @@ def twin_lab(body: dict | None = None):
     return lab
 
 
+_REPLAY_LOCK = threading.Lock()
+_REPLAY_CACHE: dict[str, dict] = {}
+
+
+@app.post("/api/twin/replay")
+def twin_replay_api(body: dict | None = None):
+    """Day-by-day log of one simulated run per strategy, for the animated Twin Lab on the website (SIMULATION).
+    One run is an illustration; /api/twin (paired runs with intervals) is the evidence."""
+    c = _twin_conditions(body or {})
+    key = json.dumps(c.__dict__, sort_keys=True)
+    with _REPLAY_LOCK:
+        if key not in _REPLAY_CACHE:
+            if len(_REPLAY_CACHE) > 24:
+                _REPLAY_CACHE.pop(next(iter(_REPLAY_CACHE)))
+            _REPLAY_CACHE[key] = twin_replay(c)
+        return _REPLAY_CACHE[key]
+
+
+@app.get("/api/graph")
+def customer_graph():
+    """Customer-product graph for the website: this shop's SYNTHETIC customers (first names only, no phones),
+    what they bought, and the discovery model's one never-bought suggestion with its reason. Read-only:
+    unlike the agent's own suggestions, nothing is logged or counted here."""
+    from .intelligence import purchases
+    prods = {p["sku"]: p for p in db.products()}
+    stock = {k for k, p in prods.items() if p["stock"] > 0}
+    out, seg = [], {p.phone: p.segment for p in all_profiles(db)}
+    for i, c in enumerate(db.customers()):
+        if not str(c["phone"]).startswith("+"):
+            continue
+        cnt: dict[str, float] = {}
+        for p in purchases(db, c["phone"]):
+            for it in p["items"]:
+                cnt[it["sku"]] = cnt.get(it["sku"], 0) + it.get("qty", 1)
+        pick = None
+        if km.recs:
+            try:
+                d = km.recs.discover(c["phone"], set(), stock)
+                if d:
+                    pick = {"sku": d["sku"], "because": d.get("reason_sku"), "explain": d.get("explain")}
+            except Exception:  # the graph is a view; a model problem must not break the page
+                pick = None
+        try:
+            fc = [{"sku": f["sku"], "due_in_days": f["due_in_days"], "window": [
+                round(f["due_in_days"] - (f["predicted_gap_days"] - f["interval80_days"][0]), 1),
+                round(f["due_in_days"] + (f["interval80_days"][1] - f["predicted_gap_days"]), 1)], "model": f.get("model")}
+                  for f in replenish.forecasts(db, c["phone"])][:6]
+        except Exception:
+            fc = []
+        out.append({"id": f"c{i}", "name": str(c["name"]).split(" ")[0], "segment": seg.get(c["phone"]),
+                    "language": c.get("language"), "bought": cnt, "discover": pick, "forecast": fc})
+    m = km.recs.item_map() if km.recs else {"model": None, "items": [], "edges": []}
+    return {"label": "SYNTHETIC customers; discovery model trained on synthetic data. Its gain over simpler methods "
+                     "is not statistically established (evals/RECSYS.md).",
+            "model": m.get("model"), "customers": out,
+            "products": [{"sku": it["sku"], "name": prods.get(it["sku"], {}).get("name", it["sku"]),
+                          "x": it["x"], "y": it["y"]} for it in m.get("items", [])],
+            "similar": m.get("edges", [])}
+
+
 @app.get("/api/twin/strategy")
 def twin_strategy():
     pending = km.db.q("SELECT id, summary, payload, created_at FROM escalations WHERE kind='strategy_change' AND status='open'")
@@ -517,13 +579,36 @@ def _strategy_conditions(body: dict) -> Conditions:
     return c
 
 
+_STRAT_RUNS: dict[str, dict] = {}
+
+
+def _strategy_runs(c: Conditions) -> dict:
+    """Simulation runs depend only on the conditions (fixed seed), so the same runs can be re-judged under any limits."""
+    key = json.dumps(c.__dict__, sort_keys=True)
+    if key not in _STRAT_RUNS:
+        if len(_STRAT_RUNS) > 16:
+            _STRAT_RUNS.pop(next(iter(_STRAT_RUNS)))
+        _STRAT_RUNS[key] = strategy.simulate(c)
+    return _STRAT_RUNS[key]
+
+
+def _warm_simulations():
+    """Pre-compute the default Twin Lab replay and Business × Trust runs so the website opens fast."""
+    try:
+        twin_replay_api({})
+        with _STRAT_LOCK:
+            _strategy_runs(_strategy_conditions({}))
+    except Exception:
+        log.exception("simulation warm-up failed")
+
+
 @app.post("/api/strategy")
 def strategy_check(body: dict | None = None):
     """Protections first, then profit (khatamind/strategy.py). One evaluation at a time."""
     body = body or {}
+    c = _strategy_conditions(body.get("conditions") or {})
     with _STRAT_LOCK:
-        ev = strategy.evaluate(_strategy_conditions(body.get("conditions") or {}),
-                               strategy.Limits.from_dict(body.get("limits")))
+        ev = strategy.evaluate(c, strategy.Limits.from_dict(body.get("limits")), runs=_strategy_runs(c))
     ev["current"] = {"strategy": km.outreach_strategy(), "remind_gap_days": km.reminder_gap_days()}
     return ev
 

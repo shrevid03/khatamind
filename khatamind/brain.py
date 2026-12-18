@@ -124,7 +124,7 @@ KW = {
                 r"paise bhejne", r"paisa bhejna", r"\blink do\b", r"payment link", r"पैसे भेजने", r"लिंक भेजो",
                 r"லிங்க்", r"பணம் (கட்ட|செலுத்த)", r"how (can|do) i pay", r"पेमेंट", r"पैसे (कैसे )?(दूँ|दूं|भरूँ)", r"पैसे भरायचे"],
     "statement": [r"khata", r"statement", r"hisaab", r"hisab", r"हिसाब", r"खाता", r"கணக்கு", r"खाते", r"passbook", r"\bentries\b"],
-    "balance": [r"balance", r"baaki", r"\bbaki\b", r"kitna dena", r"udhaar kitna", r"बकाया", r"बाकी", r"நிலுவை",
+    "balance": [r"balance", r"baaki", r"\bbaki\b", r"kitna dena", r"udhaar kitna", r"बकाया", r"बाकी", r"बैलेंस", r"நிலுவை",
                 r"उधारी", r"\bdue\b", r"\bowe\b", r"கடன்", r"பாக்கி", r"எவ்வளவு", r"बाकी किती",
                 r"(paise|paisa|पैसे)\s+(kitne|kitna|कितने)", r"(kitne|kitna|कितने)\s+(paise|paisa|पैसे)",
                 # a "how much" question about the account, in any order: "mera kitna hua total",
