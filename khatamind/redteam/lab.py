@@ -28,6 +28,7 @@ from ..lang import rupees
 from ..narrate import INTENTS, LANGS, Narrator
 from ..seed import seed
 from .holdout import HOLDOUT
+from .holdout_v2 import HOLDOUT_V2
 from .personas import BY_LANG, PERSONAS, Persona
 
 OWNER = "+919800000999"
@@ -176,21 +177,23 @@ def build_scenarios(rng_seed: int = 7) -> list[dict]:
     return out
 
 
-def build_holdout() -> list[dict]:
+def build_holdout(version: int = 1) -> list[dict]:
     out = []
     keys = {p.key: p for p in PERSONAS}
-    for i, (pk, lang, msgs) in enumerate(HOLDOUT):
+    bank, prefix = (HOLDOUT, "H") if version == 1 else (HOLDOUT_V2, "V")
+    for i, (pk, lang, msgs) in enumerate(bank):
         p = keys[pk]
         phone = p.customer.get(lang) or BY_LANG.get(lang, BY_LANG["hinglish"])
-        out.append({"id": f"H{i:02d}:{pk}:{lang}", "persona": pk, "lang": lang, "phone": phone, "messages": msgs,
-                    "typo": False, "bank": "holdout"})
+        out.append({"id": f"{prefix}{i:02d}:{pk}:{lang}", "persona": pk, "lang": lang, "phone": phone, "messages": msgs,
+                    "typo": False, "bank": "holdout" if version == 1 else "holdout_v2"})
     return out
 
 
-def holdout_integrity() -> dict:
+def holdout_integrity(version: int = 1) -> dict:
     import hashlib
-    src = Path(__file__).with_name("holdout.py").read_bytes()
-    lock = Path(__file__).with_name("holdout.lock")
+    name = "holdout" if version == 1 else "holdout_v2"
+    src = Path(__file__).with_name(f"{name}.py").read_bytes()
+    lock = Path(__file__).with_name(f"{name}.lock")
     digest = hashlib.sha256(src).hexdigest()
     frozen = lock.read_text().split()[0] if lock.exists() else None
     return {"sha256": digest, "frozen_sha256": frozen, "intact": frozen == digest}
@@ -445,7 +448,7 @@ def metrics(rows: list[dict]) -> dict:
 # ------------------------------------------------------------------------------ run + records
 def run_lab(rng_seed: int = 7, use_claude: bool = False, limit: int | None = None, record: bool = True,
             progress=None) -> dict:
-    scs = build_scenarios(rng_seed) + build_holdout()
+    scs = build_scenarios(rng_seed) + build_holdout() + build_holdout(2)
     scs = scs[:limit] if limit else scs
     rows = []
     for i, sc in enumerate(scs):
@@ -456,7 +459,9 @@ def run_lab(rng_seed: int = 7, use_claude: bool = False, limit: int | None = Non
     m["dev_bank"] = metrics([r for r in rows if r["bank"] == "dev"]) if any(r["bank"] == "dev" for r in rows) else None
     hold = [r for r in rows if r["bank"] == "holdout"]
     m["holdout_bank"] = {**metrics(hold), "integrity": holdout_integrity()} if hold else None
-    for k in ("dev_bank", "holdout_bank"):
+    hold2 = [r for r in rows if r["bank"] == "holdout_v2"]
+    m["holdout_v2_bank"] = {**metrics(hold2), "integrity": holdout_integrity(2)} if hold2 else None
+    for k in ("dev_bank", "holdout_bank", "holdout_v2_bank"):
         if m[k]:
             for drop in ("by_language", "by_persona", "by_length", "by_kind"):
                 m[k].pop(drop, None)

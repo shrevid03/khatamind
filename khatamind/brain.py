@@ -101,7 +101,9 @@ KW = {
                     r"\bstop\b.{0,20}\b(reminders?|messages?|msgs?)\b",
                     # "koi reminder nahi chahiye", "कोई रिमाइंडर नहीं चाहिए", "offer wala msg mat bhejna"
                     r"(reminders?|messages?|msgs?|offers?|रिमाइंडर|मैसेज|ऑफ़र)\s+(nahi|नहीं|नको)\s*(chahiye|चाहिए|पाहिजे)?",
-                    r"(msgs?|messages?|मैसेज)\s+mat\s+bhejna"],
+                    r"(msgs?|messages?|मैसेज)\s+mat\s+bhejna",
+                    r"(मेसेज|मेसेजेस|मैसेज|रिमाइंडर|आठवण)\S*\s+(पाठवू|पाठवणे)\s+(नका|नको)", r"பாட்டு?\s*அனுப்ப வேண்டாம்",
+                    r"(மெசேஜ்|நினைவூட்டல்)\S*\s+(அனுப்ப(ாதீங்க|ாதே| வேண்டாம்))"],
     "consent_on": [r"remind", r"yaad dila", r"याद दिला", r"start reminders", r"நினைவூட்டு", r"आठवण"],
     "dispute": [r"galat", r"\bwrong\b", r"गलत", r"ग़लत", r"चूक", r"தவறு", r"maine nahi liya", r"dispute",
                 r"not mine", r"zyada likha", r"தப்பு", r"தப்பா",
@@ -109,23 +111,30 @@ KW = {
                 # "maine kuch nahi kharida", "charged me twice", "300 ज़्यादा लिखा है", "mere naam pe kyun"
                 r"nahi\s+(kharid|khareed|liya|mangaya|mangwaya)", r"नहीं\s+(खरीद|लिया|मंगाया)",
                 r"charged?\s+(me\s+)?(twice|double|extra|more)", r"double\s+(charge|entry)",
-                r"(zyada|jyada|ज़्यादा|ज्यादा|जास्त)\s*(likh|लिख|लिहि)", r"mere naam (pe|par) kyu", r"मेरे नाम (पे|पर) क्यों"],
-    "human": [r"owner se baat", r"baat karni", r"baat karao", r"call me", r"talk to (the )?owner", r"दुकानदार से",
+                r"(zyada|jyada|ज़्यादा|ज्यादा|जास्त)\s*(likh|लिख|लिहि)", r"mere naam (pe|par) kyu", r"मेरे नाम (पे|पर) क्यों",
+                r"(isn'?t|is not|wasn'?t|not)\s+(mine|me)\b", r"never (bought|ordered|took)", r"extra\s+(jud|jod|lag|add)",
+                r"(hisaab|hisab|khata|account)\s+(galat|wrong)"],
+    "human": [r"owner se baat", r"baat karni", r"baat karao", r"call me", r"talk to (the )?owner", r"(talk|speak) (to|with) .{0,20}\b(owner|shopkeeper|manager)\b", r"दुकानदार से",
               r"\bhuman\b", r"insaan", r"मालिक", r"बात करा", r"உரிமையாளர", r"முதலாளி", r"பேசணும்", r"பேச வேண்டும்",
               r"मालकांशी", r"बोलायचं", r"real person", r"\bperson\b.{0,15}\b(talk|speak)|\b(talk|speak)\b.{0,20}\bperson\b",
-              r"इंसान", r"आदमी से बात", r"बात करनी है", r"bhaiya se baat", r"seth se baat"],
+              r"इंसान", r"आदमी से बात", r"बात करनी है", r"bhaiya se baat", r"seth se baat",
+              r"(bhaiya|owner|malik|maalik|seth|uncle|dukaan ?wale)\w*\s+(ko\s+)?(bulao|bulaiye|bulana)",
+              r"(भैया|मालिक|दुकानदार)\s+को\s+बुला", r"கடைக்காரர"],
     "pay_upi": [r"\bupi\b", r"\bpay\b", r"payment", r"pay karna", r"भुगतान", r"link bhejo", r"gpay", r"phonepe", r"paytm",
-                r"paise bhejne", r"paisa bhejna", r"\blink do\b", r"payment link", r"पैसे भेजने", r"लिंक भेजो"],
+                r"paise bhejne", r"paisa bhejna", r"\blink do\b", r"payment link", r"पैसे भेजने", r"लिंक भेजो",
+                r"லிங்க்", r"பணம் (கட்ட|செலுத்த)", r"how (can|do) i pay", r"पेमेंट", r"पैसे (कैसे )?(दूँ|दूं|भरूँ)", r"पैसे भरायचे"],
     "statement": [r"khata", r"statement", r"hisaab", r"hisab", r"हिसाब", r"खाता", r"கணக்கு", r"खाते", r"passbook", r"\bentries\b"],
     "balance": [r"balance", r"baaki", r"\bbaki\b", r"kitna dena", r"udhaar kitna", r"बकाया", r"बाकी", r"நிலுவை",
-                r"उधारी", r"\bdue\b", r"\bowe\b", r"கடன்",
+                r"उधारी", r"\bdue\b", r"\bowe\b", r"கடன்", r"பாக்கி", r"எவ்வளவு", r"बाकी किती",
+                r"(paise|paisa|पैसे)\s+(kitne|kitna|कितने)", r"(kitne|kitna|कितने)\s+(paise|paisa|पैसे)",
                 # a "how much" question about the account, in any order: "mera kitna hua total",
                 # "account mein kitna pending hai", "कितना बाकी है"
                 r"(kitna|kitne|कितना|कितने|how much)\b.{0,30}\b(hua|total|pending|account|bana|due)\b",
                 r"\b(total|pending|account)\b.{0,30}\b(kitna|kitne|how much)\b"],
     "confirm_khata": [r"udhaa?r", r"उधार", r"khate (me|mein)", r"likh (do|lo|dijiye)", r"\bcredit\b", r"கணக்கில்",
                       r"\bkhata\b", r"कणக்கு", r"கணக்கு", r"கடன்", r"on (my )?account", r"put it on",
-                      r"\bmy tab\b", r"\bon tab\b", r"account (pe|par|mein)"],
+                      r"\bmy tab\b", r"\bon tab\b", r"account (pe|par|mein)",
+                      r"खाते\s*(में|मे|पर|पे)", r"(लिख|डाल)\s*(दो|दीजिए|दीजिये|लो)", r"खात्यावर", r"खात्यात", r"கணக்குல"],
     "yes": [r"^\s*(haan|han|ha|yes|ok|okay|theek|thik|हाँ|हां|हा|हो|ஆம்|சரி|ji|confirm|bhej do|send)" + END],
     "no": [r"^\s*(nahi|nahin|no|नहीं|नही|नाही|இல்லை|வேண்டாம்)" + END],
     "cancel": [r"cancel", r"रद्द", r"mat bhejo", r"ரத்து", r"rehne do", r"rehne dijiye", r"रहने दो", r"chhod do",
@@ -298,12 +307,17 @@ def understand_rules(text: str, products: list[dict], ctx: dict) -> Understandin
     elif _match("consent_on", text) and not re.search(
             r"\b(band|stop|mat|nahi|nahin|don'?t|do not|never|no more)\b|बंद|मत|नहीं|नको|வேண்டாம்", text, re.I):
         u.intent = "consent_on"   # never read "remindr band karo" as a request FOR reminders
+    elif pending and re.search(r"udhaa?r|उधार|\bcredit\b|on (my )?(account|tab)|khate (me|mein)|खाते\s*(में|मे)|கணக்கில்", text, re.I) \
+            and not re.search(r"\b(nahi|nahin|not|no|don'?t)\b|नहीं|मत", text, re.I):
+        u.intent = "confirm_khata"
     elif pending and _match("pay_upi", text):
         u.intent = "pay_upi"
     elif pending and _match("cancel", text):
         u.intent = "cancel"
-    elif pending and (_match("confirm_khata", text) or _match("yes", text)):
+    elif pending and _match("confirm_khata", text):
         u.intent = "confirm_khata"
+    elif pending and _match("yes", text):
+        u.intent = "yes"            # the engine asks "khata or UPI?" unless the owner already fixed the mode
     elif pending and _match("no", text):
         u.intent = "cancel"
     else:

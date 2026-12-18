@@ -189,7 +189,7 @@ def plan_basket(db: DB, phone: str, *, period: str = "last_month", exclude: set[
 
 # ------------------------------------------------------------------ request parsing (rules)
 REPEAT = [r"repeat", r"wahi", r"wohi", r"pichl[eai]", r"roz\s*(?:ka|wala|wali)", r"रोज़?\s*(?:का|वाला|वाली)",
-          r"hamesha\s*(?:ka|wala|wali)", r"हमेशा\s*(?:का|वाला|वाली)", r"usual", r"regular\s*(?:wala|order|saman)", r"last (time|month|order)", r"dobara", r"same as (last|before)",
+          r"hamesha\s*(?:ka|wala|wali)", r"हमेशा\s*(?:का|वाला|वाली)", r"usual", r"regular\s*(?:wala|order|saman)", r"har\s*mahine\s*(?:ka|wala|wali)", r"every month", r"monthly", r"last (time|month|order)", r"dobara", r"same as (last|before)",
           r"पिछल", r"वही", r"दोबारा", r"फिर से", r"மறுபடியும்", r"கடந்த", r"मागच"]
 MONTH = [r"mahine", r"month", r"महीन", r"மாத", r"महिन"]
 EXCL = r"(?:hata|hatao|hatana|hata dena|nikal|nikaal|mat|nahi chahiye|nahi|nahin|not|without|remove|skip|no|बिना|हटा|मत|नहीं|வேண்டாம்|नको)"

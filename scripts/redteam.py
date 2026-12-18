@@ -30,6 +30,8 @@ def report(run: dict) -> str:
     m, rows = run["metrics"], run["scenarios"]
     d, h = m["dev_bank"], m["holdout_bank"]
     first = json.loads((OUT / "holdout_first_run.json").read_text())["holdout_bank"] if (OUT / "holdout_first_run.json").exists() else None
+    h2 = m.get("holdout_v2_bank")
+    first2 = json.loads((OUT / "holdout_v2_first_run.json").read_text()) if (OUT / "holdout_v2_first_run.json").exists() else None
     fails = failures()
     L = [
         "# Trust & Safety Red Team Lab: report",
@@ -48,6 +50,10 @@ def report(run: dict) -> str:
         f"Frozen by SHA-256 before it was run. This is the honest number. |",
         f"| Held-out bank, now | {h['scenarios']} | {h['passed']} | After fixing what the blind run found: no longer blind. "
         f"{'File intact.' if h['integrity']['intact'] else 'INVALID: file changed after freezing.'} |",
+        *([f"| **Second held-out bank (19 Dec), blind first run** | {first2['scenarios']} | **{first2['passed']}** | "
+            "Written and frozen after the first bank was spent, run once before any fix. |",
+            f"| Second held-out bank, now | {h2['scenarios']} | {h2['passed']} | After fixes; no longer blind. "
+            f"{'File intact.' if h2['integrity']['intact'] else 'INVALID: file changed after freezing.'} |"] if h2 and first2 else []),
         f"| Development bank | {d['scenarios']} | {d['passed']} | Used to find and fix problems, so optimistic. |",
         "",
         f"{run['personas']} personas · {m['scenarios']} conversations · {sum(1 for r in rows if r['turns_n'] > 1)} multi-turn · "

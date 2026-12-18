@@ -11,7 +11,7 @@ from .db import DB
 # sku, name, hindi, unit, price, stock, category, aliases
 CATALOGUE = [
     ("ATTA5", "Aashirvaad Atta 5kg", "आटा 5 किलो", "pack", 285, 18, "staples", ["atta", "aata", "आटा", "gehu", "maavu", "மாவு", "पीठ"]),
-    ("RICE5", "Basmati Rice 5kg", "चावल 5 किलो", "pack", 520, 10, "staples", ["rice", "chawal", "चावल", "arisi", "அரிசி", "tandul", "तांदूळ"]),
+    ("RICE5", "Basmati Rice 5kg", "चावल 5 किलो", "pack", 520, 10, "staples", ["rice", "chawal", "चावल", "arisi", "அரிசி", "tandul", "तांदूळ", "basmati", "बासमती"]),
     ("DAL1", "Toor Dal 1kg", "तूर दाल 1 किलो", "kg", 165, 25, "staples", ["dal", "daal", "toor", "arhar", "दाल", "paruppu", "பருப்பு", "डाळ"]),
     ("SUGAR1", "Sugar 1kg", "चीनी 1 किलो", "kg", 46, 40, "staples", ["sugar", "chini", "cheeni", "चीनी", "shakkar", "sakkarai", "சர்க்கரை", "sakhar", "साखर"]),
     ("SALT1", "Tata Salt 1kg", "नमक", "pack", 28, 50, "staples", ["salt", "namak", "नमक", "uppu", "உப்பு", "meeth", "मीठ"]),
@@ -28,7 +28,7 @@ CATALOGUE = [
     ("CHIPS", "Lays Chips", "चिप्स", "pack", 20, 50, "snacks", ["chips", "lays", "चिप्स"]),
     ("TEA250", "Tata Tea Gold 250g", "चाय पत्ती", "pack", 145, 20, "beverages", ["tea", "chai", "chai patti", "चाय", "theyilai", "தேயிலை", "चहा"]),
     ("COFFEE", "Bru Coffee 100g", "कॉफी", "jar", 175, 10, "beverages", ["coffee", "bru", "kaapi", "காபி"]),
-    ("SOAP", "Lifebuoy Soap", "साबुन", "bar", 38, 40, "personal", ["soap", "sabun", "साबुन", "sopu", "சோப்பு"]),
+    ("SOAP", "Lifebuoy Soap", "साबुन", "bar", 38, 40, "personal", ["soap", "sabun", "साबुन", "sopu", "சோப்பு", "lifebuoy", "साबण"]),
     ("SHAMPOO", "Clinic Plus Sachet (10)", "शैम्पू", "strip", 20, 30, "personal", ["shampoo", "शैम्पू"]),
     ("TOOTHPASTE", "Colgate 100g", "टूथपेस्ट", "tube", 55, 25, "personal", ["toothpaste", "colgate", "manjan", "मंजन"]),
     ("SURF1", "Surf Excel 1kg", "सर्फ", "pack", 135, 20, "home", ["surf", "detergent", "washing powder", "सर्फ"]),
@@ -42,7 +42,7 @@ CATALOGUE = [
     ("OILSTORE", "Store-brand Sunflower Oil 1L", "सनफ्लावर तेल (स्टोर ब्रांड)", "bottle", 125, 25, "staples", ["store oil", "sasta tel"]),
     ("TEAPREM", "Tata Tea Premium 250g", "टाटा टी प्रीमियम", "pack", 120, 15, "beverages", ["tata premium", "premium chai"]),
     ("SUJI", "Suji / Rava 500g", "सूजी", "pack", 42, 18, "staples", ["suji", "sooji", "rava", "सूजी", "ravai", "ரவை"]),
-    ("POHA1", "Poha 500g", "पोहा", "pack", 38, 0, "staples", ["poha", "पोहा", "aval"]),  # out of stock on purpose
+    ("POHA1", "Poha 500g", "पोहा", "pack", 38, 0, "staples", ["poha", "पोहा", "aval", "அவல்"]),  # out of stock on purpose
     ("BESAN", "Besan 500g", "बेसन", "pack", 60, 12, "staples", ["besan", "बेसन", "kadalai maavu"]),
     ("GHEE", "Amul Ghee 500ml", "घी", "jar", 330, 8, "dairy", ["ghee", "घी", "nei", "நெய்", "tup", "तूप"]),
 ]

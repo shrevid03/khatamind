@@ -517,7 +517,12 @@ class KhataMind:
 
     def _on_yes(self, phone, lang, u, pend):
         if pend:
-            return self._finalize(phone, lang, pend, self._owner_preapproval(pend).get("mode", "khata"))
+            mode = self._owner_preapproval(pend).get("mode")
+            if mode:
+                return self._finalize(phone, lang, pend, mode)
+            # a bare "haan" does not answer "khata or UPI?": ask, never pick udhaar for the customer
+            self.db.log(phone, "ai", "clarify:payment_mode", f"order #{pend['id']}")
+            return t("which_payment", lang, amount=rupees(pend["total"]))
         nudged = self.db.one("SELECT ts FROM timeline WHERE phone=? AND step='outbound:reorder_nudge' AND ts>=? "
                              "ORDER BY id DESC", (phone, time.time() - self.s.secs(days=2)))
         if nudged:

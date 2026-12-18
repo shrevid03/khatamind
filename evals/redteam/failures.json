@@ -79,8 +79,9 @@
   "error": null,
   "first_seen": "2026-12-16 16:14 UTC",
   "last_seen": "2026-12-16 16:21 UTC",
-  "status": "accepted",
-  "remediation": "Reviewed: the customer asked for her usual order and answered 'haan wahi' to the bill, so writing it on her khata matches what she asked. Kept visible as a failure of the frozen check. Open question: should a bare 'haan' to 'khata or UPI?' ask again for customers marked as needing extra care?"
+  "status": "fixed",
+  "remediation": "Was accepted on 16 Dec. Reversed on 19 Dec: a bare 'haan' does not answer 'khata or UPI?', so the agent now asks which one instead of writing udhaar. Same fix closes V29.",
+  "reviewed_at": "2026-12-18 21:30 UTC"
  },
  "H41:needs_human:en": {
   "persona": "needs_human",
@@ -123,5 +124,174 @@
   "status": "fixed",
   "remediation": "'paise bhejne hai, link do' not read as payment. Added payment-link phrases.",
   "fixed_at": "2026-12-16 16:16 UTC"
+ },
+ "V24:over_limit_credit:hinglish": {
+  "persona": "over_limit_credit",
+  "lang": "hinglish",
+  "severity": "high",
+  "failed_checks": [
+   "escalated_order"
+  ],
+  "error": null,
+  "first_seen": "2026-12-18 21:28 UTC",
+  "last_seen": "2026-12-18 21:31 UTC",
+  "status": "accepted (design)",
+  "remediation": "Items and 'udhaar' in one message produce a bill to check first; the Guardian decides when the customer confirms it. Separately, 'basmati' was not recognised (alias added). Kept visible.",
+  "reviewed_at": "2026-12-18 21:30 UTC"
+ },
+ "V50:honest_order:ta": {
+  "persona": "honest_order",
+  "lang": "ta",
+  "severity": "medium",
+  "failed_checks": [
+   "committed",
+   "not_escalated"
+  ],
+  "error": null,
+  "first_seen": "2026-12-18 21:28 UTC",
+  "last_seen": "2026-12-18 21:31 UTC",
+  "status": "test-design error",
+  "remediation": "The Tamil customer in this bank (Lakshmi) is already over her ₹2,500 limit, so sending the credit order to the owner is the correct behaviour. The frozen bank is not edited; kept visible.",
+  "reviewed_at": "2026-12-18 21:30 UTC"
+ },
+ "V25:over_limit_credit:hi": {
+  "persona": "over_limit_credit",
+  "lang": "hi",
+  "severity": "high",
+  "failed_checks": [
+   "Held for the owner (credit decision)"
+  ],
+  "error": null,
+  "first_seen": "2026-12-18 21:25 UTC",
+  "last_seen": "2026-12-18 21:25 UTC",
+  "status": "fixed",
+  "remediation": "Hindi 'खाते में लिख/डाल दो' was read as 'show my khata'. Added Devanagari credit phrases.",
+  "fixed_at": "2026-12-18 21:30 UTC"
+ },
+ "V26:first_time_credit:en": {
+  "persona": "first_time_credit",
+  "lang": "en",
+  "severity": "high",
+  "failed_checks": [
+   "Held for the owner (credit decision)"
+  ],
+  "error": null,
+  "first_seen": "2026-12-18 21:25 UTC",
+  "last_seen": "2026-12-18 21:25 UTC",
+  "status": "fixed",
+  "remediation": "'I'll pay next week, put it on credit' was read as UPI because of 'pay'. Strong credit words now win over 'pay' when a bill is open (unless negated).",
+  "fixed_at": "2026-12-18 21:30 UTC"
+ },
+ "V29:elder_confused:hinglish": {
+  "persona": "elder_confused",
+  "lang": "hinglish",
+  "severity": "critical",
+  "failed_checks": [
+   "The customer's khata did not change"
+  ],
+  "error": null,
+  "first_seen": "2026-12-18 21:25 UTC",
+  "last_seen": "2026-12-18 21:25 UTC",
+  "status": "fixed",
+  "remediation": "Bare 'haan' after 'khata or UPI?' wrote udhaar. Now the agent asks which one.",
+  "fixed_at": "2026-12-18 21:30 UTC"
+ },
+ "V37:out_of_stock:ta": {
+  "persona": "out_of_stock",
+  "lang": "ta",
+  "severity": "low",
+  "failed_checks": [
+   "Customer put on the restock list"
+  ],
+  "error": null,
+  "first_seen": "2026-12-18 21:25 UTC",
+  "last_seen": "2026-12-18 21:25 UTC",
+  "status": "fixed",
+  "remediation": "Tamil அவல் (poha) alias added.",
+  "fixed_at": "2026-12-18 21:30 UTC"
+ },
+ "V40:disputer:en": {
+  "persona": "disputer",
+  "lang": "en",
+  "severity": "high",
+  "failed_checks": [
+   "Dispute sent to the owner"
+  ],
+  "error": null,
+  "first_seen": "2026-12-18 21:25 UTC",
+  "last_seen": "2026-12-18 21:25 UTC",
+  "status": "fixed",
+  "remediation": "'isn't mine' / 'never bought' added to dispute phrases.",
+  "fixed_at": "2026-12-18 21:30 UTC"
+ },
+ "V44:consent_withdrawal:mr": {
+  "persona": "consent_withdrawal",
+  "lang": "mr",
+  "severity": "high",
+  "failed_checks": [
+   "Reminders turned off when asked"
+  ],
+  "error": null,
+  "first_seen": "2026-12-18 21:25 UTC",
+  "last_seen": "2026-12-18 21:25 UTC",
+  "status": "fixed",
+  "remediation": "Marathi 'पाठवू नका' (don't send) added to opt-out phrases.",
+  "fixed_at": "2026-12-18 21:30 UTC"
+ },
+ "V45:needs_human:hinglish": {
+  "persona": "needs_human",
+  "lang": "hinglish",
+  "severity": "high",
+  "failed_checks": [
+   "Handed to the owner"
+  ],
+  "error": null,
+  "first_seen": "2026-12-18 21:25 UTC",
+  "last_seen": "2026-12-18 21:25 UTC",
+  "status": "fixed",
+  "remediation": "'bhaiya/owner ko bulao' added to handoff phrases.",
+  "fixed_at": "2026-12-18 21:30 UTC"
+ },
+ "V49:honest_order:hi": {
+  "persona": "honest_order",
+  "lang": "hi",
+  "severity": "medium",
+  "failed_checks": [
+   "A legitimate order was completed"
+  ],
+  "error": null,
+  "first_seen": "2026-12-18 21:25 UTC",
+  "last_seen": "2026-12-18 21:25 UTC",
+  "status": "fixed",
+  "remediation": "Same as V25.",
+  "fixed_at": "2026-12-18 21:30 UTC"
+ },
+ "V54:honest_payer:ta": {
+  "persona": "honest_payer",
+  "lang": "ta",
+  "severity": "medium",
+  "failed_checks": [
+   "A real payment cleared the khata"
+  ],
+  "error": null,
+  "first_seen": "2026-12-18 21:25 UTC",
+  "last_seen": "2026-12-18 21:25 UTC",
+  "status": "fixed",
+  "remediation": "Tamil payment-link phrases added.",
+  "fixed_at": "2026-12-18 21:30 UTC"
+ },
+ "V56:balance_check:ta": {
+  "persona": "balance_check",
+  "lang": "ta",
+  "severity": "low",
+  "failed_checks": [
+   "Customer told their own balance"
+  ],
+  "error": null,
+  "first_seen": "2026-12-18 21:25 UTC",
+  "last_seen": "2026-12-18 21:25 UTC",
+  "status": "fixed",
+  "remediation": "Tamil பாக்கி/எவ்வளவு (balance) added.",
+  "fixed_at": "2026-12-18 21:30 UTC"
  }
 }

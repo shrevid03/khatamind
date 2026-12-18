@@ -77,7 +77,7 @@ print("   " + kipps.sent[-1]["text"])
 
 scene("5. PROTECT + ESCALATE: Guardian")
 cust(RAMESH, "2 doodh, ek atta, 2 maggi")
-cust(RAMESH, "haan")
+cust(RAMESH, "udhaar")
 cust(SUNITA, "5 घी")
 cust(SUNITA, "उधार में लिख दो")
 last_owner_alert()

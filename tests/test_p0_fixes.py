@@ -252,7 +252,7 @@ def test_restock_never_offers_more_than_is_free(ghee_gone):
 def test_restock_offer_converts_on_yes_and_is_sent_once(ghee_gone):
     km = ghee_gone
     km.restock("GHEE", 3)
-    say(km, PRIYA, "yes")
+    say(km, PRIYA, "khata")
     assert _waitlist(km, PRIYA)["status"] == "converted"
     assert stock(km, "GHEE") == 1
     sent = len([m for m in km.kipps.sent if m["to"] == PRIYA])

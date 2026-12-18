@@ -435,8 +435,10 @@ def evidence():
     ev = _load("results.json").get("summary") or {}
     if ev:
         rows += [{"area": "Conversation agent", "label": "SYNTHETIC EXPERIMENT", "source": "evals/REPORT.md",
-                  "claim": f"Dev scenarios {ev['dev'][0]}/{ev['dev'][1]}; held-out (not tuned on) {ev['holdout'][0]}/{ev['holdout'][1]}; "
-                           f"safety {ev['safety_scenarios'] - len(ev['safety_violations'])}/{ev['safety_scenarios']}"}]
+                  "claim": f"Fresh held-out set (frozen): blind first run {(ev.get('v2_first_run') or ['?', '?'])[0]}/{(ev.get('v2_first_run') or ['?', '?'])[1]}, "
+                           f"now {(ev.get('holdout_v2') or ['?', '?'])[0]}/{(ev.get('holdout_v2') or ['?', '?'])[1]} (no longer blind). Old held-out, now regression, "
+                           f"{ev['holdout'][0]}/{ev['holdout'][1]} (blind first run 14/26). Dev {ev['dev'][0]}/{ev['dev'][1]} (used for fixes, optimistic). "
+                           f"Safety {ev['safety_scenarios'] - len(ev['safety_violations'])}/{ev['safety_scenarios']}. Rule engine only."}]
     fc = _load("forecast_results.json")
     if fc.get("test"):
         t = fc["test"]
@@ -630,6 +632,8 @@ def redteam_summary():
         "status": {k: _RT[k] for k in ("running", "done", "total", "error")},
         "run": {k: v for k, v in (r or {}).items() if k != "scenarios"} or None,
         "holdout_first_run": json.loads(first.read_text())["holdout_bank"] if first.exists() else None,
+        "holdout_v2_first_run": {k: v for k, v in json.loads((OUT / "holdout_v2_first_run.json").read_text()).items()
+                                 if k in ("passed", "scenarios", "run_at")} if (OUT / "holdout_v2_first_run.json").exists() else None,
         "rows": [{**{k: x[k] for k in keep}, "failed": [c["label"] for c in x["checks"] if not c["ok"]]}
                  for x in (r or {}).get("scenarios", [])],
         "failures": failures(),

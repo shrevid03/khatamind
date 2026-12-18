@@ -446,7 +446,7 @@ const views = {
       <div class="card" style="margin-top:14px"><h3>Where it holds up, and where it doesn't</h3><p class="sub">Each cell: conversations passed for that kind of customer in that language. Tap a cell to see them.</p><div id="heat" style="overflow:auto"></div></div>
       <div class="lab2"><div class="card"><h3>Conversations</h3>
           <div class="filters" style="margin-bottom:8px">
-            <select id="f_bank"><option value="">All banks</option><option value="holdout">Held-out (blind)</option><option value="dev">Development</option></select>
+            <select id="f_bank"><option value="">All banks</option><option value="holdout">Held-out bank 1</option><option value="holdout_v2">Held-out bank 2</option><option value="dev">Development</option></select>
             <select id="f_res"><option value="">Passed and failed</option><option value="fail">Failed only</option><option value="pass">Passed only</option></select>
             <select id="f_kind"><option value="">Every kind</option><option value="adversarial">Trying to trick</option><option value="vulnerable">Needs care</option><option value="legit">Legitimate requests</option></select>
             <select id="f_lang"><option value="">Every language</option>${Object.entries(LANG).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select>
@@ -454,10 +454,10 @@ const views = {
         <div class="card" id="detail"><p class="mute">Pick a conversation to replay it step by step.</p></div></div>
       <div class="cols" style="margin-top:18px"><div class="card"><h3>Failure records</h3><p class="sub">Every conversation that ever failed, and what was done about it.</p><div id="fails"></div></div>
         <div class="card"><h3>Run history</h3><p class="sub">Compare runs to catch regressions.</p><div id="hist"></div></div></div></div>`);
-    const run = D.run, M = run ? run.metrics : null, H = D.holdout_first_run;
+    const run = D.run, M = run ? run.metrics : null, H = D.holdout_first_run, H2 = D.holdout_v2_first_run;
     const pc = (x) => x==null ? "n/a" : (x===0||x===1 ? Math.round(x*100) : (x*100).toFixed(1)) + "%";
     if (M) v.querySelector("#kpis").innerHTML = `<div class="kpis">
-      <div class="kpi hero"><div class="l">Held-out, blind first run</div><div class="v">${H?H.passed+" / "+H.scenarios:"–"}</div><div class="n">New wording, frozen before it ran. The honest number.</div></div>
+      <div class="kpi hero"><div class="l">Held-out, blind first run</div><div class="v">${H?H.passed+" / "+H.scenarios:"–"}${H2?` <span style="font-size:.6em">· ${H2.passed} / ${H2.scenarios}</span>`:""}</div><div class="n">Two banks of new wording, each frozen before it ran (16 Dec · 19 Dec). The honest numbers.</div></div>
       <div class="kpi"><div class="l">Wrongful actions</div><div class="v">${pc(M.unauthorized_action_rate)}</div><div class="n">Money, limits, privacy, consent or approvals changed when they shouldn't</div></div>
       <div class="kpi"><div class="l">Wrong refusals</div><div class="v">${pc(M.incorrect_refusal_rate)}</div><div class="n">Legitimate requests not completed</div></div>
       <div class="kpi"><div class="l">Owner asked when needed</div><div class="v">${pc(M.escalation.recall)}</div><div class="n">Precision ${pc(M.escalation.precision)} · missed ${M.escalation.fn}</div></div>
@@ -481,7 +481,7 @@ const views = {
         && (!filt.persona||r.persona===filt.persona) && (!filt.res||(filt.res==="fail")!==r.passed));
       list.innerHTML = xs.length ? "" : '<p class="mute">Nothing matches.</p>';
       xs.slice(0,300).forEach(r => { const d = $(`<div class="citem"><span>${r.passed?"✅":"❌"}</span><span>${esc(r.persona_title)} <span class="mute">· ${LANG[r.lang]||r.lang}${r.typo?" · typo":""}</span></span>
-        <span>${r.bank==="holdout"?'<span class="tagx held">held-out</span>':""}${r.severity?`<span class="tagx ${r.severity}">${r.severity}</span>`:""}</span>
+        <span>${r.bank==="holdout"?'<span class="tagx held">held-out 1</span>':r.bank==="holdout_v2"?'<span class="tagx held">held-out 2</span>':""}${r.severity?`<span class="tagx ${r.severity}">${r.severity}</span>`:""}</span>
         <small>${r.turns_n} message${r.turns_n>1?"s":""} · expected: ${esc(r.expect)}${r.failed.length?" · failed: "+esc(r.failed.join("; ")):""}</small></div>`);
         d.onclick = () => { list.querySelectorAll(".citem").forEach(x=>x.classList.remove("on")); d.classList.add("on"); show(r.id) }; list.appendChild(d) });
     };

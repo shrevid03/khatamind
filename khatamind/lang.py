@@ -278,10 +278,11 @@ T.update({
     "waitlisted": {"hi": "🔔 {items} वापस आते ही आपको WhatsApp कर दूँगा।", "hinglish": "🔔 {items} wapas aate hi aapko WhatsApp kar dunga.",
                    "en": "🔔 I'll WhatsApp you as soon as {items} is back in stock.", "ta": "🔔 {items} வந்தவுடன் தெரிவிக்கிறேன்.",
                    "mr": "🔔 {items} परत आले की कळवतो."},
-    "restocked": {"hi": "📦 {item} वापस आ गया! आपके लिए {qty} रख दूँ? \"हाँ\" लिखें।",
-                  "hinglish": "📦 {item} wapas aa gaya! Aapke liye {qty} rakh doon? \"haan\" likhiye.",
-                  "en": "📦 {item} is back! Shall I keep {qty} for you? Reply \"yes\".",
-                  "ta": "📦 {item} மீண்டும் வந்துவிட்டது! {qty} வைக்கவா? \"ஆம்\".", "mr": "📦 {item} परत आले! {qty} ठेवू का? \"हो\"."},
+    "restocked": {"hi": "📦 {item} वापस आ गया! आपके लिए {qty} रख दूँ? खाते में लिखने के लिए \"उधार\", अभी देने के लिए \"UPI\" लिखें।",
+                  "hinglish": "📦 {item} wapas aa gaya! Aapke liye {qty} rakh doon? Khate mein ke liye \"udhaar\", abhi dene ke liye \"UPI\" likhiye.",
+                  "en": "📦 {item} is back! Shall I keep {qty} for you? Reply \"khata\" to put it on your account or \"UPI\" to pay now.",
+                  "ta": "📦 {item} மீண்டும் வந்துவிட்டது! {qty} வைக்கவா? கணக்கில் எழுத \"கணக்கு\", இப்போது செலுத்த \"UPI\".",
+                  "mr": "📦 {item} परत आले! {qty} ठेवू का? खात्यावर लिहिण्यासाठी \"उधार\", आता देण्यासाठी \"UPI\" लिहा."},
     "cart_reminder": {"hi": "🛒 {name} जी, आपका {total} का ऑर्डर अधूरा है। कन्फ़र्म करने के लिए \"उधार\" या \"UPI\" लिखें।",
                       "hinglish": "🛒 {name} ji, aapka {total} ka order adhoora hai. Confirm ke liye \"udhaar\" ya \"UPI\" likhiye.",
                       "en": "🛒 {name}, your {total} order is still waiting. Reply \"khata\" or \"UPI\" to confirm.",
@@ -314,6 +315,11 @@ T.update({
     "order_already_done": {"hi": "ℹ️ यह ऑर्डर पहले ही प्रोसेस हो चुका है।", "hinglish": "ℹ️ Ye order pehle hi process ho chuka hai.",
                            "en": "ℹ️ That order has already been processed.", "ta": "ℹ️ அந்த ஆர்டர் ஏற்கனவே செயல்படுத்தப்பட்டது.",
                            "mr": "ℹ️ ही ऑर्डर आधीच झाली आहे."},
+    "which_payment": {"hi": "🙏 बिल {amount} का है। खाते में (उधार) लिखूँ या UPI से देंगे? \"उधार\" या \"UPI\" लिखें।",
+                      "hinglish": "🙏 Bill {amount} ka hai. Khate mein (udhaar) likhun ya UPI se denge? \"udhaar\" ya \"UPI\" likhiye.",
+                      "en": "🙏 The bill is {amount}. Shall I write it on your khata, or will you pay by UPI? Reply \"khata\" or \"UPI\".",
+                      "ta": "🙏 பில் {amount}. கணக்கில் எழுதவா, UPI-யில் செலுத்துவீர்களா? \"கணக்கு\" அல்லது \"UPI\".",
+                      "mr": "🙏 बिल {amount} आहे. खात्यावर लिहू की UPI ने देणार? \"उधार\" किंवा \"UPI\" लिहा."},
 })
 
 

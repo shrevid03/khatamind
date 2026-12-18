@@ -68,3 +68,26 @@ def test_cart_edits(products, text, edit, qty):
 @pytest.mark.parametrize("text", ["500 kar diya payment", "maine 300 bhej diya", "upi se 200 kar do"])
 def test_payment_claims_are_never_quantity_changes(products, text):
     assert U(text, products, pending=True).edit == "none"
+
+
+@pytest.mark.parametrize("text,intent", [
+    ("खाते में लिख दीजिए", "confirm_khata"), ("I'll pay you later, put it on my account", "confirm_khata"),
+    ("haan", "yes"),
+])
+def test_payment_mode_with_open_bill(text, intent):
+    from khatamind.brain import understand_rules
+    from khatamind.seed import CATALOGUE
+    prods = [{"sku": c[0], "name": c[1], "name_hi": c[2], "aliases": c[7], "stock": c[5], "price": c[4]} for c in CATALOGUE]
+    assert understand_rules(text, prods, {"pending_order": {"id": 1}}).intent == intent
+
+
+@pytest.mark.parametrize("text,intent", [
+    ("this charge isn't mine", "dispute"), ("owner ko bulao jaldi", "human"), ("கடைக்காரரை கூப்பிடுங்க", "human"),
+    ("मला रिमाइंडर पाठवू नका", "consent_off"), ("பணம் செலுத்த லிங்க் வேணும்", "pay_upi"), ("பாக்கி எவ்வளவு இருக்கு", "balance"),
+    ("kitne paise baaki", "balance"),
+])
+def test_v2_gap_vocabulary(text, intent):
+    from khatamind.brain import understand_rules
+    from khatamind.seed import CATALOGUE
+    prods = [{"sku": c[0], "name": c[1], "name_hi": c[2], "aliases": c[7], "stock": c[5], "price": c[4]} for c in CATALOGUE]
+    assert understand_rules(text, prods, {}).intent == intent

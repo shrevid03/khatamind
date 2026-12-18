@@ -142,9 +142,9 @@ def test_screenshot_is_not_proof(km):
 # --------------------------------------------------------------------------- GUARDIAN + ESCALATION
 def test_duplicate_order_blocked(km):
     say(km, RAMESH, "2 doodh")
-    say(km, RAMESH, "haan")
+    say(km, RAMESH, "udhaar")
     say(km, RAMESH, "2 doodh")
-    r = say(km, RAMESH, "haan")
+    r = say(km, RAMESH, "udhaar")
     assert "pehle hi darj" in r["reply"]
 
 
@@ -361,7 +361,8 @@ def test_waitlist_and_restock_conversion(km):
     out = km.handle_owner_message("stock poha 10")
     assert "1 waiting" in out["reply"]
     assert km.pending_order(IRFAN)["items"][0]["sku"] == "POHA1"
-    r = say(km, IRFAN, "haan")
+    assert "UPI" in say(km, IRFAN, "haan")["reply"]          # a bare yes never picks udhaar for the customer
+    r = say(km, IRFAN, "udhaar")
     assert r["intent"] == "confirm_khata" and "confirm" in r["reply"]
 
 
