@@ -123,6 +123,16 @@
 
 
   /* ---- safety lab ---- */
+  .presets { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin:0 0 16px }
+  .preset { text-align:left; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 12px; cursor:pointer; font:inherit; color:var(--ink) }
+  .preset:hover { border-color:var(--ink2) } .preset b { display:block; font-size:13.5px } .preset span { font-size:12px; color:var(--mute) }
+  .wfr { display:grid; grid-template-columns:150px 1fr 170px; gap:10px; align-items:center; font-size:12.5px; margin:3px 0 }
+  .wl { color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .wd { color:var(--mute) }
+  .wt { position:relative; height:12px; background:#1e2a4f0d; border-radius:6px } .wt b { position:absolute; top:0; bottom:0; background:var(--ink); border-radius:6px }
+  .wt b.warn { background:var(--haldi) } .wt b.bad { background:var(--bad) } .wf { margin:0 0 12px; padding:10px 12px; background:#fffaf0; border:1px solid var(--line); border-radius:12px }
+  .hs { display:inline-block; white-space:nowrap; font-size:12px; font-weight:600; padding:2px 9px; border-radius:99px; background:#1e2a4f12; color:var(--ink2) }
+  .hs.ok { background:#2d7a4b1f; color:var(--leaf) } .hs.bad { background:#b8322a1a; color:var(--bad) } .hs.warn { background:#e9a41726; color:#7a4b00 }
+  table.health td { vertical-align:top; font-size:13.5px }
   .bt-grid { grid-template-columns:320px minmax(0,1fr) } .bt-grid > div { min-width:0 }
   .bt-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 16px } @media (max-width:1000px){ .bt-steps{grid-template-columns:1fr 1fr} }
   .bt-steps div { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 12px; display:flex; gap:10px; font-size:13px; color:var(--ink2) }
@@ -194,6 +204,7 @@ const PAGES = {
   "Approvals": ["🙋", "Approvals", "Decisions the agent left to you. Nothing on credit happens without your OK."],
   "Agent trace": ["🔍", "Why it did that", "Every conversation, step by step, with the reason behind each decision."],
   "Models & evidence": ["📊", "Models & evidence", "What the models do, and what we can honestly claim."],
+  "Integrations": ["🔌", "Integrations", "What is live on Kipps, what is mocked, and what is still blocked."],
   "Twin Lab": ["🧪", "Twin Lab", "Try reminder strategies on a simulated shop before using them for real."],
   "Business × Trust": ["⚖️", "Business × Trust", "Which reminder strategy to use: customer protections first, then profit, then your approval."],
   "Safety Lab": ["🛡️", "Safety Lab", "Synthetic customers try to trick the agent. Every verdict is checked against the database."],
@@ -267,7 +278,25 @@ function traceHTML(t) {
   if (!t) return `<p class="mute">No agent run yet. Send a message to see every step.</p>`;
   return `<div class="storyh">${esc(t.story||"")}</div>
     <div class="mute" style="margin-bottom:8px">${esc(t.who||"")} wrote “${esc(t.input).slice(0,160)}” · handled in ${Math.round(t.total_ms)} ms · ${ago(t.ts)} ago</div>
-    <div>${t.steps.map(s=>evHTML(s, TECH ? "+"+s.t_ms+" ms" : `<span style="color:${AGENT_COLOURS[s.agent]||"#64748b"}">${esc(s.agent)}</span>`)).join("")}</div>`;
+    <div class="row" style="margin:0 0 10px"><button class="ghost" onclick="replayTrace(this)">▶ Replay this run</button>
+      <button class="ghost" onclick="const w=this.closest('div').nextElementSibling;w.hidden=!w.hidden">⏱ Timing</button></div>
+    <div class="wf" hidden>${waterfall(t)}</div>
+    <div class="trsteps">${t.steps.map(s=>evHTML(s, TECH ? "+"+s.t_ms+" ms" : `<span style="color:${AGENT_COLOURS[s.agent]||"#64748b"}">${esc(s.agent)}</span>`)).join("")}</div>`;
+}
+function waterfall(t) {
+  const total = Math.max(1, t.total_ms), st = t.steps;
+  const ST = {"done":"✓ done","needs attention":"! needs attention","failed":"✗ failed"};
+  return `<p class="mute" style="margin:0 0 6px;font-size:12.5px">Each bar starts when the step started and is as long as it took, out of ${Math.round(total)} ms in total. Measured on this server.</p>` +
+    st.map(s => `<div class="wfr"><span class="wl" title="${esc(s.text||s.step)}">${esc(s.agent)}${s.minor ? " · " + esc(String(s.step).split(":")[0]) : ""}</span><span class="wt"><b class="${s.status==="failed"?"bad":s.status==="needs attention"?"warn":""}"
+      style="left:${(100*s.t_ms/total).toFixed(2)}%;width:max(3px,${(100*s.dur_ms/total).toFixed(2)}%)"></b></span>
+      <span class="wd">${s.dur_ms < 1 ? "<1" : Math.round(s.dur_ms)} ms · ${ST[s.status]||s.status}</span></div>`).join("");
+}
+async function replayTrace(btn) {
+  const box = btn.closest("#td, .card").querySelector(".trsteps"); if (!box) return;
+  const evs = [...box.querySelectorAll(".ev")]; btn.disabled = true;
+  evs.forEach(e => { e.style.opacity = 0; e.style.transform = "translateY(6px)" });
+  for (const e of evs) { await new Promise(r => setTimeout(r, 420)); e.style.transition = "all .3s"; e.style.opacity = 1; e.style.transform = "none" }
+  btn.disabled = false;
 }
 let traceSel = null;
 const BTN = {order_approval:["Allow on udhaar","Decline"], big_order:["Allow order","Decline"], dispute:["Remove the entry","Keep the entry"],
@@ -282,6 +311,22 @@ const clearHTML = () => `<div class="clear"><div class="e">✨</div><b>All clear
 function wireAsks(v) { v.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { b.disabled = true; await post("/owner/escalations/"+b.dataset.a); await load(); render() }) }
 const views = {
 
+  async Integrations() {
+    const D = await api("/api/integrations");
+    const ICON = {"LIVE AND VERIFIED":"✓","LIVE":"✓","BLOCKED":"✗","IMPLEMENTED BUT UNVERIFIED":"○","NOT IN THE API":"–","NOT CONFIGURED":"–","SIMULATED":"○","TEST MODE":"○"};
+    const CLS = {"LIVE AND VERIFIED":"ok","LIVE":"ok","BLOCKED":"bad","IMPLEMENTED BUT UNVERIFIED":"warn","SIMULATED":"warn","TEST MODE":"warn"};
+    const n = (l) => D.rows.filter(r => r.label === l).length;
+    return $(`<div><div class="banner"><b>Honest status.</b> A capability is <b>live and verified</b> only when a check against the real Kipps API passed
+        (<code>scripts/kipps_check.py</code>, saved in <code>docs/kipps-verification.json</code>). Mocked tests never count.
+        This server is running in <b>${D.mode_now}</b> mode${D.last_live_check ? `; last live check ${esc(D.last_live_check)}` : ""}.</div>
+      <div class="kpis"><div class="kpi"><div class="l">Live and verified</div><div class="v">${n("LIVE AND VERIFIED")}</div><div class="n">passed against real Kipps</div></div>
+        <div class="kpi"><div class="l">Blocked</div><div class="v">${n("BLOCKED")}</div><div class="n">waiting on a setup step</div></div>
+        <div class="kpi"><div class="l">Built, not yet run live</div><div class="v">${n("IMPLEMENTED BUT UNVERIFIED")}</div><div class="n">tested on a strict API copy</div></div></div>
+      <div class="card"><table class="health"><tr><th>Capability</th><th>Used for</th><th>Status</th><th>Details</th><th>What unblocks it</th></tr>
+        ${D.rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.used_for)}</td>
+          <td><span class="hs ${CLS[r.label]||""}">${ICON[r.label]||""} ${esc(r.label.toLowerCase())}</span></td>
+          <td class="mute">${esc(r.note)}</td><td>${esc(r.unblock)}</td></tr>`).join("")}</table></div></div>`);
+  },
   async "Business × Trust"() {
     const v = $(`<div><div class="banner"><b>SIMULATION.</b> The most profitable strategy is not the one we recommend if it hurts customers.
       Every strategy runs on the same simulated shop as the Twin Lab, then goes through four steps in this order:</div>
@@ -588,6 +633,7 @@ Gita Ben | 15/12 | tel | 175 | udhaar [0.42]`], {type:"text/plain"}), "khata.txt
     const v = $(`<div><div class="banner"><b>SIMULATION.</b>
       Synthetic customers, assumed effect sizes. It shows how strategies compare <i>under the assumptions you set</i>, not what your shop will earn.
       Nothing changes in the live app until the owner approves. <span class="mute">Method and findings: evals/TWIN.md</span></div>
+      <div class="presets" id="presets"></div>
       <div class="twin"><div class="card"><h3>Merchant conditions</h3><div id="sliders"></div>
         <div class="row"><button class="act" id="run">Run simulation</button><button class="ghost" id="reset">Reset</button></div>
         <p class="mute" id="cur"></p></div>
@@ -603,6 +649,17 @@ Gita Ben | 15/12 | tel | 175 | udhaar [0.42]`], {type:"text/plain"}), "khata.txt
     const DEF = {customers:300,days:90,stock_level:1,margin:0.15,consent_rate:0.7,loyalty:0.6,uplift:0.25,fatigue_sensitivity:1,msg_cost:0.8,discount:0.1,forecast_mae:3.2,remind_min_cycle:5,remind_gap:7};
     const cond = {...DEF, ...(JSON.parse(sessionStorage.getItem("km_twin")||"{}"))};
     const show = (u,x) => u==="%" ? Math.round(x*100)+"%" : u==="₹" ? "₹"+(+x).toFixed(2) : u==="×" ? (+x).toFixed(2)+"×" : x;
+    const PRESETS = [
+      ["Default shop", "300 customers, 70% agreed to reminders, measured forecast error.", {}],
+      ["Busy city kirana", "More customers, lower loyalty (many shops nearby), cheaper messages.", {customers:600, loyalty:0.45, msg_cost:0.5}],
+      ["Village shop", "Fewer, very loyal customers; reminders matter less.", {customers:120, loyalty:0.8, uplift:0.12}],
+      ["Customers dislike messages", "Message fatigue three times stronger.", {fatigue_sensitivity:3}],
+      ["Festival week", "Stock runs short and a timely reminder helps more.", {stock_level:0.7, uplift:0.4, days:30}],
+      ["Better forecasts", "If our forecast error fell to 1 day.", {forecast_mae:1}],
+    ];
+    const pr = v.querySelector("#presets");
+    PRESETS.forEach(([n, why, o]) => { const b = $(`<button class="preset" title="${esc(why)}"><b>${esc(n)}</b><span>${esc(why)}</span></button>`);
+      b.onclick = () => { sessionStorage.setItem("km_twin", JSON.stringify({...DEF, ...o})); render() }; pr.appendChild(b) });
     const sl = v.querySelector("#sliders");
     SL.forEach(([g, items]) => { sl.appendChild($(`<div class="sg">${g}</div>`));
       items.forEach(([k,l,mn,mx,st,u]) => { const r = $(`<label class="sl"><span>${l}</span><b id="o_${k}">${show(u,cond[k])}</b>

@@ -1,6 +1,6 @@
 {
   "mode": "live",
-  "checked_at": "2026-12-16 15:56:47 UTC",
+  "checked_at": "2026-12-18 21:20:13 UTC",
   "base_url": "https://backend.kipps.ai",
   "checks": [
     {
@@ -11,7 +11,7 @@
       "detail": {
         "message": "Credentials are valid."
       },
-      "ms": 3805
+      "ms": 2452
     },
     {
       "check": "whatsapp: list agents",
@@ -19,7 +19,7 @@
       "status": "FAIL",
       "ok": false,
       "detail": "RuntimeError: no WhatsApp agents on this account",
-      "ms": 1786
+      "ms": 1690
     },
     {
       "check": "whatsapp: required templates",
@@ -27,7 +27,7 @@
       "status": "FAIL",
       "ok": false,
       "detail": "HTTP 400: {\"error\":\"WhatsApp integration not found.\"}",
-      "ms": 3588
+      "ms": 3412
     },
     {
       "check": "whatsapp: template variable names",
@@ -35,7 +35,7 @@
       "status": "FAIL",
       "ok": false,
       "detail": "RuntimeError: template-fields returned nothing",
-      "ms": 21398
+      "ms": 20371
     },
     {
       "check": "contacts: custom fields + tags",
@@ -43,7 +43,7 @@
       "status": "PASS",
       "ok": true,
       "detail": "11 custom fields + 13 tags present",
-      "ms": 7049
+      "ms": 6769
     },
     {
       "check": "contacts: create, read back, update",
@@ -75,7 +75,7 @@
       "status": "PASS",
       "ok": true,
       "detail": "1 assignee(s) found (names not recorded)",
-      "ms": 1780
+      "ms": 1704
     },
     {
       "check": "whatsapp: conversation by number",

@@ -393,8 +393,13 @@ def traces(limit: int = 20, phone: str | None = None):
     nar = Narrator.from_db(db, normalize_phone(settings.owner_whatsapp))
     for r in rows:
         steps = nar.steps(json.loads(r["steps"] or "[]"), r["phone"])
-        for st in steps:
+        total = float(r["total_ms"] or 0)
+        for i, st in enumerate(steps):
             st["agent"] = _agent(st["actor"], st["step"])
+            nxt = steps[i + 1]["t_ms"] if i + 1 < len(steps) else total
+            st["dur_ms"] = round(max(0.0, (nxt or 0) - (st.get("t_ms") or 0)), 1)
+            st["status"] = ("failed" if st["step"] == "error" or st.get("tone") == "bad" else
+                            "needs attention" if st.get("tone") == "warn" else "done")
         out.append({**r, "phone": _mask(r["phone"]), "steps": steps, "who": nar.who(r["phone"]),
                     "story": nar.story(steps, r["phone"], r["intent"] or ""),
                     "agents": list(dict.fromkeys(st["agent"] for st in steps))})
@@ -684,3 +689,66 @@ def twin_scoreboard():
 @app.get("/health")
 def health():
     return {"ok": True, "time": time.time(), "ai": km.brain.status()}
+
+
+# ---------------------------------------------------------------- integration health (honest status at a glance)
+CAPABILITIES = [
+    # capability key in docs/kipps-verification.json, plain name, what KhataMind uses it for, what unblocks it
+    ("auth", "Kipps API key", "every Kipps call", "Create an API key in Kipps (Developer tools)."),
+    ("contacts_schema", "Contacts: custom fields and tags", "khata balance, consent, language and stage on each contact",
+     "Runs automatically with a valid key."),
+    ("contacts_crud", "Contacts: create and update", "keeping each customer's khata in Kipps Contacts",
+     "Run scripts/kipps_check.py --test-contact <your number>."),
+    ("contacts_view_details", "Contacts: exact lookup by phone", "finding a customer's contact quickly",
+     "Run scripts/kipps_check.py --test-contact <your number>."),
+    ("contacts_filter", "Contacts: consent audience filter", "only messaging people who agreed",
+     "Run scripts/kipps_check.py --test-contact <your number>."),
+    ("contacts_assignee", "Contacts: assign to the owner", "handing a conversation to the shop owner", "Runs automatically."),
+    ("whatsapp_agent", "WhatsApp agent", "receiving customer messages and voice notes",
+     "Connect the shop's WhatsApp number in Kipps and create the agent."),
+    ("whatsapp_templates", "WhatsApp templates (6 × km_*)", "bills, receipts, reminders, owner alerts",
+     "Create the 6 templates in Kipps and wait for Meta approval."),
+    ("whatsapp_conversation", "WhatsApp: read a conversation", "context for replies", "Needs the WhatsApp agent first."),
+    ("whatsapp_send", "WhatsApp: send a template", "every outbound message", "Needs the agent, approved templates and a test number."),
+    ("voice_workflow", "Voice follow-up call", "calling back after a missed call", "Needs a Kipps voice campaign id."),
+]
+
+
+@app.get("/api/integrations")
+def integrations():
+    ver = {}
+    try:
+        ver = json.loads((Path(__file__).parent.parent / "docs" / "kipps-verification.json").read_text())
+    except (OSError, ValueError):
+        pass
+    live = ver.get("mode") == "live"
+    by_cap: dict[str, list[dict]] = {}
+    for c in ver.get("checks", []):
+        by_cap.setdefault(c["capability"], []).append(c)
+    rows = []
+    for key, name, use, unblock in CAPABILITIES:
+        cs = by_cap.get(key, [])
+        if live and cs and all(c["status"] == "PASS" for c in cs):
+            label, note = "LIVE AND VERIFIED", f"Passed against the real Kipps API on {ver.get('checked_at')}."
+        elif live and any(c["status"] == "FAIL" for c in cs):
+            bad = next(c for c in cs if c["status"] == "FAIL")
+            label, note = "BLOCKED", f"Live check failed: {str(bad['detail'])[:140]}"
+        else:
+            label, note = "IMPLEMENTED BUT UNVERIFIED", "Built and tested against a strict copy of the Kipps API schema; not yet run live."
+        rows.append({"key": key, "name": name, "used_for": use, "label": label, "note": note,
+                     "unblock": "" if label == "LIVE AND VERIFIED" else unblock})
+    ai = km.brain.status()
+    rows += [
+        {"key": "delivery", "name": "WhatsApp delivery receipts", "used_for": "knowing a message reached the phone",
+         "label": "NOT IN THE API", "note": "The Kipps API has no delivery receipt, so KhataMind shows 'accepted by Kipps', never 'delivered'.", "unblock": ""},
+        {"key": "claude", "name": "Claude language understanding", "used_for": "messy, mixed-language messages",
+         "label": "LIVE" if ai.get("engine") == "claude" else "NOT CONFIGURED",
+         "note": "Claude reads each message; the rule engine takes over on timeout or error." if ai.get("engine") == "claude"
+         else "Rule engine only (evaluated: evals/REPORT.md). Add ANTHROPIC_API_KEY to use Claude.", "unblock": ""},
+        {"key": "payments", "name": "UPI payments", "used_for": "payment links and confirmation",
+         "label": "SIMULATED" if SANDBOX_PAYMENTS else "TEST MODE",
+         "note": "Payment links and confirmations are simulated on this server. A screenshot never counts as payment."
+         if SANDBOX_PAYMENTS else "Razorpay test mode with signed webhooks.", "unblock": ""},
+    ]
+    return {"mode_now": "mocked" if km.kipps.fake is not None else "live", "last_live_check": ver.get("checked_at") if live else None,
+            "rows": rows}

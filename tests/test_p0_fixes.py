@@ -356,3 +356,32 @@ def test_model_check_reports_unknown_model():
     b = _claude_brain(handler)
     chk = b.verify_model()
     assert chk["ok"] is False and "NotFound" in chk["error"]
+
+
+def test_synthetic_demo_contacts_never_reach_a_real_kipps_account(km):
+    real = km.kipps.fake
+    try:
+        km.kipps.fake = None                        # pretend this is a live account: nothing synthetic may be pushed
+        calls = []
+        km.sync_contact = lambda phone, **kw: calls.append(phone)
+        r = km.sync_all_contacts()
+        assert calls == [] and r["skipped_synthetic"] >= 5
+    finally:
+        km.kipps.fake = real
+    assert km.sync_all_contacts()["skipped_synthetic"] == 0      # offline fake server: demo contacts are fine
+
+
+def test_integration_health_never_calls_mocked_checks_verified():
+    from fastapi.testclient import TestClient
+    from khatamind import main
+    with TestClient(main.app) as c:
+        d = c.get("/api/integrations").json()
+        labels = {r["key"]: r["label"] for r in d["rows"]}
+        assert labels["delivery"] == "NOT IN THE API"
+        ver = json.loads(open("docs/kipps-verification.json").read())
+        if ver["mode"] != "live":
+            assert "LIVE AND VERIFIED" not in labels.values()
+        for ch in ver["checks"]:
+            if ch["status"] != "PASS" and ch["capability"] in labels:
+                assert labels[ch["capability"]] != "LIVE AND VERIFIED"
+        assert "Integrations" in c.get("/dashboard").text

@@ -164,7 +164,7 @@ pip install -r requirements.txt
 cp .env.example .env
 python scripts/demo.py                                 # terminal walkthrough of the full story
 TIME_SCALE=3600 uvicorn khatamind.main:app --reload    # website http://localhost:8000, dashboard /dashboard
-pytest -q                                              # 148 tests
+pytest -q                                              # 150 tests
 ```
 
 Defaults: **MOCKED** Kipps (a strict in-process fake that rejects anything the published API wouldn't accept),
@@ -212,7 +212,7 @@ khatamind/
   main.py           FastAPI app; site.html (website), dashboard.html, sandbox.py (Try it)
 evals/              scenario suite, recommender, forecast and twin reports
 scripts/            demo.py · kipps_check.py
-tests/              148 tests (end-to-end, Kipps contract, Razorpay contract, safety gate, twin properties, sandbox isolation, narration, delivery states, atomic orders)
+tests/              150 tests (end-to-end, Kipps contract, Razorpay contract, safety gate, twin properties, sandbox isolation, narration, delivery states, atomic orders)
 docs/               architecture, Kipps setup guide, knowledge base, demo script, judge audit, screenshots
 n8n/                optional n8n flow
 ```

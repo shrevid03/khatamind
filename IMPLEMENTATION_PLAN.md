@@ -17,9 +17,9 @@ This file is updated as work lands; `PROJECT_STATUS.md` records what is verified
 | P1-2 | Trust & Safety Red Team Lab: 15+ synthetic personas, 150+ seeded scenarios, state-based invariant checks, severity, metrics by language/persona/length, version history | flagship: evaluates behaviour, not just replies | planned |
 | P1-3 | Red Team Lab UI: run, filter, heatmap, replay, expected vs actual, DB before/after | makes P1-2 visible to judges | planned |
 | P1-4 | Business x Trust strategy evaluation: hard safety constraints first, then profit; trade-off chart; owner approval | signature idea: the most profitable strategy is not recommended if it breaks customer protections | done |
-| P1-5 | Twin upgrades: festival/seasonal demand, budget sensitivity, product affinity, counterfactual presets, new metrics | extends what exists | planned |
-| P1-6 | Integration health page (per-capability status from `docs/kipps-verification.json`) | honest status at a glance | planned |
-| P2-1 | Trace: per-step duration and status, replay of a finished workflow | polish on an existing feature | planned |
+| P1-5 | Twin upgrades: festival/seasonal demand, budget sensitivity, product affinity, counterfactual presets, new metrics | extends what exists | done (presets; 300 customers default; 90% intervals) |
+| P1-6 | Integration health page (per-capability status from `docs/kipps-verification.json`) | honest status at a glance | done (dashboard Integrations page) |
+| P2-1 | Trace: per-step duration and status, replay of a finished workflow | polish on an existing feature | done (timing bars, status, replay) |
 | P2-2 | MCP server (typed tools, token, audit log) | off the critical path; cut first if time runs out | planned |
 | P2-3 | Demo script, screenshots of every journey, README refresh | needed for submission | planned |
 

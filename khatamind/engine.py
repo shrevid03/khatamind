@@ -1297,17 +1297,26 @@ class KhataMind:
             sent += 1
         return {"sent": sent, "skipped_by_guardian": blocked, "audience": len(audience), "audience_source": source}
 
-    def sync_all_contacts(self) -> dict:
-        """Push every customer to Kipps Contacts (startup / after khata digitisation)."""
-        ok = failed = 0
+    def sync_all_contacts(self, include_synthetic: bool | None = None) -> dict:
+        """Push every customer to Kipps Contacts (startup / after khata digitisation).
+
+        Synthetic demo customers (source='seed') are pushed only to the offline fake Kipps server, never to a real
+        Kipps account, unless SYNC_SEED_CONTACTS=true is set on purpose."""
+        if include_synthetic is None:
+            include_synthetic = getattr(self.kipps, "fake", None) is not None or \
+                os.getenv("SYNC_SEED_CONTACTS", "false").lower() == "true"
+        ok = failed = skipped = 0
         for c in self.db.customers():
+            if not include_synthetic and c.get("source") == "seed":
+                skipped += 1
+                continue
             if c["phone"].startswith("+"):
                 try:
                     self.sync_contact(c["phone"], source="MANUAL")
                     ok += 1
                 except Exception:
                     failed += 1
-        return {"synced": ok, "failed": failed}
+        return {"synced": ok, "failed": failed, "skipped_synthetic": skipped}
 
     def bootstrap_schedules(self) -> None:
         for kind in ("daily_digest", "customer_scan"):
