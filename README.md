@@ -56,6 +56,7 @@ learn a new app.
 | Bonus: voice | Voice-note input, TTS audio receipts, missed-call voice fallback |
 | Bonus: security | [`docs/security-report.md`](docs/security-report.md): our own threat model, the Red Team Lab, and a report for Kipps |
 | Honest evaluation | [`evals/FINAL_REPORT.md`](evals/FINAL_REPORT.md): blind numbers first, every set labelled |
+| Demo video | Script: [`docs/demo-script.md`](docs/demo-script.md) · form text: [`docs/submission.md`](docs/submission.md) |
 
 ---
 
