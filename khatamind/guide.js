@@ -37,6 +37,19 @@
   @keyframes kmg-blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
   @keyframes kmg-talk{from{transform:scaleY(.6)}to{transform:scaleY(2.4)}}
   @keyframes kmg-nod{0%,100%{transform:rotate(0)}30%{transform:rotate(-3deg)}70%{transform:rotate(2deg)}}
+  /* catching the eye: hops, a pulsing ring at his feet, and a callout over his head */
+  .kmg-man.hop{animation:kmg-hop 1.5s cubic-bezier(.3,.7,.4,1)}
+  @keyframes kmg-hop{0%,100%{translate:0 0;scale:1}6%{translate:0 0;scale:1.08 .9}16%{translate:0 -46px;scale:.95 1.06}28%{translate:0 0;scale:1.08 .9}
+    34%{translate:0 0;scale:1}44%{translate:0 -28px;scale:.97 1.04}56%{translate:0 0;scale:1.05 .94}62%{translate:0 0;scale:1}70%{translate:0 -12px}80%{translate:0 0}}
+  .kmg-man:before{content:"";position:absolute;left:50%;bottom:-2px;width:86%;height:22px;translate:-50% 0;border-radius:50%;border:2.5px solid #e9a417;opacity:0;pointer-events:none}
+  .kmg-man.attn:before,.kmg-man.ring:before{animation:kmg-ring 1.6s ease-out infinite}
+  @keyframes kmg-ring{0%{opacity:.95;scale:.5}100%{opacity:0;scale:1.7}}
+  .kmg-call{position:absolute;right:4px;bottom:calc(100% + 6px);white-space:nowrap;background:#e9a417;color:#1b1608;font:600 13.5px/1 Jost,system-ui,sans-serif;
+    padding:9px 13px;border-radius:999px;box-shadow:0 10px 22px -8px #000a,0 0 0 3px #fffaf0;opacity:0;transform:translateY(6px) scale(.9);transform-origin:right bottom;transition:opacity .3s,transform .3s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+  .kmg-call:after{content:"";position:absolute;right:26px;top:100%;border:7px solid transparent;border-top-color:#e9a417}
+  .kmg-man.attn .kmg-call{opacity:1;transform:none;pointer-events:auto;animation:kmg-callpulse 2.4s ease-in-out infinite 1s}
+  @keyframes kmg-callpulse{0%,100%{box-shadow:0 10px 22px -8px #000a,0 0 0 3px #fffaf0}50%{box-shadow:0 10px 22px -8px #000a,0 0 0 3px #fffaf0,0 0 0 9px #e9a41755}}
+  @media (prefers-reduced-motion:reduce){.kmg-man.hop{animation:none}.kmg-man.attn:before,.kmg-man.ring:before{animation:none}.kmg-man.attn .kmg-call{animation:none}}
   .kmg-bubble{position:fixed;z-index:63;width:min(370px,calc(100vw - 24px));background:#fffaf0;color:#1e2a4f;border:1.5px solid #e9b949;border-radius:18px;
     padding:14px 16px 14px;box-shadow:0 24px 50px -18px #0009;font:15px/1.5 Jost,system-ui,sans-serif;transition:opacity .25s,transform .25s;opacity:0;transform:translateY(6px);pointer-events:none}
   .kmg-bubble.on{opacity:1;transform:none;pointer-events:auto}
@@ -110,7 +123,7 @@
     constructor(cfg) {
       this.cfg = cfg; this.steps = cfg.steps; this.i = -1; this.mode = "rest"; this.voice = localStorage.getItem("kmg_voice") === "1"; this.typing = 0; this.goRun = 0;
       const st = el("style"); st.textContent = CSS; document.head.append(st);
-      this.man = el("div", "kmg-man snap", SVG); this.man.setAttribute("role", "button"); this.man.tabIndex = 0;
+      this.man = el("div", "kmg-man snap", SVG); this.man.append(el("div", "kmg-call", "Namaste! Need a guide? 👋")); this.man.setAttribute("role", "button"); this.man.tabIndex = 0;
       this.man.setAttribute("aria-label", "Munim ji, your guide. Click for a tour.");
       this.bubble = el("div", "kmg-bubble"); this.bubble.setAttribute("role", "dialog"); this.bubble.setAttribute("aria-label", "Guide");
       this.spot = el("div", "kmg-spot");
@@ -129,9 +142,14 @@
         if (k !== this.lastRect) { this.lastRect = k; this.place(false) }
       }, 300);
       this.sizes();
-      this.rest(false);
+      this.mode = "rest"; this.setMan(innerWidth + 30, innerHeight - this.H - 6, false);   // start just off screen…
+      setTimeout(() => { this.rest(true); setTimeout(() => this.attention(), 1350) }, 500);    // …walk in, then jump and call out
+      this.nudges = 0;
+      this.nudgeT = setInterval(() => {                         // until someone opens him, a small hop every 25 s (at most 8 times)
+        if (this.mode === "rest" && !this.bubble.classList.contains("on") && !sessionStorage.getItem("kmg_opened") && this.nudges++ < 8) this.attention();
+      }, 25000);
       this.addAskButtons();
-      if (!sessionStorage.getItem("kmg_seen")) setTimeout(() => this.offer(false), 1800);
+      if (!sessionStorage.getItem("kmg_seen")) setTimeout(() => this.offer(false), 3300);
     }
     sizes() {
       this.narrow = innerWidth < 720;
@@ -162,8 +180,15 @@
       this.setMan(innerWidth - this.W - 14, innerHeight - this.H - 6, walk);
       setTimeout(() => this.man.classList.add("face-left"), walk ? 1300 : 0);
     }
+    attention() {
+      if (this.mode === "tour") return;
+      const m = this.man; m.classList.remove("hop"); void m.offsetWidth; m.classList.add("hop", "waving");
+      if (!sessionStorage.getItem("kmg_opened")) m.classList.add("attn");
+      setTimeout(() => { m.classList.remove("hop"); if (this.mode !== "offer") m.classList.remove("waving") }, 1600);
+    }
     offer(byClick) {
       if (this.mode === "tour") return;
+      if (byClick) { sessionStorage.setItem("kmg_opened", "1"); this.man.classList.remove("attn", "ring") } else { this.attention(); this.man.classList.remove("attn"); this.man.classList.add("ring") }
       this.mode = "offer"; sessionStorage.setItem("kmg_seen", "1");
       this.man.classList.add("waving", "face-left");
       const b = this.bubble; b.className = "kmg-bubble tail-right" + (this.narrow ? " sheet" : "");
@@ -178,7 +203,7 @@
       this.talk(this.cfg.intro.text);
       setTimeout(() => this.man.classList.remove("waving"), 2600);
     }
-    close() { this.bubble.classList.remove("on"); this.man.classList.remove("waving", "talking"); speechSynthesis && speechSynthesis.cancel(); this.mode = "rest" }
+    close() { this.bubble.classList.remove("on"); this.man.classList.remove("waving", "talking", "ring"); if (!sessionStorage.getItem("kmg_opened")) this.man.classList.add("attn"); speechSynthesis && speechSynthesis.cancel(); this.mode = "rest" }
     placeBubbleRest() {
       const b = this.bubble;
       if (this.narrow) { b.style.left = "12px"; b.style.top = "auto"; b.style.bottom = (this.H + 14) + "px"; return }
@@ -187,6 +212,7 @@
       b.style.left = Math.max(12, innerWidth - this.W - 22 - w) + "px"; b.style.top = Math.max(80, innerHeight - h - 40) + "px";
     }
     async start(i) {
+      sessionStorage.setItem("kmg_opened", "1"); this.man.classList.remove("attn", "ring");
       this.mode = "tour"; sessionStorage.setItem("kmg_seen", "1"); this.man.classList.remove("waving"); document.body.classList.add("kmg-touring");
       await this.go(i || 0);
     }
