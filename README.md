@@ -89,6 +89,14 @@ simulation; nothing is a placeholder.
 | **Customers**: LightGCN product map, discovery pick and its reason, reorder windows | |
 | ![](docs/screenshots/website_customers.png) | |
 
+### Munim ji, the walking guide
+
+Both the website and the owner app have a guide: an animated munim who walks to each part of the page, points at it, and explains it in plain words (optionally read aloud). On the website he can also run the demo for you: send Ramesh's voice note, ask for udhaar, approve it as the owner, play the Twin Lab, loosen the customer protections. Every number he quotes is read from the page at that moment. Click him any time, or press **Explain this part** next to a section title. Code: `khatamind/guide.js`.
+
+| Website tour | Owner app tour |
+|---|---|
+| ![](docs/screenshots/narrator_tour.png) | ![](docs/screenshots/narrator_owner_app.png) |
+
 ## Owner app screenshots (`/dashboard`)
 
 | WhatsApp simulator (customer + owner) | Live agent trace |

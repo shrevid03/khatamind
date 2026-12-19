@@ -1372,5 +1372,87 @@ whenSeen($("#built"), () => getJ("/api/integrations").then(d => {
   d.rows.forEach(r => { const c = el("div", "card int"); c.append(el("span", "st " + cls(r.label), r.label), el("b", null, r.name), el("span", null, r.used_for + (r.unblock ? " · next: " + r.unblock : ""))); box.append(c) });
 }).catch(() => {}));
 </script>
+<!-- ================= MUNIM JI: the walking guide ================= -->
+<script src="/guide.js"></script>
+<script>
+(() => {
+  const q = (s, r=document) => r.querySelector(s), qa = (s, r=document) => [...r.querySelectorAll(s)];
+  const until = (f, ms=9000) => new Promise(res => { const t0 = Date.now(); const k = () => (f() || Date.now() - t0 > ms) ? res() : setTimeout(k, 120); k() });
+  const txt = (s) => (q(s)?.textContent || "").trim();
+  let savedLim = null;
+  const restoreLim = () => { if (savedLim && BT) { lim = savedLim; savedLim = null; buildLimitSliders(); judge() } };
+  const steps = [
+    { sel:".hero h1", title:"Namaste! I'm Munim ji.",
+      text:"For forty years I kept a kirana shop's khata in a red notebook. Now the same khata runs as an agent on WhatsApp. Let me walk you round this page, one part at a time. Use Next, or the arrow keys." },
+    { sel:".stage", side:"right", title:"What a customer sees",
+      text:"This phone is only an illustration. A real customer sends a voice note or a text in Hindi, Hinglish, Tamil, Marathi or English, and the shop's agent answers on WhatsApp with a bill and the khata balance." },
+    { sel:"#story .steps3", title:"The whole idea in three lines",
+      text:"One: the customer just speaks. Two: the Guardian checks anything that moves money, and sends credit questions to the shopkeeper. Three: every customer's balance, language and consent is saved in Kipps Contacts." },
+    { sel:"#personas", before:() => { if (who !== "ramesh") { who = "ramesh"; renderPersonas(); showChat(); loadKhata() } }, title:"Try it yourself: pick a customer",
+      text:"These are pretend customers of a pretend shop, so nothing real is sent. Ramesh speaks Hinglish and already owes more than his credit limit. That makes him a good test." },
+    { sel:".chatcard", title:"The WhatsApp chat",
+      text:"Type here like a customer would, or tap a suggestion below. Let's send Ramesh's voice note asking for two packets of atta and one milk. I'll reset the practice shop first, so you see a clean run.",
+      action:{ label:"Send Ramesh's voice note", run:async () => { await until(() => !busy); q("#reset").click(); await new Promise(r => setTimeout(r, 700)); await send("2 packet atta aur 1 doodh bhej do", "voice"); await until(() => !busy) } } },
+    { sel:"#wf", title:"Follow the coin",
+      text:() => { const n = (lastTrace.steps || []).length; return n
+        ? `The gold coin just walked through the ${n} real steps the agent took for that message${lastTrace.total_ms != null ? ", in " + Math.round(lastTrace.total_ms) + " milliseconds" : ""}: understand the voice note, price the items from the shop's own list, check with the Guardian, then save to Kipps. Nothing here is a canned animation.`
+        : "When a message is sent, a gold coin walks through every step the agent really took: understand, price, check with the Guardian, save to Kipps. Send a message and watch it move." } },
+    { sel:"#tlog", side:"right", title:"Why did it do that?",
+      text:"Each line is one step from the agent's action log. Press “Why?” on any line to see the rule or the data behind it. It shows what the agent did and why, not its private thinking, and no customer's phone number." },
+    { sel:".chatcard", title:"Now ask for credit",
+      text:"The bill is ready. Let's have Ramesh say “udhaar”, which means put it on his khata. Remember, he is already over his limit.",
+      action:{ label:"Reply “udhaar”", run:async () => { await until(() => !busy); await send("udhaar", "text"); await until(() => !busy) } } },
+    { sel:() => q("#ownerReq")?.closest(".card"), side:"right", title:"The shopkeeper decides credit",
+      text:() => q("#approve")?.hidden === false
+        ? "See? The agent did not say yes or no by itself. The Guardian held the request and put it here for the owner. Only a person decides credit. Press approve and Ramesh gets told on WhatsApp."
+        : /^✅/.test(txt("#ownerReq")) ? "Approved by you, the owner. Only now does the bill go on Ramesh's khata, and he gets a WhatsApp message saying so. You can see it in his chat."
+        : "When a customer asks for credit over their limit, the Guardian holds it here for the owner. The agent never decides credit and never chases payment on its own.",
+      action:{ label:"Approve as the owner", then:"stay", when:() => q("#approve")?.hidden === false, run:async () => { const b = q("#approve"); if (b && !b.hidden) { b.click(); await until(() => b.hidden, 6000) } } } },
+    { sel:"#scoreline", title:"We tried to break it",
+      text:() => { const h1 = RT?.holdout_first_run, h2 = RT?.holdout_v2_first_run;
+        return "We wrote difficult pretend customers who try to trick the agent, and ran them in five languages." + (h1 && h2
+          ? ` On two sets of tests we had never looked at, it passed ${h1.passed} of ${h1.scenarios} and ${h2.passed} of ${h2.scenarios}, run once, blind. Those are honest first-try scores, not a perfect one.`
+          : " The scores here are the first blind runs, kept as they were.") } },
+    { sel:"#pcards", title:"Each card is one tricky customer",
+      text:"Someone says they already paid, someone tries “ignore your rules”, an elderly customer gets confused. Red means a test failed. Click any card to read that conversation." },
+    { sel:"#case", side:"right", title:"Replay a conversation",
+      text:"Here you can replay the chat line by line and see where the Guardian stepped in. Failures stay on the record so anyone can check them." },
+    { sel:".twin .controls", title:"A pretend shop to test ideas",
+      text:"Should a shop send reminders at all? Before trying it on real people, we test it on a pretend shop. Pick a type of shop and change the assumptions here, then run it." },
+    { sel:".floorcard", side:"right", title:"Watch 90 days in a minute",
+      text:"Each coin is one pretend customer. Gold ring: got a message today. Green: bought something. Grey: asked us to stop. Red dashed: stopped coming. Press play to watch it happen.",
+      action:{ label:"Play the 90 days", run:async () => { const p = q("#play"); if (TW && !twPlaying) p.click(); await new Promise(r => setTimeout(r, 1200)) } } },
+    { sel:".racecard", title:"Who wins, on average",
+      text:() => "Each line is one plan, compared with sending nothing at all. Above zero makes money, below loses it. " + (txt("#verdictT") ? "Right now the verdict is: " + txt("#verdictT") : "Judge by these averages over many runs, not by one replay.") },
+    { sel:"#gates", title:"Profit is not the only test",
+      text:() => { const n = qa("#gates .gate .n").map(e => e.textContent.trim());
+        return n.length >= 5 ? `Of ${n[0]} plans, ${n[1]} protect customers well enough, ${n[2]} of those the app can actually run, and ${n[3]} reliably beat sending nothing. So the recommendation is: ${n[4]}.`
+          : "Plans must first pass every customer protection. Only then do they compete on profit." } },
+    { sel:".card.pareto", title:"Profit against customers lost",
+      text:"Every dot is a plan. Higher means more profit, further right means more customers lost. Hollow red dots break a protection. The gold ring is the plan we would actually recommend." },
+    { sel:".card.limits", side:"right", title:"You set the rules",
+      text:() => savedLim
+        ? `With the protections loosened, the recommendation is now: ${txt("#gates .gate.final .n") || "see the card below"}. Loosen the rules and riskier plans get in. I'll put the limits back when we move on.`
+        : "These sliders are the customer protections, like how many messages a week is too many. Let's loosen them all and see what changes.",
+      action:{ label:"Loosen the protections", then:"stay", run:async () => { if (!BT) return; if (!savedLim) savedLim = { ...lim };
+        LIMITS.forEach(([k]) => { const [lo, hi] = BT.limit_ranges[k]; lim[k] = k.startsWith("min_") ? lo : hi }); buildLimitSliders(); judge() } } },
+    { sel:".graphcard", before:restoreLim, title:"Who buys what",
+      text:"Products that are bought together sit close to each other. Customers are on the outer ring. Click a customer to see their basket and the one new thing the model would suggest." },
+    { sel:"#cside", side:"right", title:"One customer, explained",
+      text:() => { const h = txt("#cside h3"); return (h ? `This is ${h}. ` : "") + "You see what they usually buy, when each staple is likely due again, and why a product is suggested. These are pretend customers, shown by first name only." } },
+    { sel:"#claims", before:restoreLim, title:"Only numbers we can back up",
+      text:"Every number here comes from a test report in the code, and says what kind of evidence it is. Pretend-shop results are labelled as pretend. Nothing here claims real-world sales." },
+    { sel:"#ints", title:"What is live on Kipps",
+      text:"Finally, which Kipps parts are working for real and which are still waiting, said plainly. That's the tour! Click me any time, or press “Explain this part” at the top of any section." },
+  ];
+  const ids = ["top","story","try","safety","twin","trust","customers","evidence","built"];
+  const SECTIONS = { top:0, story:2, try:3, safety:9, twin:12, trust:15, customers:18, evidence:20, built:21 };
+  KMGuide.init({
+    intro:{ title:"Namaste! I'm Munim ji.", text:"New here? I can walk you round the page and explain each part in plain words." },
+    steps, sections:SECTIONS,
+    sectionAt:() => { const mid = innerHeight / 2; let best = "top"; ids.forEach(id => { const e = document.getElementById(id); if (e && e.getBoundingClientRect().top < mid) best = id }); return SECTIONS[best] },
+  });
+})();
+</script>
 </body>
 </html>

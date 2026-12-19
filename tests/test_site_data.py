@@ -50,3 +50,14 @@ def test_site_endpoints_and_no_phone_numbers_in_graph():
         s2 = c.post("/api/strategy", json={"conditions": {"customers": 40, "days": 20}, "limits": {"max_optout_pct": 10}}).json()
         assert [r["net_gain"] for r in s1["rows"]] == [r["net_gain"] for r in s2["rows"]]   # cached runs, re-judged
         assert "Try it · live sandbox" in c.get("/").text
+
+
+def test_guide_script_served_and_wired_into_both_pages():
+    from khatamind import main
+    with TestClient(main.app) as client:
+        r = client.get("/guide.js")
+        assert r.status_code == 200 and "javascript" in r.headers["content-type"]
+        assert "KMGuide" in r.text
+        for page in ("/", "/dashboard"):
+            html = client.get(page).text
+            assert '<script src="/guide.js"></script>' in html and "KMGuide.init(" in html

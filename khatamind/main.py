@@ -15,7 +15,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel
 
 from .brain import Brain
@@ -654,6 +654,12 @@ def home():
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard():
     return (Path(__file__).parent / "dashboard.html").read_text(encoding="utf-8")
+
+
+@app.get("/guide.js", include_in_schema=False)
+def guide_js():
+    """The walking narrator ("Munim ji") shared by the website and the owner app."""
+    return Response((Path(__file__).parent / "guide.js").read_text(encoding="utf-8"), media_type="application/javascript")
 
 
 # ---------------------------------------------------------------- public sandbox ("Try it" on the website)

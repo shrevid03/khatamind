@@ -46,7 +46,8 @@
   .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px 22px; box-shadow:var(--shadow) }
   h3 { margin:0 0 4px; font:700 19px "Playfair Display",Georgia,serif } h3 + .mute, .sub { margin:0 0 14px; color:var(--mute); font-size:13.5px }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:18px } .cols { display:grid; grid-template-columns:1.35fr 1fr; gap:18px; align-items:start }
-  @media (max-width:1100px) { .two, .cols { grid-template-columns:1fr } }
+  .two.tracepage { grid-template-columns:340px minmax(0,1fr) }
+  @media (max-width:1100px) { .two, .two.tracepage, .cols { grid-template-columns:1fr } }
   .mute { color:var(--mute) } pre { white-space:pre-wrap; margin:0; font-size:12px }
   table { width:100%; border-collapse:collapse; font-size:13.5px } th,td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top }
   th { color:var(--mute); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em }
@@ -180,6 +181,10 @@
   .progress { height:8px; background:#1e2a4f14; border-radius:99px; overflow:hidden; margin-top:8px } .progress b { display:block; height:100%; background:var(--leaf); transition:width .3s }
   /* ---- mobile: sidebar becomes a bottom bar ---- */
   @media (max-width:820px) {
+    /* phones: wide tables scroll inside their card instead of pushing the page sideways */
+    .two > *, .cols > *, .twin > *, .lab2 > *, .bt-steps > * { min-width:0 }
+    .twin.bt-grid { grid-template-columns:1fr } .bt-grid > * { min-width:0 } .bt-rec { flex-direction:column } .bt-act { text-align:left }
+    #view .card { max-width:100%; min-width:0 } #view table { display:block; overflow-x:auto; max-width:100% }
     .app { grid-template-columns:1fr } .side { position:fixed; bottom:0; top:auto; left:0; right:0; height:auto; padding:6px; z-index:30; flex-direction:row; gap:0 }
     .brand, .shopcard, .status { display:none } nav#tabs { flex-direction:row; width:100%; overflow-x:auto }
     nav#tabs button { flex-direction:column; gap:2px; font-size:10.5px; padding:6px 8px; min-width:64px; text-align:center }
@@ -603,7 +608,7 @@ const views = {
   async "Agent trace"() {
     const T = await api("/api/traces?limit=40");
     traceSel = T.find(t=>t.id===traceSel)?.id || T[0]?.id;
-    const v = $(`<div class="two" style="grid-template-columns:340px 1fr"><div class="card"><h3>Recent agent runs</h3><div class="tlist feed">${T.map(t=>`<div data-t="${t.id}" class="${t.id===traceSel?"on":""}">
+    const v = $(`<div class="two tracepage"><div class="card"><h3>Recent agent runs</h3><div class="tlist feed">${T.map(t=>`<div data-t="${t.id}" class="${t.id===traceSel?"on":""}">
       <b>${esc(t.story||t.intent||"-")}</b><br><span class="mute">“${esc(t.input).slice(0,50)}” · ${ago(t.ts)} ago</span></div>`).join("")}</div></div>
       <div class="card"><h3>What the agent did, step by step</h3><p class="sub">Tap <b>Why?</b> on any step to see the facts behind the decision. Built from the action log only: no hidden model reasoning, no full phone numbers.</p><div id="td"></div></div></div>`);
     const show = (id) => { traceSel = id; v.querySelectorAll("[data-t]").forEach(d=>d.className = d.dataset.t===id?"on":""); v.querySelector("#td").innerHTML = traceHTML(T.find(t=>t.id===id)) };
@@ -804,7 +809,43 @@ async function render() {
   document.getElementById("pacts").innerHTML = `<span class="synth" title="Customers, khata and history on this demo are generated. Kipps: ${S.mock_kipps?"MOCKED":"live"}. Payments: ${esc((S.payments||{}).label||"")}">Synthetic demo data</span>` + (["Today","Agent trace"].includes(tab) ? techToggle() : "");
   const view = document.getElementById("view"); view.innerHTML = ""; view.appendChild(await views[tab]());
 }
-(async () => { await load(); render(); setInterval(async () => { if (["Today","Approvals"].includes(tab) && !document.querySelector(".whyt:not([hidden]), .story .steps:not([hidden])")) { await load(); render() } }, 5000) })();
+(async () => { await load(); render(); setInterval(async () => { if (["Today","Approvals"].includes(tab) && !document.body.classList.contains("kmg-touring") && !document.querySelector(".whyt:not([hidden]), .story .steps:not([hidden])")) { await load(); render() } }, 5000) })();
+</script>
+<!-- Munim ji, the walking guide (same character as the website) -->
+<script src="/guide.js"></script>
+<script>
+(() => {
+  const q = (s) => document.querySelector(s), card = (s) => () => q(s)?.closest(".card");
+  const open = (t) => async () => { if (tab !== t) { tab = t; location.hash = t; await render() } scrollTo({ top:0 }) };
+  const page = (t, title, text, side) => ({ sel:"#view", before:open(t), title, text, side });
+  const steps = [
+    { sel:"nav#tabs", before:open("Today"), side:"left", title:"Namaste, Sharma ji! I'm Munim ji.",
+      text:"This is the shop owner's side. The menu has two parts. “Your shop” is the daily work: sales, approvals, customers. “Intelligence Lab” shows how the agent thinks, and how we tested it." },
+    { sel:".hello", before:open("Today"), title:"Your shop at a glance",
+      text:() => `Four numbers: what was sold on WhatsApp in the last day, how many requests wait for your decision, which items are running low, and how much udhaar customers owe in total. All data here is made up for the demo.` },
+    { sel:card(".todo"), title:"Do these today",
+      text:"A short to-do list worked out from your approvals, your stock and the khata right now. Press a button to jump straight to it." },
+    { sel:card("#stories"), side:"right", title:"What customers asked",
+      text:"Each line is one customer request, in one sentence. Tap a line to see every step the agent took, and press “Why?” for the reason behind a step." },
+    { sel:card(".inbox"), title:"Needs you",
+      text:"Anything the Guardian would not decide alone lands here: credit over the limit, a dispute, an “I already paid”. You approve or decline. The agent never decides credit for you." },
+    { sel:card(".when-list"), side:"right", title:"Coming up",
+      text:"Follow-ups the agent has planned, like sending a bill again. Each one is checked again just before it goes, and only goes to customers who agreed to messages." },
+    page("WhatsApp", "Try it as a customer", "Here you can chat as a customer or as the owner. It is a simulation on this demo server, so nothing reaches a real phone."),
+    page("Customers", "Your khata, customer by customer", "Every customer's balance, credit limit and language. The same details are kept in Kipps Contacts, so your CRM stays current without typing.", "right"),
+    page("Agent trace", "Why it did that", "Now the Intelligence Lab. Pick any conversation and replay it step by step, with the rule or data behind each decision. It shows actions and reasons, not private model thinking."),
+    page("Twin Lab", "Test ideas on a pretend shop", "Before sending reminders to real people, try them on a simulated shop. Every plan faces the same pretend customers, so the comparison is fair.", "right"),
+    page("Business × Trust", "Protect customers first", "Plans must pass every customer protection before they compete on profit. If nothing passes, the safe answer is to send nothing."),
+    page("Safety Lab", "We tried to break it", "Pretend customers try to trick the agent in five languages. Every verdict is checked against the khata itself, and failures stay on record.", "right"),
+    page("Models & evidence", "Only numbers we can back up", "What each model does, how it was tested, and how sure we are. Pretend-shop results are labelled as such."),
+    page("Integrations", "What is live on Kipps", "Which Kipps parts are working for real, which are mocked, and which still wait on setup. That's the tour! Click me any time.", "right"),
+  ];
+  const first = { Today:1, WhatsApp:6, Customers:7, Approvals:4, "Agent trace":8, "Twin Lab":9, "Business × Trust":10, "Safety Lab":11, "Models & evidence":12, Integrations:13 };
+  KMGuide.init({
+    intro:{ title:"Namaste! I'm Munim ji.", text:"I can walk you round the owner app and explain each part in plain words." },
+    steps, sectionAt:() => first[tab] ?? 0,
+  });
+})();
 </script>
 </body>
 </html>
