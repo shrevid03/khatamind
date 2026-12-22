@@ -331,10 +331,10 @@ const views = {
     const CLS = {"LIVE AND VERIFIED":"ok","LIVE":"ok","BLOCKED":"bad","IMPLEMENTED BUT UNVERIFIED":"warn","SIMULATED":"warn","TEST MODE":"warn"};
     const n = (l) => D.rows.filter(r => r.label === l).length;
     return $(`<div><div class="banner"><b>Honest status.</b> A capability is <b>live and verified</b> only when a check against the real Kipps API passed
-        (<code>scripts/kipps_check.py</code>, saved in <code>docs/kipps-verification.json</code>). Mocked tests never count.
+        (<code>scripts/kipps_check.py</code>, saved in <code>docs/kipps-verification.json</code>), or when we saw it work on a real call in the Kipps dashboard (recorded in <code>docs/kipps-live-evidence.json</code>). Mocked tests never count.
         This server is running in <b>${D.mode_now}</b> mode${D.last_live_check ? `; last live check ${esc(D.last_live_check)}` : ""}.</div>
       <div class="kpis"><div class="kpi"><div class="l">Live and verified</div><div class="v">${n("LIVE AND VERIFIED")}</div><div class="n">passed against real Kipps</div></div>
-        <div class="kpi"><div class="l">Blocked</div><div class="v">${n("BLOCKED")}</div><div class="n">waiting on a setup step</div></div>
+        <div class="kpi"><div class="l">Blocked</div><div class="v">${n("BLOCKED")}</div><div class="n">waiting on Meta or a setup step</div></div>
         <div class="kpi"><div class="l">Built, not yet run live</div><div class="v">${n("IMPLEMENTED BUT UNVERIFIED")}</div><div class="n">tested on a strict API copy</div></div></div>
       <div class="card"><table class="health"><tr><th>Capability</th><th>Used for</th><th>Status</th><th>Details</th><th>What unblocks it</th></tr>
         ${D.rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.used_for)}</td>

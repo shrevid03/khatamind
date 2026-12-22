@@ -841,7 +841,17 @@ def integrations():
     by_cap: dict[str, list[dict]] = {}
     for c in ver.get("checks", []):
         by_cap.setdefault(c["capability"], []).append(c)
+    # Evidence recorded by hand from the Kipps dashboard (calls, contacts, Meta) overrides the automated check for that row.
+    hand = {}
+    try:
+        hand = {r["key"]: r for r in json.loads((Path(__file__).parent.parent / "docs" / "kipps-live-evidence.json").read_text(encoding="utf-8"))["rows"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
     rows = []
+    if "voice_agent" in hand:
+        h = hand["voice_agent"]
+        rows.append({"key": "voice_agent", "name": h["name"], "used_for": h["used_for"], "label": h["label"],
+                     "note": f'{h["note"]} (checked {h["checked_at"]})', "unblock": h.get("unblock", "")})
     for key, name, use, unblock in CAPABILITIES:
         cs = by_cap.get(key, [])
         if live and cs and all(c["status"] == "PASS" for c in cs):
@@ -851,8 +861,11 @@ def integrations():
             label, note = "BLOCKED", f"Live check failed: {str(bad['detail'])[:140]}"
         else:
             label, note = "IMPLEMENTED BUT UNVERIFIED", "Built and tested against a strict copy of the Kipps API schema; not yet run live."
+        if key in hand:
+            h = hand[key]
+            label, note, unblock = h["label"], f'{h["note"]} (checked {h["checked_at"]})', h.get("unblock", unblock)
         rows.append({"key": key, "name": name, "used_for": use, "label": label, "note": note,
-                     "unblock": "" if label == "LIVE AND VERIFIED" else unblock})
+                     "unblock": "" if label == "LIVE AND VERIFIED" and key not in hand else unblock})
     ai = km.brain.status()
     rows += [
         {"key": "delivery", "name": "WhatsApp delivery receipts", "used_for": "knowing a message reached the phone",

@@ -61,3 +61,13 @@ def test_guide_script_served_and_wired_into_both_pages():
         for page in ("/", "/dashboard"):
             html = client.get(page).text
             assert '<script src="/guide.js"></script>' in html and "KMGuide.init(" in html
+
+
+def test_integrations_show_hand_recorded_kipps_evidence():
+    from khatamind import main
+    with TestClient(main.app) as client:
+        rows = {r["key"]: r for r in client.get("/api/integrations").json()["rows"]}
+    assert rows["voice_agent"]["label"] == "LIVE AND VERIFIED"
+    assert "unnamed contact" in rows["voice_agent"]["unblock"]          # the open gap stays visible
+    assert rows["whatsapp_agent"]["label"] == "BLOCKED" and "Meta" in rows["whatsapp_agent"]["note"]
+    assert rows["whatsapp_templates"]["label"] == "BLOCKED"

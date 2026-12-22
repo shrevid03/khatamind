@@ -4,15 +4,37 @@
 
 KhataMind is a **voice-first, multilingual WhatsApp sales agent** for neighbourhood kirana stores. It turns the
 handwritten *udhaar* notebook into a live digital khata. That khata powers balance checks, orders, repeat baskets,
-UPI payments, reorder reminders and an AI sales-manager digest for the owner. It runs on **Kipps.AI Contacts and
-the Kipps WhatsApp agent**, and a deterministic **Guardian** checks every action that moves money or messages a
-customer before it happens.
+UPI payments, reorder reminders and an AI sales-manager digest for the owner. It is built on **Kipps.AI Contacts
+and Kipps agents**, and a deterministic **Guardian** checks every action that moves money or messages a customer
+before it happens. On submission day the live Kipps channel is a **voice agent**; WhatsApp is shown in a labelled
+simulator because Meta disabled our number (details below).
 
 > **How to read this repo.** Every component carries one label: **REAL + VERIFIED**, **IMPLEMENTED, UNVERIFIED**
 > (code and tests exist, not yet run against the live service), **TRAINED MODEL** (on synthetic data),
 > **SYNTHETIC EXPERIMENT**, **SIMULATION**, or **MOCKED**. The full table is in
 > [`PROJECT_STATUS.md`](PROJECT_STATUS.md). We claim no real-shop outcomes: all data is synthetic until a real
 > shop runs it.
+
+## Status on submission day (23 Dec 2026)
+
+| | |
+|---|---|
+| **Live app** | **https://khatamind.onrender.com** (website) and **/dashboard** (owner app). Free hosting: the first load can take 1 to 3 minutes to wake up. |
+| **Demo video** | [4 min 55 s, one shop, one day]([VIDEO LINK]) |
+| **Real on Kipps today** | A **Kipps voice agent** takes orders in Hindi by calling KhataMind's live API (`khatamind_chat`). On a real test call on 22 Dec: *"do packet doodh aur ek bread"* → ₹101 bill, "khata or UPI?", UPI chosen, and a request to raise the udhaar limit **sent to the owner instead of granted**. Kipps saved the call summary in Contacts. |
+| **Found by the live test** | The first call doubled the bill (₹202): KhataMind answered slowly, the agent retried, and the order was added twice. Fixed by answering a repeated tool call with the first reply and training models in the background (`tests/test_voice_retries.py`). The second call billed ₹101 correctly. |
+| **Also verified live** | Kipps API auth, the 11 custom fields and 13 tags on the account, the assignee list (`docs/kipps-verification.json`). |
+| **Not proven yet** | The call summary was saved under an **unnamed** Kipps contact. A corrected call link should save it under the customer; untested. KhataMind's own contact writes and template sends have not run against live Kipps. |
+| **WhatsApp** | We connected the shop's number to a Kipps WhatsApp agent on 20 Dec. **Meta disabled the new WhatsApp Business account before it sent a single message**, the appeal ended as "Disabled, Permanent", and the 4 templates we had submitted were rejected. Every WhatsApp chat in the app is our **simulator with a made-up shop**, labelled as such. The same `khatamind_chat` function the voice agent calls is what the WhatsApp agent would call. |
+
+All customers and results are synthetic. We claim no real-shop outcomes.
+
+### A judge's 3-minute path
+
+1. Open the live site and click **Munim ji** (the old munim in the corner): he walks round the page, explains each part, and can run the demo for you.
+2. In **Try it**, send Ramesh's voice note, reply *"udhaar"*, then approve it as the owner. He is over his limit, so the Guardian holds the credit for the owner.
+3. In the **Safety Lab**, open a failed case: our blind first-run scores (48/57 and 50/62) and their failures stay on record.
+4. In the owner app, open **Why it did that** to replay any conversation step by step, and **Integrations** for what is live, simulated or blocked.
 
 ![Architecture](docs/architecture.png)
 
@@ -25,7 +47,7 @@ Kiranas run on a handwritten khata, memory and trust. Owners spend hours on bala
 entries but don't *act* on them, and many owners and customers would rather speak Hindi, Tamil or Marathi than
 learn a new app.
 
-## What KhataMind does, end to end on WhatsApp
+## What KhataMind does, end to end (designed for WhatsApp; shown in the simulator)
 
 | # | Stage | What happens | Kipps.AI used |
 |---|---|---|---|
@@ -48,15 +70,15 @@ learn a new app.
 | Requirement | Where |
 |---|---|
 | Kipps Contacts created/updated with tags + custom fields | `engine.sync_contact()`: 11 custom fields, 13 tags, on every state change ([`kipps.py`](khatamind/kipps.py)) |
-| WhatsApp agent | Kipps agent calls KhataMind as an API Function; KhataMind sends templates ([`docs/kipps-setup.md`](docs/kipps-setup.md)) |
+| Kipps agent | **Live:** a Kipps voice agent calls KhataMind as an API Function (`khatamind_chat`) on real calls. **WhatsApp agent:** connected, then the number was disabled by Meta before its first message, so WhatsApp runs in the simulator. Setup: [`docs/kipps-setup.md`](docs/kipps-setup.md) |
 | ≥ 3 automated steps (save, action, follow-up) | Save contact → quote / order / payment link → reminders, SLA, digest, voice fallback |
 | Stage change on the contact | `khata_stage`: new → active → order_placed → awaiting_payment → paid / dispute / at_risk / dormant |
 | Bonus: Indian languages | hi / Hinglish / ta / mr / en, script detection, per-contact `language` |
 | Bonus: architecture diagram | [`docs/architecture.png`](docs/architecture.png) ([source](docs/architecture.html)) |
-| Bonus: voice | Voice-note input, TTS audio receipts, missed-call voice fallback |
+| Bonus: voice | **Live Kipps voice agent in Hindi** (orders, khata or UPI, credit requests to the owner); voice-note input, TTS audio receipts, missed-call voice fallback |
 | Bonus: security | [`docs/security-report.md`](docs/security-report.md): our own threat model, the Red Team Lab, and a report for Kipps |
 | Honest evaluation | [`evals/FINAL_REPORT.md`](evals/FINAL_REPORT.md): blind numbers first, every set labelled |
-| Demo video | Script: [`docs/demo-script.md`](docs/demo-script.md) · form text: [`docs/submission.md`](docs/submission.md) |
+| Demo video | [Video]([VIDEO LINK]) · form text: [`docs/submission.md`](docs/submission.md) |
 
 ---
 

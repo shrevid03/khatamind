@@ -1,6 +1,6 @@
 # KhataMind: project status (honest audit)
 
-Last updated: 16 Dec 2026, evening (P0 reliability fixes + fresh live Kipps check). This file is kept deliberately blunt so a judge can see exactly what is
+Last updated: 23 Dec 2026 (submission day: live Kipps voice agent, WhatsApp number disabled by Meta). This file is kept deliberately blunt so a judge can see exactly what is
 real, what is trained, what is synthetic and what is mocked. Every row names its evidence.
 
 ## Labels
@@ -27,15 +27,16 @@ FAIL with `WhatsApp integration not found` because the business number is not co
 
 | Capability | Status | Evidence / what is missing |
 |---|---|---|
+| **Kipps voice agent → KhataMind API Function (`khatamind_chat`)** | REAL + VERIFIED (22 Dec) | Two real web calls through a Kipps voice agent hitting the live server (`https://khatamind.onrender.com`). Call 1 found a bug: a 39 s first answer made the agent retry and the bill doubled (₹202). Fixed (`tests/test_voice_retries.py`). Call 2: Hindi order, ₹101 bill, khata-or-UPI question, UPI chosen, reminder consent, credit-limit raise **escalated to the owner**, 16 credits. Kipps saved the call summary in Contacts, but under an **unnamed contact**; a corrected call link (passes `phone_number` / `caller_name`) is untested. Recorded in `docs/kipps-live-evidence.json`. |
 | Auth `Authorization: Api-Key <key>` + `GET /test/` | REAL + VERIFIED | Live PASS, `docs/kipps-verification.json`. |
 | Contacts schema: 11 custom fields, 13 tags | REAL + VERIFIED | Live PASS: created on the account and read back. |
 | Contacts: create / search / update with custom fields | IMPLEMENTED, UNVERIFIED | Contract-tested. Needs one run with `--test-contact` (her own number). Open question: `custom_fields` keyed by name or id. |
 | Consent audience for festival offers via `POST /contacts/contacts/filter/` | IMPLEMENTED, UNVERIFIED | Kipps filters `reminder_consent = true` server-side; Guardian still checks each person. Falls back to local consent if Kipps is down. |
 | Owner handoff: `needs-owner` tag + owner as contact assignee | IMPLEMENTED, UNVERIFIED (assignee list live PASS) | Plus the native **Assign to Human Agent** function in the agent (dashboard config, Step 5 of the setup guide). |
 | Missed call → contact (`/contacts/from-call/`) and welcome template | IMPLEMENTED, UNVERIFIED | |
-| WhatsApp templates via `send-template` (6 `km_*` templates, variables in order, no line breaks) | BLOCKED | Live check: `WhatsApp integration not found`. Needs the number connected in Kipps and the templates approved by Meta. |
+| WhatsApp templates via `send-template` (6 `km_*` templates, variables in order, no line breaks) | BLOCKED (by Meta) | The number was connected to a Kipps WhatsApp agent on 20 Dec; Meta disabled the new WhatsApp Business account before its first message (appeal: "Disabled, Permanent") and rejected the 4 templates submitted. Code is contract-tested only. |
 | Message delivery states | REAL + VERIFIED (local) | Outbox: queued → attempted → accepted / retrying (2, 4, 8 min) / failed after 4 tries / cancelled (send limit, duplicate). Only `accepted` (Kipps answered 2xx) counts as sent or as a follow-up. Kipps exposes no delivery receipts, so **"delivered" is never claimed**. Dashboard lists messages that didn't go out. Tests: `tests/test_p0_fixes.py`. |
-| Kipps agent → KhataMind API Functions (`/kipps/tools/chat`, `/kipps/tools/khata-rows`) | IMPLEMENTED, UNVERIFIED | **Open question:** whether the agent can pass the customer's phone. Endpoint answers with an explicit `missing phone` error instead of guessing. |
+| Kipps agent → KhataMind API Functions (`/kipps/tools/chat`, `/kipps/tools/khata-rows`) | REAL + VERIFIED for `chat` via the voice agent; `khata-rows` UNVERIFIED | **Open question:** whether the agent can pass the customer's phone. Endpoint answers with an explicit `missing phone` error instead of guessing. |
 | Voice-note input | IMPLEMENTED, UNVERIFIED | Kipps transcribes voice notes natively (AI tab), then calls `khatamind_chat` with text. |
 | Audio receipts / spoken replies | IMPLEMENTED, UNVERIFIED (config) | Templates cannot carry audio (headers: text, image, video, document), so the receipt template says "reply 'suno' to hear it". That reply opens a live chat; KhataMind returns `reply_as_voice` and a clean `voice_text` (no emoji, links or ids; ₹ spoken in the customer's language) for the agent's TTS voice reply. **Open question:** whether the agent can choose a voice reply per message or only mirrors voice notes. Dashboard has a browser-voice "listen" fallback. Tested offline. |
 | Voice / missed-call follow-up workflow (`/campaign/webhook/{uuid}/inbound/`) | IMPLEMENTED, UNVERIFIED | Needs a workflow campaign UUID. |
@@ -81,6 +82,7 @@ labels them so. No real customer data is in the repository.
 
 ## Blockers
 
-1. **WhatsApp number connected in Kipps + 6 approved `km_*` templates.** Live check says `WhatsApp integration not found`.
-2. **Her own test number** for `--test-contact` (contact CRUD, filter, conversation) and the send allowlist. Only 1,000 Kipps credits: live sends go only to the allowlist and the owner, capped at 25 a day.
-3. **Anthropic API key** (optional). Without it the rule engine runs; the Claude path stays unverified.
+1. **WhatsApp.** Meta permanently disabled the shop's new WhatsApp Business account on 20 Dec, before any message. WhatsApp runs in the simulator until Kipps or Meta provides an approved number.
+2. **Contact naming on voice calls.** Confirm that the corrected call link saves the call summary under the customer (one call, about 16 credits).
+3. **KhataMind's own Kipps writes** (contact create/update, consent filter, template sends) have not run against live Kipps; the live server answers the voice agent but its own Kipps sync is not part of the verified path.
+4. **Anthropic API key** (optional). Without it the rule engine runs; the Claude path stays unverified.
