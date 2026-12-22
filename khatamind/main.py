@@ -66,6 +66,9 @@ async def lifespan(app: FastAPI):
     km.bootstrap_schedules()
     if km.brain.ai:   # confirm the configured Claude model id exists for this key (shown on /health)
         threading.Thread(target=km.brain.verify_model, daemon=True).start()
+    if km.recs:   # train now, in the background, so the first caller doesn't wait for it
+        km.recs_wait = False
+        km.recs.refresh()
     replenish.start()   # trains the replenishment model in the background; median fallback until ready
     th = threading.Thread(target=_scheduler, daemon=True)
     th.start()
@@ -141,11 +144,29 @@ MISSING_PHONE = {"reply": "Maaf kijiye, abhi aapka number nahi mila. Thodi der b
                  "error": "missing phone: configure the API Function to send the customer's WhatsApp number"}
 
 
+# A voice agent that hears "hello?" while a request is running sends the same request again. Without this the
+# retry is handled as a second request: the order was added twice and the bill doubled on a real test call.
+TOOL_RETRY_S = 45
+_tool_guard = threading.Lock()
+_tool_locks: dict[str, threading.Lock] = {}
+_tool_last: dict[str, tuple[float, str, dict]] = {}
+
+
 def _tool(c: ToolCall, text: str):
     if not c.phone.strip():
         db.log("unknown", "kipps", "error:missing_phone", text[:200])
         return MISSING_PHONE
-    return km.handle_customer_message(c.phone, text, deliver=False)
+    phone, said = normalize_phone(c.phone), " ".join(text.lower().split()).strip(" .!?।")
+    with _tool_guard:
+        lock = _tool_locks.setdefault(phone, threading.Lock())
+    with lock:   # one request at a time per caller, so a retry waits for the first answer and gets the same one
+        last = _tool_last.get(phone)
+        if last and last[1] == said and time.time() - last[0] < TOOL_RETRY_S:
+            db.log(phone, "kipps", "tool:retry", "same request again: returned the earlier answer")
+            return last[2]
+        res = km.handle_customer_message(c.phone, text, deliver=False)
+        _tool_last[phone] = (time.time(), said, res)
+        return res
 
 
 @app.post("/kipps/tools/chat", dependencies=[Depends(require_token)])

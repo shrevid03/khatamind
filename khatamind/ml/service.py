@@ -25,6 +25,7 @@ RESULTS = Path(__file__).resolve().parents[2] / "evals" / "recsys_results.json"
 _market_X: np.ndarray | None = None
 _cache: dict = {}
 _lock = threading.Lock()
+MAX_AGE_S = 900
 
 
 def _experiment() -> tuple[str, dict]:
@@ -52,6 +53,8 @@ class RecService:
     def __init__(self, db):
         self.db = db
         self.name, self.params = _experiment()
+        self._last: tuple | None = None      # (trained_at, model, rows, X): last model fitted for THIS shop
+        self._refreshing = threading.Lock()
 
     def _shop_matrix(self) -> tuple[list[str], np.ndarray]:
         idx = {s: i for i, s in enumerate(SKUS)}
@@ -67,12 +70,17 @@ class RecService:
             rows.append(v)
         return phones, np.array(rows) if rows else np.zeros((0, len(SKUS)))
 
+    def _bought(self, phone: str) -> set[str]:
+        return {it.get("sku") for r in self.db.q("SELECT items FROM ledger WHERE phone=? AND kind IN "
+                "('credit_sale','upi_sale') AND status='confirmed'", (phone,)) for it in json.loads(r["items"] or "[]")}
+
     def model(self):
         phones, S = self._shop_matrix()
         key = (self.name, tuple(phones), S.sum(1).round().astype(int).tobytes())
         with _lock:
             hit = _cache.get("model")
             if hit and hit[0] == key:
+                self._last = (time.time(), *hit[1:])
                 return hit[1], hit[2], hit[3]
             t0 = time.time()
             M = _market()
@@ -81,12 +89,40 @@ class RecService:
             mdl = (cls(**self.params) if cls is LightGCN else cls()).fit(X)
             rows = {p: M.shape[0] + i for i, p in enumerate(phones)}
             _cache["model"] = (key, mdl, rows, X)
+            self._last = (time.time(), mdl, rows, X)
             log.info("recommender %s trained on %d users in %.2fs", self.name, X.shape[0], time.time() - t0)
             return mdl, rows, X
 
-    def discover(self, phone: str, exclude: set[str], in_stock: set[str]) -> dict | None:
-        """One product this customer has never bought, ranked by the validated model, with a reason."""
-        mdl, rows, X = self.model()
+    def refresh(self) -> None:
+        """Train in the background, at most one training at a time."""
+        if not self._refreshing.acquire(blocking=False):
+            return
+
+        def run():
+            try:
+                self.model()
+            except Exception:
+                log.exception("recommender training failed")
+            finally:
+                self._refreshing.release()
+        threading.Thread(target=run, daemon=True).start()
+
+    def discover(self, phone: str, exclude: set[str], in_stock: set[str], wait: bool = True) -> dict | None:
+        """One product this customer has never bought, ranked by the validated model, with a reason.
+
+        wait=False never trains inside the request: it uses the last model (refreshed in the background when
+        older than MAX_AGE_S) and suggests nothing until the first one is ready. On a small server training
+        takes tens of seconds, far longer than a caller will wait for the bill."""
+        if wait:
+            mdl, rows, X = self.model()
+        else:
+            last = self._last
+            if last is None or time.time() - last[0] > MAX_AGE_S:
+                self.refresh()
+            if last is None:
+                return None
+            _, mdl, rows, X = last
+            exclude = exclude | self._bought(phone)   # purchases made since that model was trained
         u = rows.get(phone)
         if u is None:
             return None

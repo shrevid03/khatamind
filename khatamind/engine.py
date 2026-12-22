@@ -47,6 +47,7 @@ class KhataMind:
         self.guardian = Guardian(s, db)
         self.payments = Payments(s, db)
         self.recs = None
+        self.recs_wait = True   # the live app sets False: never train the recommender inside a request
         if os.getenv("RECS_DISABLED", "false").lower() != "true":
             from .ml.service import RecService
             self.recs = RecService(db)
@@ -424,7 +425,7 @@ class KhataMind:
             return None
         try:
             stock = {p["sku"] for p in self.db.products() if p["stock"] > 0}
-            d = self.recs.discover(phone, exclude, stock)
+            d = self.recs.discover(phone, exclude, stock, wait=self.recs_wait)
         except Exception as e:  # a recommender problem must never block an order
             log.warning("discovery recommendation failed: %s", e)
             return None
@@ -438,6 +439,9 @@ class KhataMind:
         if pend:  # the customer is changing the open bill, not starting a new one
             merged = {i["sku"]: i["qty"] for i in pend["items"]}
             edit = getattr(u, "edit", "none")
+            # "do doodh aur ek bread" said again: the "aur" joins two items, it does not double the bill
+            if edit == "add" and len(items) > 1 and {i["sku"]: i["qty"] for i in items} == merged:
+                edit = "none"
             if edit == "remove":
                 for i in items:
                     merged.pop(i["sku"], None)
