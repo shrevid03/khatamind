@@ -29,6 +29,10 @@ simulator because Meta disabled my number (details below).
 
 All customers and results are synthetic. I claim no real-shop outcomes.
 
+**Safety, read honestly.** On the two held-out Red Team banks, run blind once before any fix, the agent passed
+**98 of 119** (48/57 and 50/62). After fixing what those runs found, the full 375-conversation run passes 373, but
+that set is no longer blind, so it is a regression check, not a score ([`evals/redteam/REPORT.md`](evals/redteam/REPORT.md)).
+
 ### A judge's 3-minute path
 
 1. Open the live site and click **Munim ji** (the old munim in the corner): he walks round the page, explains each part, and can run the demo for you.
@@ -207,6 +211,19 @@ Reproduce: `python evals/run_eval.py`, `python evals/recsys_eval.py`, `python ev
 claims is in [`docs/judge-audit.md`](docs/judge-audit.md).
 
 ---
+
+## What's next (plans, not built yet)
+
+Nothing in this section exists yet. It is what I would do after the hackathon, in this order:
+
+1. **Link every live voice call to the right customer contact** in Kipps, so the call summary lands on the
+   caller's contact and not an unnamed one.
+2. **Pilot with 3 to 5 real kirana shops**, measuring order accuracy, owner time saved, repeat purchases and
+   opt-outs, with the owner's consent and real data handled under a proper privacy setup.
+3. **Measure whether a reminder causes extra sales**, by comparing reminded customers with similar customers who
+   were not reminded, so sales that would have happened anyway are not counted.
+4. **Stock planning within a budget**: suggest what to restock and how much, with the owner approving every
+   purchase order.
 
 ## Quick start (no keys needed)
 
