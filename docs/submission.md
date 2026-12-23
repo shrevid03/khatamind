@@ -44,7 +44,7 @@ assumptions the honest answer was "send no reminders".
   the live account. The stage moves new → active → order_placed → awaiting_payment → paid / dispute / at_risk /
   dormant.
 - Automated steps: save the customer and order → bill, khata or UPI link, owner approval for credit → reminders,
-  owner digest, and a missed-call welcome followed by a voice call.
+  owner digest, and a missed-call welcome followed by a follow-up voice call (built).
 - WhatsApp agent: built and connected to the shop's number on 20 Dec, but Meta disabled the new WhatsApp
   Business account before its first message (appeal: "Disabled, Permanent") and rejected our templates. So the
   WhatsApp conversations in the demo run in our own simulator with a made-up shop, clearly labelled. They use the
@@ -66,8 +66,8 @@ Verified live on Kipps: the voice agent calling KhataMind on real calls; and, on
 KhataMind's own Kipps client creating, reading back and updating a contact, finding it by phone, and pulling the
 consented audience through Kipps' filter (that run found and we fixed a bug: the filter needs a `page`
 parameter); plus API authentication, custom fields, tags and assignees. Not yet proven: the voice call summary was
-saved under an unnamed contact (a fix is untested); template sends and the missed-call flow have not run live;
-WhatsApp is blocked by Meta. Payments are simulated in Razorpay's format. All customers and results are synthetic: we claim
+saved under an unnamed contact (a fix is untested); template sends have not run live; WhatsApp is blocked by
+Meta. Payments are simulated in Razorpay's format. All customers and results are synthetic: we claim
 no real-shop outcomes. The Integrations page in the app shows each row's status.
 
 **Results (all on synthetic data)**
