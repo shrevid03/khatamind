@@ -166,11 +166,25 @@ is in [`khatamind/kipps.py`](khatamind/kipps.py) and checked against the OpenAPI
 Native agent features used (dashboard configuration, [`docs/kipps-setup.md`](docs/kipps-setup.md)): voice-note
 transcription, TTS voice replies, Knowledge Base, API Functions, Assign to Human Agent.
 
-**Verification status.** Offline, `python scripts/kipps_check.py --offline` passes 11/11 against a strict fake
-server. Only a live run with a real key (`docs/kipps-verification.json`) counts as verified; until then the
-Kipps rows in `PROJECT_STATUS.md` say IMPLEMENTED, UNVERIFIED. Open question to settle live: whether an API
-Function receives the customer's phone number (the endpoint returns an explicit `missing phone` error rather
-than guessing).
+**Verification status.** Live runs with a real key on 18 and 23 Dec passed auth, the custom fields and tags,
+contact create, read back and update, exact lookup by phone, the consent filter, assignees and reading a
+conversation ([`docs/kipps-verification.json`](docs/kipps-verification.json)). The voice agent is verified by
+real calls ([`docs/kipps-live-evidence.json`](docs/kipps-live-evidence.json)). Template sends and the voice
+follow-up workflow are built and tested against a strict fake, not yet run live. Offline,
+`python scripts/kipps_check.py --offline` runs the same checks against that fake. On the voice calls, the caller's
+number reaches `khatamind_chat` from the call page link; without one, the endpoint returns an explicit
+`missing phone` error rather than guessing.
+
+### The live voice agent, inside Kipps
+
+Screenshots from the Kipps dashboard (22 Dec 2026), cropped so that no account details show. The caller is
+Ramesh, a made-up customer of the made-up shop.
+
+| **The agent.** "KhataMind Voice Agent" greets callers in Hinglish and matches the caller's language. | **Its functions.** `khatamind_chat` is an API Function that sends every ordering, khata and payment request to KhataMind. |
+|---|---|
+| ![Kipps voice agent: persona and instructions](docs/screenshots/kipps_voice_agent.png) | ![Kipps voice agent functions: manage_contact, khatamind_chat, end_call](docs/screenshots/kipps_voice_functions.png) |
+| **A real call.** The caller orders in Hindi; each turn calls `khatamind_chat`; the bill is ₹101, then "khata or UPI?". 2 min 25 s, 16.45 credits. | **Saved in Kipps Contacts.** The call's outcome lands in the custom fields: stage `awaiting_payment`, language `hi`, reminder consent, and a summary noting the credit-limit request went to the owner. This call was filed under an unnamed contact. |
+| ![Kipps call log: transcript with khatamind_chat tool calls](docs/screenshots/kipps_voice_call.png) | ![Kipps contact with KhataMind custom fields filled in](docs/screenshots/kipps_voice_contact.png) |
 
 ---
 
