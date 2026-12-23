@@ -16,7 +16,7 @@ by voice in Hindi, and every credit decision stays with the shop owner.
 https://github.com/shrevid03/khatamind
 
 **Demo video (5 minutes or less)**
-[paste the YouTube link]
+https://youtu.be/F9qF0fkj3ZQ
 
 **Live demo**
 https://khatamind.onrender.com (website and live sandbox) and https://khatamind.onrender.com/dashboard (owner app).
