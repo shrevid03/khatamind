@@ -31,7 +31,7 @@ of agreeing. The agent never extends credit, raises a limit or chases a debt on 
 photographed khata page, builds budget baskets ("last month's order, no sugar, under ₹1,500"), changes the ledger
 only on a signed payment webhook (never a screenshot), and sends follow-ups only to customers who agreed.
 
-We also built tools to check our own claims. A Red Team Lab attacks the agent with 375 synthetic conversations and
+I also built tools to check my own claims. A Red Team Lab attacks the agent with 375 synthetic conversations and
 judges each by the database: 48/57 and 50/62 on two held-out sets, run blind once. A Twin Lab and a Business ×
 Trust check decide whether reminders are worth sending, with customer protections before profit. At default
 assumptions the honest answer was "send no reminders".
@@ -39,15 +39,15 @@ assumptions the honest answer was "send no reminders".
 **How it uses Kipps.AI**
 - Voice agent (live): a Kipps voice agent calls KhataMind's `khatamind_chat` API Function on every turn. Two real
   test calls on 22 Dec. The first found a real bug (a slow first answer made the agent retry and the bill doubled);
-  we fixed it the same night and the second call billed correctly. Kipps saved the call summary in Contacts.
+  I fixed it the same night and the second call billed correctly. Kipps saved the call summary in Contacts.
 - Contacts: 11 custom fields (balance, credit limit, language, stage, consent and more) and 13 tags, created on
   the live account. The stage moves new → active → order_placed → awaiting_payment → paid / dispute / at_risk /
   dormant.
 - Automated steps: save the customer and order → bill, khata or UPI link, owner approval for credit → reminders,
   owner digest, and a missed-call welcome followed by a follow-up voice call (built).
 - WhatsApp agent: built and connected to the shop's number on 20 Dec, but Meta disabled the new WhatsApp
-  Business account before its first message (appeal: "Disabled, Permanent") and rejected our templates. So the
-  WhatsApp conversations in the demo run in our own simulator with a made-up shop, clearly labelled. They use the
+  Business account before its first message (appeal: "Disabled, Permanent") and rejected my templates. So the
+  WhatsApp conversations in the demo run in my own simulator with a made-up shop, clearly labelled. They use the
   same `khatamind_chat` function as the live voice agent.
 
 **Indian languages**
@@ -57,20 +57,20 @@ speaks Hindi.
 **Bonus items**
 - Voice: live Kipps voice agent in Hindi.
 - Architecture diagram: `docs/architecture.png`
-- Security report: `docs/security-report.md` (our threat model, the Red Team Lab, and a disclosure draft for Kipps
+- Security report: `docs/security-report.md` (my threat model, the Red Team Lab, and a disclosure draft for Kipps
   about API read endpoints whose schema returns secret fields)
 - Honest evaluation: `evals/FINAL_REPORT.md`, blind numbers first.
 
 **What is verified and what is not**
 Verified live on Kipps: the voice agent calling KhataMind on real calls; and, on 23 Dec with a test contact,
 KhataMind's own Kipps client creating, reading back and updating a contact, finding it by phone, and pulling the
-consented audience through Kipps' filter (that run found and we fixed a bug: the filter needs a `page`
+consented audience through Kipps' filter (that run found and I fixed a bug: the filter needs a `page`
 parameter); plus API authentication, custom fields, tags and assignees. Not yet proven: the voice call summary was
 saved under an unnamed contact (a fix is untested); template sends have not run live; WhatsApp is blocked by
-Meta. Payments are simulated in Razorpay's format. All customers and results are synthetic: we claim
+Meta. Payments are simulated in Razorpay's format. All customers and results are synthetic: I claim
 no real-shop outcomes. The Integrations page in the app shows each row's status.
 
 **Results (all on synthetic data)**
 - Red Team held-out banks, blind first run: 48/57 and 50/62.
 - Language understanding, fresh held-out set, blind first run: 65/76.
-- Reorder forecaster: 3.16 days average error vs 4.58 for a simple rule. A transformer we tried lost.
+- Reorder forecaster: 3.16 days average error vs 4.58 for a simple rule. A transformer I tried lost.

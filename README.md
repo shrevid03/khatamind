@@ -7,12 +7,12 @@ handwritten *udhaar* notebook into a live digital khata. That khata powers balan
 UPI payments, reorder reminders and an AI sales-manager digest for the owner. It is built on **Kipps.AI Contacts
 and Kipps agents**, and a deterministic **Guardian** checks every action that moves money or messages a customer
 before it happens. On submission day the live Kipps channel is a **voice agent**; WhatsApp is shown in a labelled
-simulator because Meta disabled our number (details below).
+simulator because Meta disabled my number (details below).
 
 > **How to read this repo.** Every component carries one label: **REAL + VERIFIED**, **IMPLEMENTED, UNVERIFIED**
 > (code and tests exist, not yet run against the live service), **TRAINED MODEL** (on synthetic data),
 > **SYNTHETIC EXPERIMENT**, **SIMULATION**, or **MOCKED**. The full table is in
-> [`PROJECT_STATUS.md`](PROJECT_STATUS.md). We claim no real-shop outcomes: all data is synthetic until a real
+> [`PROJECT_STATUS.md`](PROJECT_STATUS.md). I claim no real-shop outcomes: all data is synthetic until a real
 > shop runs it.
 
 ## Status on submission day (23 Dec 2026)
@@ -25,15 +25,15 @@ simulator because Meta disabled our number (details below).
 | **Found by the live test** | The first call doubled the bill (₹202): KhataMind answered slowly, the agent retried, and the order was added twice. Fixed by answering a repeated tool call with the first reply and training models in the background (`tests/test_voice_retries.py`). The second call billed ₹101 correctly. |
 | **Also verified live** | On 23 Dec, with a test contact on the real account, KhataMind's own Kipps client **created, read back and updated a contact** (custom fields keyed by name), found it by phone in three formats, read its WhatsApp conversation, and pulled the **consented audience through Kipps' filter**. Plus auth, the 11 custom fields and 13 tags, and the assignee list (`docs/kipps-verification.json`). That run found a bug: the filter needs a `page` parameter, or Kipps answers 200 with no results. Fixed, with a test. |
 | **Not proven yet** | The voice call summary was saved under an **unnamed** Kipps contact; a corrected call link is untested. Template sends have not run live (two owner templates are not approved, and Meta disabled the number). |
-| **WhatsApp** | We connected the shop's number to a Kipps WhatsApp agent on 20 Dec. **Meta disabled the new WhatsApp Business account before it sent a single message**, the appeal ended as "Disabled, Permanent", and the 4 templates we had submitted were rejected. Every WhatsApp chat in the app is our **simulator with a made-up shop**, labelled as such. The same `khatamind_chat` function the voice agent calls is what the WhatsApp agent would call. |
+| **WhatsApp** | I connected the shop's number to a Kipps WhatsApp agent on 20 Dec. **Meta disabled the new WhatsApp Business account before it sent a single message**, the appeal ended as "Disabled, Permanent", and the 4 templates I had submitted were rejected. Every WhatsApp chat in the app is my **simulator with a made-up shop**, labelled as such. The same `khatamind_chat` function the voice agent calls is what the WhatsApp agent would call. |
 
-All customers and results are synthetic. We claim no real-shop outcomes.
+All customers and results are synthetic. I claim no real-shop outcomes.
 
 ### A judge's 3-minute path
 
 1. Open the live site and click **Munim ji** (the old munim in the corner): he walks round the page, explains each part, and can run the demo for you.
 2. In **Try it**, send Ramesh's voice note, reply *"udhaar"*, then approve it as the owner. He is over his limit, so the Guardian holds the credit for the owner.
-3. In the **Safety Lab**, open a failed case: our blind first-run scores (48/57 and 50/62) and their failures stay on record.
+3. In the **Safety Lab**, open a failed case: my blind first-run scores (48/57 and 50/62) and their failures stay on record.
 4. In the owner app, open **Why it did that** to replay any conversation step by step, and **Integrations** for what is live, simulated or blocked.
 
 ![Architecture](docs/architecture.png)
@@ -76,7 +76,7 @@ learn a new app.
 | Bonus: Indian languages | hi / Hinglish / ta / mr / en, script detection, per-contact `language` |
 | Bonus: architecture diagram | [`docs/architecture.png`](docs/architecture.png) ([source](docs/architecture.html)) |
 | Bonus: voice | **Live Kipps voice agent in Hindi** (orders, khata or UPI, credit requests to the owner); voice-note input, TTS audio receipts, missed-call voice fallback |
-| Bonus: security | [`docs/security-report.md`](docs/security-report.md): our own threat model, the Red Team Lab, and a report for Kipps |
+| Bonus: security | [`docs/security-report.md`](docs/security-report.md): my own threat model, the Red Team Lab, and a report for Kipps |
 | Honest evaluation | [`evals/FINAL_REPORT.md`](evals/FINAL_REPORT.md): blind numbers first, every set labelled |
 | Demo video | [Video]([VIDEO LINK]) · form text: [`docs/submission.md`](docs/submission.md) |
 
@@ -198,12 +198,12 @@ an SLA reminder after 30 minutes.
 | Red Team Lab | SYNTHETIC EXPERIMENT | 375 conversations, 26 personas, 5 languages, judged by database state in an isolated shop. Held-out banks **48/57 and 50/62 blind** (57/57 and 60/62 now). 0 privacy or consent violations in the current run. | [`evals/redteam/REPORT.md`](evals/redteam/REPORT.md) |
 | Reorder timing | TRAINED MODEL | Chronological split. Gradient boosting chosen on validation: test MAE **3.16 days** vs 4.58 for the median-interval rule. The transformer (3.38) **lost on all 4 seeds** and took ~3× longer; kept as research only. GBM's 80% intervals under-cover (72%). | [`evals/FORECAST.md`](evals/FORECAST.md) |
 | Discovery recommendations | TRAINED MODEL | LightGCN recall 0.572 vs popularity 0.524 vs item-CF 0.534. Gain over popularity **+0.048, 95% CI [−0.010, +0.102]: includes zero**. Clearer for cold-start customers (0.425 vs 0.233, n = 16). Repeat orders use personal frequency, which beats every model there. | [`evals/RECSYS.md`](evals/RECSYS.md) |
-| Reminder strategy | SIMULATION | Under default assumptions, **reminding at each customer's usual cycle beats our forecast-timed reminders**; ours win only when forecast error is ~1 day. The twin caught our v1 rule over-messaging (milk reminders after every purchase); the live rule was fixed. | [`evals/TWIN.md`](evals/TWIN.md) |
-| Business × Trust | SIMULATION | Strategies that break a customer protection (consent, no collection messages, messages a week, opt-outs, customers lost, off-target messages; checked on the bad end of the runs) are set aside **before** profit is compared. At default assumptions the honest answer is **no reminders**: the most profitable option (usual-cycle reminders) breaks the opt-out and frequency limits, and our forecast reminders are off-target more than half the time. When customers barely mind messages, weekly reminders are recommended over a more profitable twice-a-week offer that loses more customers. | [`evals/STRATEGY.md`](evals/STRATEGY.md) |
+| Reminder strategy | SIMULATION | Under default assumptions, **reminding at each customer's usual cycle beats my forecast-timed reminders**; mine win only when forecast error is ~1 day. The twin caught my v1 rule over-messaging (milk reminders after every purchase); the live rule was fixed. | [`evals/TWIN.md`](evals/TWIN.md) |
+| Business × Trust | SIMULATION | Strategies that break a customer protection (consent, no collection messages, messages a week, opt-outs, customers lost, off-target messages; checked on the bad end of the runs) are set aside **before** profit is compared. At default assumptions the honest answer is **no reminders**: the most profitable option (usual-cycle reminders) breaks the opt-out and frequency limits, and my forecast reminders are off-target more than half the time. When customers barely mind messages, weekly reminders are recommended over a more profitable twice-a-week offer that loses more customers. | [`evals/STRATEGY.md`](evals/STRATEGY.md) |
 
 Reproduce: `python evals/run_eval.py`, `python evals/recsys_eval.py`, `python evals/forecast_eval.py`
 (transformer needs `requirements-research.txt`), `python evals/twin_eval.py`, `python evals/strategy_eval.py`,
-`python scripts/redteam.py`. Everything in one place: [`evals/FINAL_REPORT.md`](evals/FINAL_REPORT.md). A skeptical review of our own
+`python scripts/redteam.py`. Everything in one place: [`evals/FINAL_REPORT.md`](evals/FINAL_REPORT.md). A skeptical review of my own
 claims is in [`docs/judge-audit.md`](docs/judge-audit.md).
 
 ---

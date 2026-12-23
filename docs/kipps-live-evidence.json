@@ -14,8 +14,8 @@
       "key": "whatsapp_agent",
       "label": "BLOCKED",
       "checked_at": "2026-12-22",
-      "note": "The shop's number was connected to a Kipps WhatsApp agent on 20 Dec. Meta disabled the new WhatsApp Business account before it sent a single message (Commerce Policy), and the appeal ended as \"Disabled, Permanent\". WhatsApp chats on this site are our labelled simulator.",
-      "unblock": "A WhatsApp Business number that Meta has approved (we asked Kipps whether one can be lent)."
+      "note": "The shop's number was connected to a Kipps WhatsApp agent on 20 Dec. Meta disabled the new WhatsApp Business account before it sent a single message (Commerce Policy), and the appeal ended as \"Disabled, Permanent\". WhatsApp chats on this site are my labelled simulator.",
+      "unblock": "A WhatsApp Business number that Meta has approved."
     },
     {
       "key": "whatsapp_templates",

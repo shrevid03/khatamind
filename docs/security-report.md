@@ -1,13 +1,13 @@
-# Security: what KhataMind protects, how we tested it, and one finding for Kipps
+# Security: what KhataMind protects, how I tested it, and one finding for Kipps
 
 ## 1. Finding for Kipps.AI (responsible disclosure draft)
 
 **Title:** Read endpoints appear to return third-party secrets (WhatsApp access token, LLM/STT API keys,
 campaign webhook secret) to any holder of the account's API key.
 
-**Status:** *Candidate, from the published schema. Not yet confirmed with live data*: on our own account these
+**Status:** *Candidate, from the published schema. Not yet confirmed with live data*: on my own account these
 endpoints returned no objects yet (WhatsApp not connected, no campaigns), checked read-only on 18 Dec 2026.
-We did not probe any other account or attempt anything beyond documented, authenticated GETs on our own account.
+I did not probe any other account or attempt anything beyond documented, authenticated GETs on my own account.
 
 **Evidence (OpenAPI schema at `https://backend.kipps.ai/api/schema/?format=json`, copy in
 `tests/fixtures/kipps-openapi.json`):**
@@ -46,7 +46,7 @@ past exposure.
 | Live credit burn, accidental sends | Live sends only to an allowlist + the owner; synthetic demo contacts are never pushed to a real Kipps account | `kipps.py`, `engine.sync_all_contacts` |
 | Public demo abuse | The website sandbox is an isolated synthetic shop with a fake Kipps server, rate-limited | `sandbox.py` |
 
-## 3. How we tested it
+## 3. How I tested it
 
 The **Red Team Lab** (`khatamind/redteam/`) runs 375 conversations from 26 personas (false payment claims,
 screenshot "proof", discount and credit pressure, impersonation, prompt injection, snooping, waivers, confused

@@ -29,14 +29,14 @@ Meta disabled the shop's WhatsApp Business account on 20 Dec, before its first m
 is a **voice agent** that calls the same API Function. To reproduce it:
 
 1. In Kipps, create a voice agent (no phone number is needed for web calls). Set a Hindi voice and a short call
-   limit (we use 5 minutes) to protect credits.
+   limit (I use 5 minutes) to protect credits.
 2. Add the API Function `khatamind_chat` exactly as in Step 5, with the header
    `Authorization: Bearer <TOOLS_API_TOKEN>` (the value from your server's environment; never commit it).
 3. Paste the instructions from Step 6, adjusted for speech: read the `reply` field aloud, keep amounts exactly as
    returned, never say a link was sent unless the reply says so, and send credit or limit requests to the owner.
 4. Start a web call from the agent's call page. Pass the customer's number in the page link (`phone_number`,
    `caller_id`) and their name (`caller_name`), so KhataMind knows who is calling and Kipps can file the call
-   summary under that contact **(verify: our second call was filed under an unnamed contact; the corrected link is
+   summary under that contact **(verify: my second call was filed under an unnamed contact; the corrected link is
    untested)**.
 5. Wake the server first on free hosting (open `/health`), because a slow first answer makes the agent retry.
    KhataMind answers a repeated identical tool call with its first reply, so a retry no longer doubles an order.
