@@ -84,6 +84,8 @@ learn a new app.
 | Honest evaluation | [`evals/FINAL_REPORT.md`](evals/FINAL_REPORT.md): blind numbers first, every set labelled |
 | Demo video | [Video](https://youtu.be/56TuPchqJpw) · form text: [`docs/submission.md`](docs/submission.md) |
 
+Security: I reported a potential security issue in the Kipps platform privately to the Kipps team on 23 Dec 2026.
+
 ---
 
 ## Website and live sandbox
