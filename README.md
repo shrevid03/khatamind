@@ -20,7 +20,7 @@ simulator because Meta disabled my number (details below).
 | | |
 |---|---|
 | **Live app** | **https://khatamind.onrender.com** (website) and **/dashboard** (owner app). Free hosting: the first load can take 1 to 3 minutes to wake up. |
-| **Demo video** | [4 min 55 s, one shop, one day](https://youtu.be/F9qF0fkj3ZQ) |
+| **Demo video** | [4 min 55 s, one shop, one day](https://youtu.be/56TuPchqJpw) |
 | **Real on Kipps today** | A **Kipps voice agent** takes orders in Hindi by calling KhataMind's live API (`khatamind_chat`). On a real test call on 22 Dec: *"do packet doodh aur ek bread"* → ₹101 bill, "khata or UPI?", UPI chosen, and a request to raise the udhaar limit **sent to the owner instead of granted**. Kipps saved the call summary in Contacts. |
 | **Found by the live test** | The first call doubled the bill (₹202): KhataMind answered slowly, the agent retried, and the order was added twice. Fixed by answering a repeated tool call with the first reply and training models in the background (`tests/test_voice_retries.py`). The second call billed ₹101 correctly. |
 | **Also verified live** | On 23 Dec, with a test contact on the real account, KhataMind's own Kipps client **created, read back and updated a contact** (custom fields keyed by name), found it by phone in three formats, read its WhatsApp conversation, and pulled the **consented audience through Kipps' filter**. Plus auth, the 11 custom fields and 13 tags, and the assignee list (`docs/kipps-verification.json`). That run found a bug: the filter needs a `page` parameter, or Kipps answers 200 with no results. Fixed, with a test. |
@@ -82,7 +82,7 @@ learn a new app.
 | Bonus: voice | **Live Kipps voice agent in Hindi** (orders, khata or UPI, credit requests to the owner); voice-note input, TTS audio receipts, missed-call voice fallback |
 | Bonus: security | [`docs/security-report.md`](docs/security-report.md): my own threat model, the Red Team Lab, and a report for Kipps |
 | Honest evaluation | [`evals/FINAL_REPORT.md`](evals/FINAL_REPORT.md): blind numbers first, every set labelled |
-| Demo video | [Video](https://youtu.be/F9qF0fkj3ZQ) · form text: [`docs/submission.md`](docs/submission.md) |
+| Demo video | [Video](https://youtu.be/56TuPchqJpw) · form text: [`docs/submission.md`](docs/submission.md) |
 
 ---
 
