@@ -1,6 +1,6 @@
 {
   "mode": "live",
-  "checked_at": "2026-12-18 21:20:13 UTC",
+  "checked_at": "2026-12-23 15:42:13 UTC",
   "base_url": "https://backend.kipps.ai",
   "checks": [
     {
@@ -11,31 +11,57 @@
       "detail": {
         "message": "Credentials are valid."
       },
-      "ms": 2452
+      "ms": 1968
     },
     {
       "check": "whatsapp: list agents",
       "capability": "whatsapp_agent",
-      "status": "FAIL",
-      "ok": false,
-      "detail": "RuntimeError: no WhatsApp agents on this account",
-      "ms": 1690
+      "status": "PASS",
+      "ok": true,
+      "detail": {
+        "agents": [
+          "WhatsApp Agent 1"
+        ],
+        "using": "22d40caf-7f5c-4efb-949b-2f0571d033f8"
+      },
+      "ms": 4742
     },
     {
       "check": "whatsapp: required templates",
       "capability": "whatsapp_templates",
       "status": "FAIL",
       "ok": false,
-      "detail": "HTTP 400: {\"error\":\"WhatsApp integration not found.\"}",
-      "ms": 3412
+      "detail": "RuntimeError: not approved/visible yet: ['km_owner_alert', 'km_owner_digest']",
+      "ms": 2613
     },
     {
       "check": "whatsapp: template variable names",
       "capability": "whatsapp_templates",
-      "status": "FAIL",
-      "ok": false,
-      "detail": "RuntimeError: template-fields returned nothing",
-      "ms": 20371
+      "status": "PASS",
+      "ok": true,
+      "detail": {
+        "km_order_update": [
+          "body_1",
+          "body_2",
+          "body_3"
+        ],
+        "km_owner_alert": [],
+        "km_owner_digest": [],
+        "km_payment_receipt": [
+          "body_1",
+          "body_2",
+          "body_3"
+        ],
+        "km_reminder": [
+          "body_1",
+          "body_2",
+          "body_3"
+        ],
+        "km_welcome": [
+          "body_1"
+        ]
+      },
+      "ms": 15544
     },
     {
       "check": "contacts: custom fields + tags",
@@ -43,31 +69,34 @@
       "status": "PASS",
       "ok": true,
       "detail": "11 custom fields + 13 tags present",
-      "ms": 6769
+      "ms": 7429
     },
     {
       "check": "contacts: create, read back, update",
       "capability": "contacts_crud",
-      "status": "SKIP",
-      "ok": null,
-      "detail": "pass --test-contact",
-      "ms": 0
+      "status": "PASS",
+      "ok": true,
+      "detail": {
+        "id": "11fc5e0c-cad4-4613-9c80-b509fb917575",
+        "stage_after_update": "order_placed"
+      },
+      "ms": 9538
     },
     {
       "check": "contacts: exact lookup by phone (view-details)",
       "capability": "contacts_view_details",
-      "status": "SKIP",
-      "ok": null,
-      "detail": "pass --test-contact",
-      "ms": 0
+      "status": "PASS",
+      "ok": true,
+      "detail": "exact lookup works with: +91\u2026, 91\u2026 (no +), last 10 digits",
+      "ms": 5477
     },
     {
       "check": "contacts: consent audience via filter",
       "capability": "contacts_filter",
-      "status": "SKIP",
-      "ok": null,
-      "detail": "pass --test-contact",
-      "ms": 0
+      "status": "PASS",
+      "ok": true,
+      "detail": "3 consented contacts",
+      "ms": 2326
     },
     {
       "check": "contacts: assignees (owner handoff)",
@@ -75,15 +104,15 @@
       "status": "PASS",
       "ok": true,
       "detail": "1 assignee(s) found (names not recorded)",
-      "ms": 1704
+      "ms": 1923
     },
     {
       "check": "whatsapp: conversation by number",
       "capability": "whatsapp_conversation",
-      "status": "SKIP",
-      "ok": null,
-      "detail": "pass --test-contact",
-      "ms": 0
+      "status": "PASS",
+      "ok": true,
+      "detail": "1 messages parsed",
+      "ms": 1973
     },
     {
       "check": "whatsapp: send km_order_update",

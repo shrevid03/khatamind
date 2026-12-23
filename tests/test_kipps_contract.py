@@ -198,3 +198,25 @@ def test_live_credit_guard_blocks_unapproved_numbers_and_caps_sends():
     assert k.spend_guard("+919811111111", "t") is None and k.spend_guard("+919800000001", "t") is None
     assert "MAX_SENDS" in k.spend_guard("+919811111111", "t")                        # daily cap reached
     assert k.trigger_workflow("u", "+919810000101", "x", {})["skipped"]
+
+
+def test_consent_filter_sends_page_and_follows_next(km):
+    """Live Kipps returns 200 with no results when `page` is missing (23 Dec live check), so audience() must page."""
+    k = km.kipps
+    for i in range(3):
+        k.upsert_contact(f"+9198770000{i:02d}", tags=["khatamind"], custom_fields={"reminder_consent": True})
+    before = len(k.audience("reminder_consent", "equals", "true"))
+    import khatamind.kipps as kmod
+    orig = kmod.KippsClient._req
+    def small_pages(self, method, path, params=None, **kw):
+        if path.endswith("/contacts/filter/"):
+            params = {**params, "page_size": 2}
+        return orig(self, method, path, params=params, **kw)
+    n0 = sum(e["call"].endswith("/contacts/contacts/filter/") for e in k.events)
+    kmod.KippsClient._req = small_pages
+    try:
+        paged = k.audience("reminder_consent", "equals", "true")
+    finally:
+        kmod.KippsClient._req = orig
+    assert len(paged) == before >= 3          # the fake, like live Kipps, returns nothing without `page`
+    assert sum(e["call"].endswith("/contacts/contacts/filter/") for e in k.events) - n0 >= 2   # followed `next`

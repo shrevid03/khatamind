@@ -275,8 +275,14 @@ class KippsClient:
         body: dict = {"filters": [{"field": f"custom_{self._field_ids[field]}", "operator": operator, "value": value}]}
         if tags:
             body["tags"] = tags
-        data = self._req("POST", "/api/v1/contacts/contacts/filter/", params={"page_size": 1000}, json=body)
-        return [normalize_phone(c["phone_number"]) for c in data.get("results", [])]
+        # `page` is required: without it live Kipps answers 200 with no results instead of an error (live check, 23 Dec).
+        phones: list[str] = []
+        for page in range(1, 51):                                   # 50 pages × 1,000 is far beyond one shop
+            data = self._req("POST", "/api/v1/contacts/contacts/filter/", params={"page": page, "page_size": 1000}, json=body)
+            phones += [normalize_phone(c["phone_number"]) for c in data.get("results", [])]
+            if not data.get("next"):
+                break
+        return phones
 
     def bulk_upload(self, rows: list[dict]) -> dict:
         """Create/update many contacts at once (e.g. after digitising a khata page)."""

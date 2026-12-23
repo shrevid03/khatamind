@@ -62,10 +62,12 @@ speaks Hindi.
 - Honest evaluation: `evals/FINAL_REPORT.md`, blind numbers first.
 
 **What is verified and what is not**
-Verified live on Kipps: the voice agent calling KhataMind on real calls, API authentication, custom fields, tags
-and assignees. Not yet proven: the voice call summary was saved under an unnamed contact (a fix is untested);
-KhataMind's own contact writes, the missed-call flow and template sends have not run against live Kipps; WhatsApp
-is blocked by Meta. Payments are simulated in Razorpay's format. All customers and results are synthetic: we claim
+Verified live on Kipps: the voice agent calling KhataMind on real calls; and, on 23 Dec with a test contact,
+KhataMind's own Kipps client creating, reading back and updating a contact, finding it by phone, and pulling the
+consented audience through Kipps' filter (that run found and we fixed a bug: the filter needs a `page`
+parameter); plus API authentication, custom fields, tags and assignees. Not yet proven: the voice call summary was
+saved under an unnamed contact (a fix is untested); template sends and the missed-call flow have not run live;
+WhatsApp is blocked by Meta. Payments are simulated in Razorpay's format. All customers and results are synthetic: we claim
 no real-shop outcomes. The Integrations page in the app shows each row's status.
 
 **Results (all on synthetic data)**

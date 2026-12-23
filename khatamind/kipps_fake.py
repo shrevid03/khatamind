@@ -197,7 +197,12 @@ class FakeKippsServer:
         if b.get("tags"):
             want = set(b["tags"])
             rows = [c for c in rows if want & {t["name"] for t in c["tags"]}]
-        return _ok({"count": len(rows), "next": None, "previous": None, "results": rows})
+        if "page" not in q:                                     # like live Kipps: no page, no results, still 200
+            return _ok({"count": 0, "next": None, "previous": None, "results": []})
+        page, size = int(q["page"]), int(q.get("page_size", 100))
+        chunk = rows[(page - 1) * size: page * size]
+        more = page * size < len(rows)
+        return _ok({"count": len(rows), "next": f"?page={page + 1}" if more else None, "previous": None, "results": chunk})
 
     def _bulk_text(self, b, q):
         text = (b or {}).get("csv_text") or ""
